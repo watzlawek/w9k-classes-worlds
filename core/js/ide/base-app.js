@@ -730,7 +730,11 @@
     helpMenu(anchor) {
       // Impressum/Datenschutz nur, wenn die Installation sie angibt (core/js/instanz.js; in der freien Kopie leer)
       const I = WG.INSTANZ || {}, seite = f => () => window.open(f, '_blank', 'noopener');
-      ui.showMenu([...this.helpMenuItems(), '-', { label: 'Lizenzen', action: () => this.licensesDialog() },
+      // Verweis auf die jeweils andere App: Adresse aus WG.INSTANZ.apps, sonst wie in der freien Kopie (beide Apps im selben Ordner)
+      const andere = this.appKind === 'greenfoot'
+        ? { label: '🗂 W9K Classes öffnen (Klassen und Objekte)', url: (I.apps || {}).classes || 'bluej.html' }
+        : { label: '🌍 W9K Worlds öffnen (Welten und Akteure)', url: (I.apps || {}).worlds || 'index.html' };
+      ui.showMenu([...this.helpMenuItems(), '-', { label: andere.label, action: seite(andere.url) }, '-', { label: 'Lizenzen', action: () => this.licensesDialog() },
         I.impressum ? { label: 'Impressum', action: seite(I.impressum) } : null, I.datenschutz ? { label: 'Datenschutz', action: seite(I.datenschutz) } : null,
         I.github ? { label: 'Quelltext auf GitHub', action: seite(I.github) } : null,
         { label: 'Über ' + this.appName, action: () => this.aboutDialog() }].filter(Boolean), 0, 0, anchor);

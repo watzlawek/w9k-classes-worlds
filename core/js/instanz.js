@@ -7,6 +7,7 @@
  *   impressum: 'impressum.html',
  *   datenschutz: 'datenschutz.html',
  *   quellcode: 'quellcode.zip',
+ *   apps: { classes: '../classes/', worlds: '../worlds/' },  // nur nötig, wenn die Apps in getrennten Ordnern liegen
  *   github: 'https://github.com/benutzer/repository',  // öffentliches Repository Ihrer Fassung
  * };
  */
