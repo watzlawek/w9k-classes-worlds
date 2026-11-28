@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W9K Classes &amp; W9K Worlds</title>
+<link rel="icon" href="bluej/data/favicon.png">
+<style>
+  :root { --bg:#f5f7fa; --card:#fff; --text:#1f2933; --muted:#52606d; --line:#d9e2ec; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1b1f24; --card:#242a31; --text:#e4e7eb; --muted:#9aa5b1; --line:#3e4c59; } }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--text);
+         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:720px; padding:24px; text-align:center; }
+  h1 { font-size:26px; margin:0 0 6px; } p { color:var(--muted); margin:0 0 22px; }
+  .apps { display:flex; gap:18px; justify-content:center; flex-wrap:wrap; }
+  a.app { display:flex; flex-direction:column; align-items:center; gap:10px; width:240px; padding:22px 18px; border-radius:14px;
+          background:var(--card); border:1px solid var(--line); color:inherit; text-decoration:none; box-shadow:0 2px 10px rgba(0,0,0,.06); }
+  a.app:hover { border-color:#4a90d9; } a.app img { width:64px; height:64px; image-rendering:auto; }
+  a.app b { font-size:19px; } a.app span { color:var(--muted); font-size:14px; }
+  .klein { margin-top:26px; font-size:13px; } .klein a { color:inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>W9K Classes &amp; W9K Worlds</h1>
+  <p>Java im Browser für den Informatikunterricht – lokal auf diesem Rechner.</p>
+  <div class="apps">
+    <a class="app" href="bluej.html"><img src="bluej/data/favicon.png" alt=""><b>W9K Classes</b><span>Klassen, Objekte, Methoden – wie BlueJ</span></a>
+    <a class="app" href="index.html"><img src="greenfoot/data/favicon.png" alt=""><b>W9K Worlds</b><span>Szenarien mit Welt und Akteuren – wie Greenfoot</span></a>
+  </div>
+  <p class="klein">Einführungen: <a href="tutorial/W9K-Classes.html">W9K Classes</a> · <a href="tutorial/W9K-Worlds.html">W9K Worlds</a> ·
+    Anleitung: <a href="ANLEITUNG.md">ANLEITUNG.md</a> · Lizenz: <a href="LICENSE.txt">GPL 3 mit Classpath Exception</a></p>
+</main>
+</body>
+</html>

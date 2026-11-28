@@ -1,0 +1,145 @@
+/* W9K Worlds / W9K Classes – dunkles Design (aktiv mit <html class="dark">; Standard ist hell).
+ * Die Welt (Greenfoot) und die Inhalte von Swing-Fenstern bleiben unverändert – sie sind Programmausgabe. */
+html.dark { color-scheme: dark; }
+html.dark:root, html.dark body {
+  --bg: #1b1d21; --panel: #24272c; --border: #3a3f47; --text: #e3e6ea; --muted: #9aa3ad;
+  --accent: #3fa34d; --accent-dark: #57b864; --accent-light: #253a29; --danger: #ff6b5e;
+  --world-cls: #6a9ae0; --actor-cls: #4fbf5d; --other-cls: #c9a46a;
+}
+html.dark body.bluej { --accent: #3f80cc; --accent-dark: #6ea4e6; --accent-light: #1f3047; }
+html.dark body { background: var(--bg); color: var(--text); }
+html.dark .wg-topbar { background: #151a16; }
+html.dark body.bluej .wg-topbar { background: #141b29; }
+
+/* Buttons, Eingaben */
+html.dark .wg-btn { background: #2d3138; border-color: var(--border); color: var(--text); }
+html.dark .wg-btn:hover:not(:disabled) { background: #363b43; }
+html.dark .wg-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+html.dark .wg-btn.primary:hover:not(:disabled) { background: #348a40; }
+html.dark body.bluej .wg-btn.primary:hover:not(:disabled) { background: #3570b5; }
+html.dark .wg-btn.active, html.dark .wg-editor-toolbar .wg-btn.active, html.dark .wg-btn.ctl.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+html.dark .wg-input, html.dark select, html.dark textarea:not(.awt-textarea), html.dark input[type=text]:not(.awt-textfield) { background: #1e2125; color: var(--text); border-color: var(--border); }
+
+/* Menüs, Dialoge, Toast */
+html.dark .wg-menu { background: #2a2e34; border-color: #444a53; box-shadow: 0 6px 24px rgba(0,0,0,.5); }
+html.dark .wg-menu-sep { background: #3d424a; }
+html.dark .wg-menu-item.disabled { color: #6c737c; }
+html.dark .wg-dialog { background: #262a30; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+html.dark .wg-overlay { background: rgba(0,0,0,.55); }
+html.dark .wg-toast { background: #3a4a3c; }
+html.dark .wg-list-row, html.dark .wg-inspect-row { border-bottom-color: #353a41; }
+html.dark .wg-inspect-type, html.dark .bj-result-type { color: #b8a2ff; }
+html.dark .wg-inspect-val { color: #8ab4f8; }
+html.dark .wg-imgcell { background: repeating-conic-gradient(#2c3036 0 25%, #353a41 0 50%) 0 0/16px 16px; }
+html.dark .wg-imgname { color: #c8ccd2; }
+html.dark .bj-sig { background: #1e2125; }
+
+/* Editor */
+html.dark .wg-tabs { background: #1f2226; }
+html.dark .wg-tab.active { background: var(--panel); }
+html.dark .wg-tab-close:hover { background: #3a3f47; color: #fff; }
+html.dark .wg-editor-toolbar { background: #22252a; }
+html.dark .wg-editor-errors { background: #3a2423; border-top-color: #6b3a36; }
+html.dark .wg-error-row { color: #ffb4ab; }
+html.dark .wg-error-line { background: var(--ed-error-bg, rgba(255, 90, 80, .18)) !important; }
+
+/* CodeMirror (Farben angelehnt an gängige dunkle Java-Themes) */
+html.dark .CodeMirror { background: var(--ed-bg, #1e2024); color: var(--hl-text, #d7dae0); }
+html.dark .CodeMirror-gutters { background: var(--ed-gutter-bg, #1e2024); border-right-color: var(--ed-gutter-border, #33373e); }
+html.dark .CodeMirror-linenumber { color: var(--ed-gutter-fg, #646b75); }
+html.dark .CodeMirror-activeline-gutter .CodeMirror-linenumber { color: var(--ed-gutter-active, var(--ed-gutter-fg, #646b75)); }
+html.dark .CodeMirror-cursor { border-left-color: var(--ed-cursor, #f0f0f0); }
+html.dark .CodeMirror-selected, html.dark .CodeMirror-focused .CodeMirror-selected { background: var(--ed-selection, #264f78); }
+html.dark .CodeMirror-line::selection, html.dark .CodeMirror-line > span::selection, html.dark .CodeMirror-line > span > span::selection { background: var(--ed-selection, #264f78); }
+html.dark .CodeMirror-activeline-background { background: var(--ed-activeline, #262a30); }
+html.dark div.CodeMirror span.CodeMirror-matchingbracket { color: var(--ed-bracket-fg, #fff) !important; background: var(--ed-bracket-bg, #3a5a3a); }
+html.dark .CodeMirror-nonmatchingbracket { color: #ff6b5e !important; }
+html.dark .CodeMirror-hints { background: #2a2e34; border-color: #444a53; box-shadow: 0 4px 16px rgba(0,0,0,.5); }
+html.dark .CodeMirror-hint { color: #d7dae0; }
+html.dark li.CodeMirror-hint-active { background: var(--accent); color: #fff; }
+
+/* Dokumentationsansicht */
+html.dark .wg-doc-host { background: #1e2024; }
+html.dark .wg-doc-bar { background: #24272c; }
+html.dark .wg-doc-opt { color: var(--muted); }
+html.dark .wg-javadoc { color: #dde1e6; }
+html.dark .wg-javadoc h2 { background: #2f343b; }
+html.dark .wg-jd-kicker, html.dark .wg-jd-short { color: #a9b0bb; }
+html.dark .wg-jd-sig { background: #262a30; border-color: #3a3f47; }
+html.dark .wg-jd-table th { background: #34507a; }
+html.dark .wg-jd-table td { border-bottom-color: #353a41; }
+html.dark .wg-jd-table tbody tr:nth-child(odd) { background: #22262b; }
+html.dark .wg-jd-link { color: #8ab4f8; }
+html.dark .wg-jd-detail { border-left-color: #3a3f47; }
+html.dark .wg-jd-detail.flash { background: #4a4422; }
+html.dark .wg-jd-class.nested { border-top-color: #3a3f47; }
+html.dark .wg-jd-nodoc { color: #d6b45a; }
+
+/* W9K Worlds: Umgebung der Welt, Klassenbaum */
+html.dark .wg-worldscroll { background: #16181b; }
+html.dark .wg-worldmsg { color: #ccc; background: rgba(30,32,36,.88); }
+html.dark .wg-class { background: #2b2f35; box-shadow: 1px 1px 0 rgba(0,0,0,.4); }
+html.dark .wg-class:hover { background: #333840; border-color: #5a626d; }
+html.dark .wg-class.lib { background: #22262b; color: #b9c0c8; }
+html.dark .wg-class.uncompiled { background: repeating-linear-gradient(135deg, #2b2f35 0 6px, #34383f 6px 12px); }
+html.dark .wg-children { border-left-color: #3d434b; }
+
+/* W9K Classes: Klassendiagramm, Objektleiste */
+html.dark .bj-diagram-scroll { background: #1a1c20; }
+html.dark .bj-diagram-svg { background: radial-gradient(#2f343b 1px, transparent 1px) 0 0 / 20px 20px; }
+html.dark .bj-class rect { fill: #4a4430; stroke: #c9ccd1; }
+html.dark .bj-class:hover rect { stroke: #fff; }
+html.dark .bj-class.interface rect { fill: #3a4a30; }
+html.dark .bj-class.abstract rect { fill: #4a4430; }
+html.dark .bj-class.enum rect { fill: #4a3652; }
+html.dark .bj-class.record rect { fill: #2c4652; }
+html.dark .bj-class.test rect { fill: #2c5236; }
+html.dark .bj-class.uncompiled rect { fill: #35383d; }
+html.dark .bj-class .bj-stripes { fill: url(#bj-stripes); }
+html.dark .bj-class-sep { stroke: #c9ccd1; }
+html.dark .bj-class-name { fill: #f2f2f2; }
+html.dark .bj-stereo { fill: #c3c8ce; }
+html.dark .bj-edge { stroke: #c9ccd1; }
+html.dark .bj-diagram-svg marker path { stroke: #c9ccd1; }
+html.dark .bj-diagram-svg #bj-tri path { fill: #1a1c20; }
+html.dark .bj-readme path:first-child { fill: #2b2f35; stroke: #9aa3ad; }
+html.dark .bj-readme path, html.dark .bj-readme line { stroke: #9aa3ad; }
+html.dark .bj-empty { fill: #9aa3ad; }
+html.dark .bj-leg-line { border-top-color: #c9ccd1; }
+html.dark .bj-bench-strip { background: #1e2125; }
+
+/* Swing-Fenster: nur die Fensterdekoration wird dunkel, der Inhalt bleibt wie in Java */
+html.dark .awt-frame { border-color: #555b64; box-shadow: 0 8px 28px rgba(0,0,0,.6); }
+html.dark .awt-titlebar { background: linear-gradient(#3a3f47, #30343b); border-bottom-color: #22252a; color: #e3e6ea; }
+html.dark .awt-frame.active .awt-titlebar { background: linear-gradient(#34507a, #2a4266); }
+html.dark .awt-tbtn { color: #e3e6ea; }
+html.dark .awt-tbtn:hover { background: rgba(255,255,255,.12); }
+
+/* Theme-Umschalter in der Topbar */
+.wg-themebtn { font-size: 15px; padding: 4px 8px !important; }
+html.dark .wg-keybar { background: #22262b; border-color: #3d424a; }
+html.dark .wg-key { background: #2f343b; border-color: #4a5059; color: #e3e6ea; }
+html.dark .wg-key:active { background: #3a4a5c; }
+html.dark .CodeMirror.wg-scopes .CodeMirror-activeline-background { background: var(--ed-activeline-sc, rgba(120, 160, 255, .08)); }
+html.dark {
+  --sc-class: #1f2f22; --sc-method: #302e1b; --sc-if: #24243a; --sc-loop: #33212b; --sc-block: #282b30; --sc-body: #1e2024; --sc-border: #3d434b;
+  --hl-keyword: #cc7832; --hl-keyword2: #e8915a; --hl-type: #e8915a; --hl-string: #6aab73; --hl-number: #6897bb; --hl-atom: #cc7832;
+  --hl-comment: #7a8290; --hl-javadoc: #6f9fd8; --hl-meta: #bbb529; --hl-def: #ffc66d; --hl-text: #d7dae0;
+}
+html.dark .ws-head { background: #2a2e34; }
+html.dark .ws-body { background: #15171a; }
+html.dark .ws-doc { background: #1e2024; color: #d7dae0; }
+html.dark .ws-doc code { background: #262a30; border-color: #3d424a; }
+html.dark .ws-doc pre.ws-code { background: var(--ws-code-bg, #262a30); border-color: #3d424a; }
+html.dark .ws-doc th { background: #262a30; } html.dark .ws-doc th, html.dark .ws-doc td { border-color: #3d424a; }
+html.dark .ws-doc a { color: #8ab4ff; } html.dark .ws-doc h2 { border-color: #3d424a; }
+html.dark .bj-readme.has-ws path:first-child { fill: #2a3448; }
+html.dark .ws-urlbar { background: #2b2816; border-color: #4a4426; color: #d9cf9a; }
+html.dark .ws-urltext { color: #aaa; }
+html.dark .ws-linkbtn { color: #7fb2ff; }
+html.dark .wg-thread-badge { background: #3a3218; border-color: #6b5a26; color: #e8d698; }
+html.dark .wg-color-badge { background: #4a3d12; color: #f3d98a; }
+html.dark .wg-color-ratio, html.dark .wg-color-warn.bad { color: #f0b35a; }
+
+html.dark .wg-compile-btn.ok { background: #1f3523; border-color: #4fbf5d; color: #7fd88a; }
+html.dark .wg-compile-btn.error { background: #3a2423; border-color: var(--danger); color: var(--danger); }

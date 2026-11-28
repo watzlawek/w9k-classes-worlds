@@ -1,0 +1,116 @@
+/* KI-Werkstatt (W9K-Classes-Erweiterung) */
+.kiw-menubtn.aktiv { background: rgba(255,255,255,.18); }
+.kiw-parent { position: relative; }
+.kiw-host { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; background: var(--bg); color: var(--text); min-height: 0; }
+.kiw-bar { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.kiw-titel { font-weight: 700; margin-right: 6px; }
+/* BETA-Kennzeichnung (Menüknopf und Titelleiste) */
+.kiw-beta { display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 3px; background: #f0a020; color: #222; font-size: 9px; font-weight: 700; letter-spacing: .5px; line-height: 14px; vertical-align: middle; }
+.kiw-status { font-size: 13px; color: var(--muted); }
+.kiw-status.ok { color: #1d7a34; }
+.kiw-status.fehler { color: var(--danger); font-weight: 600; }
+.kiw-mitte { flex: 1 1 55%; display: flex; min-height: 0; }
+.kiw-palette { width: 172px; flex: none; overflow-y: auto; padding: 8px; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.kiw-pgruppe { border-left: 4px solid #888; padding-left: 6px; display: flex; flex-direction: column; gap: 3px; }
+.kiw-pgtitel { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.kiw-pbtn { text-align: left; font: inherit; font-size: 13px; padding: 6px 8px; min-height: 32px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; }
+.kiw-pbtn:hover, .kiw-pbtn:focus-visible { border-color: var(--accent); background: var(--accent-light); }
+.kiw-flaeche-scroll { flex: 1; min-width: 0; overflow: auto; overscroll-behavior: contain; background: radial-gradient(#d9dde3 1px, transparent 1px) 0 0 / 20px 20px, #f7f8fa; }
+.kiw-flaeche { position: relative; min-width: 100%; min-height: 100%; outline: none; }
+.kiw-kanten { position: absolute; left: 0; top: 0; overflow: visible; }
+.kiw-kante { fill: none; stroke: #4b5563; stroke-width: 2.4; pointer-events: none; }
+.kiw-kante.sel { stroke: var(--accent); stroke-width: 4; }
+.kiw-kante-hit { fill: none; stroke: transparent; stroke-width: 16; cursor: pointer; pointer-events: stroke; }
+.kiw-node { position: absolute; background: #fff; border: 1.5px solid #9aa3af; border-radius: 10px; box-shadow: 0 2px 6px rgba(0,0,0,.12); font-size: 13px; user-select: none; -webkit-user-select: none; }
+.kiw-node.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-light), 0 2px 8px rgba(0,0,0,.18); }
+.kiw-node.fehler { border-color: var(--danger); }
+.kiw-nkopf { display: flex; justify-content: space-between; gap: 6px; padding: 7px 10px; color: #fff; font-weight: 700; border-radius: 8px 8px 0 0; cursor: grab; }
+.kiw-nst { font-weight: 600; font-size: 11px; background: rgba(0,0,0,.22); padding: 1px 6px; border-radius: 8px; white-space: nowrap; }
+.kiw-node.fehler .kiw-nst { background: #fff; color: var(--danger); }
+.kiw-nkoerper { padding: 6px 0 8px; }
+.kiw-ports { display: flex; justify-content: space-between; align-items: flex-start; gap: 4px; }
+.kiw-eins { display: flex; flex-direction: column; gap: 2px; }
+.kiw-port { display: flex; align-items: center; gap: 4px; border: none; background: none; font: inherit; font-size: 11px; color: var(--muted); cursor: pointer; padding: 4px 6px; min-height: 28px; }
+.kiw-port.ein { margin-left: -9px; }
+.kiw-port.aus { margin-right: -9px; margin-left: auto; }
+.kiw-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #4b5563; background: #fff; flex: none; }
+.kiw-port.belegt .kiw-dot { background: #4b5563; }
+.kiw-port.aus .kiw-dot { background: #4b5563; }
+.kiw-port.aus.aktiv .kiw-dot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-light); }
+.kiw-port.passt .kiw-dot { border-color: var(--accent); box-shadow: 0 0 0 5px var(--accent-light); animation: kiw-puls 1s ease-in-out infinite alternate; }
+.kiw-port.passt .kiw-plabel { color: var(--accent-dark); font-weight: 700; }
+@keyframes kiw-puls { from { box-shadow: 0 0 0 2px var(--accent-light); } to { box-shadow: 0 0 0 7px var(--accent-light); } }
+.kiw-nsum { padding: 2px 10px 0; color: #374151; font-size: 12px; }
+.kiw-eigen { width: 280px; flex: none; overflow-y: auto; padding: 10px 12px; background: var(--panel); border-left: 1px solid var(--border); font-size: 13px; }
+.kiw-eigen h3 { margin: 0 0 6px; font-size: 15px; }
+.kiw-feld { display: flex; flex-direction: column; gap: 3px; margin: 8px 0; }
+.kiw-feld > span { font-weight: 600; font-size: 12px; }
+.kiw-check { flex-direction: row; align-items: center; gap: 6px; }
+.kiw-csv { font-family: var(--mono); font-size: 12px; width: 100%; box-sizing: border-box; }
+.kiw-sep { border-top: 1px solid var(--border); margin: 12px 0; }
+.wg-btn.danger { color: var(--danger); }
+.kiw-hilfe { padding-left: 18px; margin: 4px 0; }
+.kiw-hilfe li { margin-bottom: 4px; }
+.kiw-hinweise { margin-top: 10px; padding: 8px; border-radius: 6px; background: #fff7e0; border: 1px solid #e9cf86; }
+.kiw-erg { flex: 1 1 45%; min-height: 120px; overflow: auto; padding: 8px 12px; background: var(--panel); border-top: 2px solid var(--border); font-size: 13px; }
+.kiw-erg p { margin: 4px 0 8px; }
+.kiw-ekopf { margin-bottom: 4px; }
+.kiw-veraltet { color: #9a6700; font-weight: 600; }
+.kiw-leer { color: var(--muted); padding: 10px 0; }
+.kiw-fehlerbox { color: var(--danger); font-weight: 600; white-space: pre-wrap; padding: 8px; border: 1px solid var(--danger); border-radius: 6px; background: #fdecea; }
+.kiw-tab { border-collapse: collapse; margin: 4px 0; }
+.kiw-tab th, .kiw-tab td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+.kiw-tab th { font-size: 12px; color: var(--muted); }
+.kiw-tab tr.falsch td { background: #fdecea; }
+.kiw-tab tr.falsch td:first-child { color: var(--danger); font-weight: 700; }
+.kiw-matrix td { text-align: center; min-width: 64px; font-size: 15px; }
+.kiw-matrix td.diag { background: #dff2e3; font-weight: 700; }
+.kiw-matrix td.neben { background: #fdecea; }
+.kiw-zwei { display: flex; gap: 32px; flex-wrap: wrap; }
+.kiw-chip { display: inline-block; padding: 1px 6px; margin: 1px 2px; border-radius: 10px; background: #eef1f5; font-size: 12px; }
+.kiw-chip small { color: var(--muted); }
+.kiw-woerter { max-height: 140px; overflow: auto; }
+.kiw-unbek { color: #9a6700; font-size: 12px; }
+.kiw-tipp { margin: 6px 0; padding: 8px 10px; border-radius: 6px; background: #eef5ff; border: 1px solid #b6cff0; }
+.kiw-kurve { width: 100%; max-width: 560px; height: auto; }
+.kiw-kurve .achse { stroke: #6b7280; stroke-width: 1; }
+.kiw-kurve .linie { fill: none; stroke: var(--accent); stroke-width: 2; }
+.kiw-kurve text { font: 11px var(--font); fill: #4b5563; }
+html.dark .kiw-node { background: #1f2630; border-color: #4b5563; }
+html.dark .kiw-nsum { color: #cbd5e1; }
+html.dark .kiw-dot { background: #1f2630; }
+html.dark .kiw-flaeche-scroll { background: radial-gradient(#2f3743 1px, transparent 1px) 0 0 / 20px 20px, #161b22; }
+html.dark .kiw-kante { stroke: #9aa3af; }
+@media (max-width: 900px) { .kiw-palette { width: 140px; } .kiw-eigen { width: 220px; } }
+/* Phase 2–4 */
+.kiw-eigentag { margin: 0; padding: 3px 10px; font-size: 11px; font-weight: 700; background: #fff3c4; color: #6b4f00; border-bottom: 1px solid #e9cf86; }
+.kiw-eigentag.rot { background: #fdecea; color: var(--danger); border-bottom-color: #f3b9b2; }
+.kiw-node.selbsttest { border-color: var(--danger); border-width: 2px; }
+.kiw-node.platz { opacity: .75; border-style: dashed; }
+.kiw-eigentag-inline { color: #6b4f00; font-weight: 600; }
+.kiw-projektinfo { margin: 10px 0; padding: 8px; border-radius: 6px; background: #fff7e0; border: 1px solid #e9cf86; font-size: 12px; }
+.kiw-projektinfo.rot { background: #fdecea; border-color: #f3b9b2; color: #7a1d12; }
+.kiw-projektinfo ul { margin: 4px 0 0; padding-left: 16px; }
+.kiw-anno { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.kiw-anno-zeile { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--border); border-radius: 6px; }
+.kiw-anno-zeile.offen { border-color: #e9a23b; background: #fff7e0; }
+.kiw-anno-zeile textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; }
+.kiw-anno-wahl { display: flex; gap: 4px; }
+.kiw-anno-wahl select { flex: 1; min-width: 0; }
+.kiw-baum, .kiw-baum ul { list-style: none; padding-left: 16px; margin: 2px 0; }
+.kiw-baum { padding-left: 0; font-size: 13px; }
+.kiw-baum li { margin: 2px 0; }
+.kiw-blatt b { color: #1d5d2a; }
+html.dark .kiw-eigentag { background: #3a3215; color: #f5d97a; border-bottom-color: #5b4d1c; }
+/* Verknüpfung mit Pipeline.java */
+.kiw-java { font-size: 13px; padding: 3px 9px; border-radius: 999px; background: #e8f1ff; color: #1d4f91; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+.kiw-java.warn { background: #fff4d6; color: #7a5600; }
+.kiw-java.konflikt { background: #fde8e8; color: var(--danger, #b42318); font-weight: 600; }
+html.dark .kiw-java { background: #1f3350; color: #cfe2ff; }
+html.dark .kiw-java.warn { background: #4a3b12; color: #ffe39a; }
+html.dark .kiw-java.konflikt { background: #4d1f1f; color: #ffc9c9; }
+/* BETA-Hinweis oben im rechten Feld */
+.kiw-betahinweis { margin: 0 0 10px; padding: 8px 10px; border: 1px solid #e9cf86; border-left: 4px solid #f0a020; border-radius: 6px; background: #fff7e0; color: #4a3a00; font-size: 12.5px; line-height: 1.4; }
+.kiw-betahinweis b { background: #f0a020; color: #222; padding: 0 4px; border-radius: 3px; font-size: 11px; }
+.kiw-betahinweis .wg-btn { margin-top: 6px; font-size: 12px; padding: 2px 8px; }
+html.dark .kiw-betahinweis { background: #3a2f10; border-color: #6b5420; color: #ffe39a; }

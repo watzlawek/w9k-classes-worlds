@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W9K Classes</title>
+<link rel="icon" href="bluej/data/favicon.png">
+<link rel="stylesheet" href="core/vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="core/vendor/codemirror/show-hint.css">
+<link rel="stylesheet" href="core/css/core.css">
+<link rel="stylesheet" href="core/css/awt.css">
+<link rel="stylesheet" href="core/css/dark.css">
+<link rel="stylesheet" href="plugins/gitea/gitea.css">
+<script>try { if (localStorage.getItem('wg.theme') === 'dark') document.documentElement.classList.add('dark'); } catch (e) { }</script>
+<link rel="stylesheet" href="bluej/css/bluej.css">
+</head>
+<body>
+<div id="app"><div class="wg-loading">W9K Classes wird geladen …</div></div>
+<noscript>W9K Classes benötigt JavaScript.</noscript>
+
+<!-- Fremdbibliotheken (lokal; CodeMirror, JSZip: MIT – Lizenzen in core/vendor/, siehe NOTICE.md) -->
+<script src="core/vendor/codemirror/codemirror.js"></script>
+<script src="core/vendor/codemirror/clike.js"></script>
+<script src="core/vendor/codemirror/matchbrackets.js"></script>
+<script src="core/vendor/codemirror/closebrackets.js"></script>
+<script src="core/vendor/codemirror/active-line.js"></script>
+<script src="core/vendor/codemirror/comment.js"></script>
+<script src="core/vendor/codemirror/show-hint.js"></script>
+<script src="core/vendor/jszip.min.js"></script>
+<!-- Daten -->
+<script src="core/data/icons.js"></script>
+<script src="bluej/data/examples.js"></script>
+<!-- Java-Compiler & Laufzeit -->
+<script src="core/js/java/lexer.js"></script>
+<script src="core/js/java/parser.js"></script>
+<script src="core/js/java/types.js"></script>
+<script src="core/js/awt/awt-types.js"></script>
+<script src="core/js/java/rt.js"></script>
+<script src="core/js/java/threads.js"></script>
+<script src="core/js/net/net-types.js"></script>
+<script src="core/js/net/net.js"></script>
+<script src="core/js/awt/awt.js"></script>
+<script src="core/js/awt/swing.js"></script>
+<script src="core/js/java/compiler-core.js"></script>
+<script src="core/js/java/compiler-expr.js"></script>
+<script src="core/js/java/compiler-stmt.js"></script>
+<script src="core/js/java/runner.js"></script>
+<!-- IDE -->
+<script src="core/js/ide/project.js"></script>
+<script src="core/js/ide/ui.js"></script>
+<script src="core/js/ide/plugins.js"></script>
+<script src="core/js/ide/javadoc.js"></script>
+<script src="core/js/ide/autolayout.js"></script>
+<script src="core/js/ide/scopes.js"></script>
+<script src="core/js/ide/colors.js"></script>
+<script src="core/js/ide/worksheet.js"></script>
+<script src="core/js/ide/editor.js"></script>
+<script src="core/js/version.js"></script>
+<script src="core/js/instanz.js"></script>
+<script src="core/js/licenses.js"></script>
+<script src="core/js/ide/base-app.js"></script>
+<!-- Erweiterungen (optional; abschaltbar unter Bearbeiten → Erweiterungen) -->
+<script src="plugins/gitea/config.js"></script>
+<script src="plugins/gitea/gitea.js"></script>
+<script src="plugins/ki-werkstatt/ki-werkstatt.js"></script>
+<script src="plugins/gloop/gloop-rt.js"></script>
+<script src="plugins/gloop/gloop.js"></script>
+<script src="bluej/js/templates.js"></script>
+<script src="bluej/js/diagram.js"></script>
+<script src="bluej/js/bench.js"></script>
+<script src="bluej/js/app.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', () => {
+    const app = new WG.BlueJApp();
+    window.wgApp = app;
+    app.init().catch(e => { console.error(e); document.getElementById('app').innerHTML = '<div class="wg-loading">Fehler beim Start: ' + (e && e.message) + '</div>'; });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+/* bluej-code.css – Code im Arbeitsblatt im Stil des W9K-Classes-Editors (Standardschema „BlueJ“).
+ * ERZEUGT von make_bluej_code.py aus core/js/ide/colors.js – Farben nicht von Hand ändern. */
+.bj-code{--bj-lh:1.45em;--bj-pad:6px;position:relative;margin:.6rem 0 1rem;border:1px solid #dddddd;border-radius:8px;background:#ffffff;color:#000000;overflow:hidden;font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:var(--bj-lh);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bj-scroll{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.bj-gutter{flex:none;white-space:pre;text-align:right;padding:var(--bj-pad) 8px var(--bj-pad) 10px;min-width:2.2em;background:#f7f7f7;border-right:1px solid #dddddd;color:#999999;user-select:none;-webkit-user-select:none;font:inherit}
+.bj-inner{position:relative;flex:1 0 auto;min-width:0}
+.bj-layer{position:absolute;inset:0;pointer-events:none;font:inherit}
+.bj-text{position:relative;margin:0;padding:var(--bj-pad) 4.8rem var(--bj-pad) 6px;background:transparent;color:inherit;font:inherit;line-height:var(--bj-lh);white-space:pre;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.bj-nolines .bj-text{padding-left:10px}
+.bj-scope,.bj-scope-body{position:absolute;right:0;box-sizing:border-box;border:1px solid #cdcdc4;border-right:0;border-radius:5px 0 0 5px;margin-left:6px}
+.bj-scope-body{background:#ffffff}
+.bj-scope-class{background:#e1f8e1}.bj-scope-method{background:#fafab4}.bj-scope-loop{background:#f8e1f0}.bj-scope-if{background:#e6e6fa}.bj-scope-block{background:#ececec}
+.bj-hl{position:absolute;left:0;right:0;height:var(--bj-lh);background:rgba(255,200,0,.28);box-shadow:inset 3px 0 0 #e0a800}
+.bj-kw,.bj-atom{color:#660033}.bj-kw2,.bj-type{color:#cc0000}.bj-str{color:#337733}.bj-num{color:#000000}
+.bj-com{color:#999999}.bj-jd{color:#000099}.bj-meta{color:#808080}
+.bj-copy{position:absolute;top:6px;right:6px;z-index:2;font:600 12px system-ui,-apple-system,"Segoe UI",sans-serif;padding:3px 9px;border-radius:6px;border:1px solid #dddddd;background:rgba(255,255,255,.92);color:#333;cursor:pointer;opacity:.85}
+.bj-copy:hover{opacity:1;background:#fff;border-color:#999}
+.bj-copy::before{content:"📋 "}.bj-copy.copied{background:#2ea36b;border-color:#2ea36b;color:#fff;opacity:1}.bj-copy.copied::before{content:"✓ "}
+.bj-copy.failed{background:#fff3d1;border-color:#d99100;color:#5c4300}.bj-copy.failed::before{content:""}
+.bj-input-wrap{position:relative}.bj-input-wrap textarea.code-input{padding-right:6.5rem}
+textarea.code-input{width:100%;box-sizing:border-box;font-family:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:13px;line-height:1.45;background:#ffffff;color:#000000;border:1px solid #dddddd;border-radius:8px;padding:8px 10px;tab-size:4}
+/* Animator-Code (templates/algorithmus-animator, Klassen kw/nm/com/str) im selben Stil */
+.bfs-code{background:#ffffff!important;color:#000000!important;border:1px solid #dddddd}
+.bfs-code .kw{color:#660033}.bfs-code .str{color:#337733}.bfs-code .com{color:#999999;font-style:normal}.bfs-code .nm{color:#000000}
+.bfs-code .ln{color:#999999}
+.bfs-code .code-line.active{background:#e8f2ff;box-shadow:inset 3px 0 0 #2b5fd1}
+@media print{.bj-copy{display:none}.bj-code{font-size:7.5pt}.bj-scroll{overflow:visible}.bj-text{padding-right:6px}}

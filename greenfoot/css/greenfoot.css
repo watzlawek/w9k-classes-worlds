@@ -1,0 +1,41 @@
+/* W9K Worlds – Welt, Steuerung, Klassenbaum */
+
+/* main */
+.wg-worldpane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wg-worldscroll { flex: 1; overflow: auto; background: #e9ebee; position: relative; display: flex; align-items: flex-start; justify-content: flex-start; padding: 16px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+/* Welt-Bereich: Scrollfläche + schwebende Zoom-Leiste. Zentrieren nur per margin:auto (sicher bei Überbreite – mit
+   justify-content:center wäre der linke Teil einer zu breiten Welt in Chrome/Firefox abgeschnitten und nicht scrollbar). */
+.wg-worldarea { flex: 1; min-height: 0; position: relative; display: flex; }
+.wg-worldwrap { position: relative; box-shadow: 0 2px 10px rgba(0,0,0,.25); background: #fff; flex: none; margin: auto; }
+.wg-world { display: block; outline: none; image-rendering: auto; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.wg-world:focus { box-shadow: 0 0 0 2px rgba(47,143,58,.6); }
+.wg-world-overlay { position: absolute; left: 0; top: 0; pointer-events: none; }
+.wg-worldmsg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #444; background: rgba(240,240,240,.85); font-size: 15px; }
+.wg-controls { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--panel); border-top: 1px solid var(--border); flex: none; }
+.wg-speedlabel { color: var(--muted); margin-left: 12px; font-size: 13px; }
+.wg-speed { width: 160px; min-width: 70px; flex: 0 1 160px; }
+.wg-controls .wg-btn.ctl { white-space: nowrap; flex-shrink: 0; }   /* Knöpfe nicht umbrechen – lieber wird der Regler schmaler */
+@media (max-width: 1100px) { .wg-speedlabel { display: none; } }
+.wg-status { color: var(--muted); font-size: 13px; }
+
+/* sidebar / class diagram */
+.wg-diagram { flex: 1; overflow: auto; padding: 10px; }
+.wg-diagram-section { margin-bottom: 14px; }
+.wg-diagram-title { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); margin-bottom: 6px; }
+.wg-classnode { position: relative; }
+.wg-children { border-left: 2px solid #c9cdd4; margin-left: 12px; padding-left: 4px; margin-top: 4px; }
+.wg-class { display: flex; align-items: center; gap: 8px; padding: 5px 8px; margin: 3px 0; border: 1px solid var(--border); border-radius: 4px; background: #fafafa; cursor: pointer; user-select: none; box-shadow: 1px 1px 0 rgba(0,0,0,.08); position: relative; overflow: hidden; }
+.wg-class:hover { background: #fff; border-color: #9aa3ad; }
+.wg-class.world { border-left: 4px solid var(--world-cls); }
+.wg-class.actor { border-left: 4px solid var(--actor-cls); }
+.wg-class.other, .wg-class.interface { border-left: 4px solid var(--other-cls); }
+.wg-class.lib { background: #eef1f4; color: #334; font-style: italic; }
+.wg-class.abstract .wg-class-name { font-style: italic; }
+.wg-class.uncompiled { background: repeating-linear-gradient(135deg, #f6f6f6 0 6px, #e4e4e4 6px 12px); }
+.wg-class-img { width: 22px; height: 22px; object-fit: contain; display: inline-block; }
+.wg-class-name { font-weight: 500; }
+.wg-diagram-hint { font-size: 11px; color: var(--muted); margin-top: 10px; }
+body.split.editor-open .wg-worldscroll { padding: 8px; }
+
+.wg-world.stamp { cursor: copy; }
+.wg-btn.ctl.active { background: #dde6f5; border-color: #7a9bd1; }

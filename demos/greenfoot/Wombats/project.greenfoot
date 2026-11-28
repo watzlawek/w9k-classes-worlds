@@ -1,0 +1,12 @@
+#Greenfoot project file
+#W9K Worlds
+class.Leaf.image=leaf.png
+class.Leaf.superclass=greenfoot.Actor
+class.Wombat.image=wombat.png
+class.Wombat.superclass=greenfoot.Actor
+class.WombatWorld.image=cell.jpg
+class.WombatWorld.superclass=greenfoot.World
+project.charset=UTF-8
+simulation.speed=40
+version=3.9.0
+world.lastInstantiated=WombatWorld

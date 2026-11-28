@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<!-- Lehrer-Briefing (Skill interaktives-arbeitsblatt, Abschnitt 7a). Das Build-Skript setzt die Platzhalter ein:
+     [[TITEL]] Reihe/Thema · [[STAND]] Datum · [[ORDNER]] Ablageort · [[BLAETTER]] <tr>-Zeilen der Passwort-Tabelle
+     (Muster: Funktion briefing() in beispiele/codevorlage-konto/quellen/build.py) · [[VORLAGEN]] Abschnitt Programmiervorlagen oder leer · [[WEITERGABE]] <li>-Liste
+     „an SuS“ · [[NICHT_WEITERGEBEN]] <li>-Liste · [[BAUEN]] Build-Befehl · [[HINWEISE]] <li>-Liste (Speicherkennungen, Direktlink …)
+     · [[FRUEHER]] <li>-Liste früherer Fassungen/Passwörter oder leer. Kein externes CSS/JS: die Datei muss allein funktionieren.
+     Abschnitt „Abgaben prüfen“ (Herkunftskennung E8a) ist fest eingebaut. Hat KEIN Blatt im Ordner E8a (alle mit
+     <body data-herkunft="aus">), entfernt das Build-Skript beide Blöcke zwischen den Markierungen E8A … /E8A (Abschnitt + Skript). -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Lehrer-Briefing – [[TITEL]]</title>
+<style>
+:root{--ink:#1d2433;--muted:#5a6475;--line:#d9dee7;--bg:#f5f7fa;--primary:#2b5fd1;--primary-soft:#e8effc;--danger:#c53030;--danger-soft:#fdecec;--ok:#1d6a45;--ok-soft:#e5f4ec;--mono:"SF Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+main{max-width:960px;margin:0 auto;padding:1.5rem 1rem 3rem}
+header{margin-bottom:1rem}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1{margin:.2rem 0 .3rem;font-size:1.7rem;line-height:1.2}
+h2{font-size:1.15rem;margin:0 0 .6rem}
+.stand{color:var(--muted);font-size:.92rem}
+.warn{background:var(--danger-soft);border:2px solid var(--danger);color:#7a1d1d;border-radius:10px;padding:.8rem 1rem;margin:1rem 0;font-weight:600}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin:1rem 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.94rem}
+th,td{border-bottom:1px solid var(--line);padding:.55rem .6rem;text-align:left;vertical-align:top}
+th{background:var(--primary-soft);color:#1b3d8f;font-size:.85rem}
+code{font-family:var(--mono);font-size:.88em;background:#eef1f6;border-radius:4px;padding:.05rem .3rem;overflow-wrap:anywhere}
+.pw{display:inline-flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.pw b{font-family:var(--mono);font-size:1.15rem;letter-spacing:.03em;background:#fff8d6;border:1px solid #f0d58a;border-radius:6px;padding:.15rem .5rem}
+button.copy{font:inherit;font-size:.8rem;border:1px solid var(--line);background:#fff;border-radius:6px;padding:.2rem .55rem;cursor:pointer}
+button.copy.done{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:.05rem .5rem;background:var(--primary-soft);color:#1b3d8f;white-space:nowrap}
+.tag.e1{background:#fff3e0;color:#8a4b00}
+.small{font-size:.88rem;color:var(--muted)}
+ul{margin:.3rem 0;padding-left:1.3rem}li{margin:.25rem 0}
+pre{font-family:var(--mono);font-size:.85rem;background:#f3f5f9;border:1px solid var(--line);border-radius:8px;padding:.6rem .8rem;overflow-x:auto;white-space:pre}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:1rem}
+.two .card{margin:0}
+.yes h2{color:var(--ok)}.no h2{color:var(--danger)}
+.drop{display:block;margin:.7rem 0 1rem;border:2px dashed #b9c4d6;border-radius:10px;padding:1rem;text-align:center;color:var(--muted);background:#fafbfd;cursor:pointer}
+.drop.over{border-color:var(--primary);background:var(--primary-soft)}
+.chip{display:inline-block;font-family:var(--mono);font-size:.78rem;font-weight:700;border-radius:6px;padding:.05rem .4rem;margin:.05rem .15rem .05rem 0;color:#fff;white-space:nowrap}
+.st-ok{color:var(--ok);font-weight:600}.st-warn{color:#8a4b00;font-weight:600}.st-bad{color:var(--danger);font-weight:700}
+.befund{border-left:4px solid var(--danger);background:var(--danger-soft);border-radius:6px;padding:.45rem .7rem;margin:.4rem 0}
+.befund.schwach{border-color:#d99100;background:#fff7e0}
+.befund.info{border-color:#b9c4d6;background:#f5f7fa}
+@media print{body{background:#fff}button.copy{display:none}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="eyebrow">Lehrer-Briefing · nur für die Lehrkraft</div>
+  <h1>[[TITEL]]</h1>
+  <div class="stand">Stand: [[STAND]] · Ablage: <code>[[ORDNER]]</code></div>
+</header>
+
+<div class="warn">⚠ Diese Datei enthält die Passwörter der Musterlösungen. Nicht an Schüler:innen weitergeben, nicht auf die
+Lernplattform, nicht in eine Gitea-Vorlage und nicht in ein W9K-Classes-Projekt legen.</div>
+
+<section class="card">
+  <h2>Passwörter der Arbeitsblätter</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Arbeitsblatt</th><th>Schutz</th><th>Passwort</th><th>Hinweis</th></tr></thead>
+    <tbody>
+[[BLAETTER]]
+    </tbody>
+  </table></div>
+  <p class="small">Eingabe: Groß-/Kleinschreibung, Leer- und Sonderzeichen sind egal (das Blatt wertet nur A–Z und 0–9).
+  Im Unterricht freischalten: Passwort an die Tafel schreiben oder diktieren – wer es kennt, sieht alle Musterlösungen des Blatts.</p>
+</section>
+
+<section class="card">
+  <h2>Wie sicher ist das?</h2>
+  <ul>
+    <li><span class="tag">E2</span> <strong>verschlüsselt</strong> (AES-256-GCM, Schlüssel per PBKDF2 aus dem Passwort): Passwort und Lösungen
+      stehen nicht im Quelltext. Schwachstelle ist nur ein erratbares Passwort – deshalb kein themennahes Wort.</li>
+    <li><span class="tag e1">E1</span> <strong>leichter Schutz</strong>: Das Passwort steht im Quelltext. Schützt nur vor beiläufigem Aufklappen.</li>
+    <li><span class="tag">E3</span> <strong>Passwort-Puzzle</strong>: Das Passwort setzt sich aus Aufgabenergebnissen zusammen und ist damit selbst eine Lösung.</li>
+    <li>Ein einmal bekannt gegebenes Passwort lässt sich nicht zurücknehmen. Für eine neue Lerngruppe: Blatt mit neuem Passwort neu bauen.</li>
+  </ul>
+</section>
+
+<div class="two">
+  <section class="card yes"><h2>✓ Darf an Schüler:innen</h2><ul>
+[[WEITERGABE]]
+  </ul></section>
+  <section class="card no"><h2>✗ Nur für die Lehrkraft</h2><ul>
+[[NICHT_WEITERGEBEN]]
+  </ul></section>
+</div>
+
+[[VORLAGEN]]
+
+<section class="card">
+  <h2>Hinweise</h2>
+  <ul>
+[[HINWEISE]]
+  </ul>
+</section>
+
+<section class="card">
+  <h2>Neu bauen (z. B. neues Passwort)</h2>
+  <pre>[[BAUEN]]</pre>
+  <p class="small">Das Build-Skript schreibt dieses Briefing jedes Mal neu – es passt also immer zum zuletzt gebauten Blatt.</p>
+</section>
+
+<!--E8A--><section class="card" id="abgaben">
+  <h2>Abgaben prüfen (JSON-Dateien)</h2>
+  <p class="small">Ziehe die per „⬇ JSON sichern“ abgegebenen Dateien hierher (oder wähle sie aus). Geprüft wird nur hier im Browser,
+  nichts wird hochgeladen. Jede Datei aus einem Blatt ab 10/2026 trägt im Feld <code>meta</code> verschlüsselt die zufällige
+  <strong>Gerätekennung</strong> des Browsers und die Kennungen aller Dateien, die dort per „⬆ JSON laden“ übernommen wurden.</p>
+  <label class="drop" id="dropZone">📂 JSON-Dateien hier ablegen oder klicken
+    <input type="file" id="abgabenFile" accept=".json,application/json" multiple style="display:none"></label>
+  <div id="abgabenErgebnis"></div>
+  <ul class="small">
+    <li><strong>Stark:</strong> Kennung einer anderen Abgabe in der Herkunft = Datei dieser Person geladen. Gleiches Token in zwei Dateien = dieselbe Datei.</li>
+    <li><strong>Prüfen:</strong> Gleiche Gerätekennung bei verschiedenen Namen = gleiches Gerät/Browserprofil (bei geteilten iPads normal!) oder weitergegebene Datei.</li>
+    <li><strong>Ungültige Kennung:</strong> Name oder Blatt in der Datei nachträglich geändert (Texteditor) oder <code>meta</code> verändert.
+      <strong>Ohne Kennung:</strong> älteres Blatt, W9K-Classes-Projektdatei, sehr alter Browser – oder das Feld wurde gelöscht.</li>
+    <li>Die Kennung ist ein Indiz, kein Beweis: Sie ist verschleiert, nicht geheim, und lässt sich mit Aufwand umgehen.</li>
+  </ul>
+</section><!--/E8A-->
+
+[[FRUEHER]]
+</main>
+<script>
+document.addEventListener('click', function (e) {
+  var b = e.target.closest ? e.target.closest('button.copy') : null; if (!b) return;
+  var t = b.getAttribute('data-copy') || '';
+  function ok() { b.classList.add('done'); b.textContent = '✓ kopiert'; setTimeout(function () { b.classList.remove('done'); b.textContent = 'Kopieren'; }, 1500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { prompt('Passwort:', t); });
+  else prompt('Passwort:', t);
+});
+</script>
+<!--E8A--><script>
+/* Abgaben prüfen – Gegenstück zu E8a in erweiterungen.js (gleicher Schlüssel, gleiche Zusatzdaten). Auch: scripts/abgaben_pruefen.py */
+(function () {
+  var MK = 'interaktives-arbeitsblatt/herkunft/v1', zone = document.getElementById('dropZone'), inp = document.getElementById('abgabenFile'),
+      out = document.getElementById('abgabenErgebnis');
+  if (!zone || !inp || !out) return;
+  var ok = !!(window.crypto && crypto.subtle), te = new TextEncoder(), td = new TextDecoder();
+  var keyP = ok ? crypto.subtle.digest('SHA-256', te.encode(MK)).then(function (h) { return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']); }) : null;
+  function ub64u(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i); return u; }
+  function unseal(tok, aad) {
+    if (!keyP || typeof tok !== 'string') return Promise.resolve(null);
+    return keyP.then(function (k) { var u = ub64u(tok); return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12), additionalData: te.encode(aad) }, k, u.slice(12)); })
+      .then(function (p) { return JSON.parse(td.decode(p)); })['catch'](function () { return null; });
+  }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function norm(n) { return String(n || '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function chip(id) {
+    if (id === '~') return '<span class="chip" style="background:#8a94a6" title="Datei ohne Kennung geladen">ohne</span>';
+    if (id === '!') return '<span class="chip" style="background:#c53030" title="Datei mit ungültiger Kennung geladen">ungültig</span>';
+    var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 360;
+    return '<span class="chip" style="background:hsl(' + h + ',55%,40%)" title="' + esc(id) + '">' + esc(id.slice(0, 6)) + '</span>';
+  }
+  function lesen(f) { return new Promise(function (res) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { res(null); }; r.readAsText(f); }); }
+  function pruefen(files) {
+    out.innerHTML = '<p class="small">prüfe …</p>';
+    Promise.all(Array.prototype.map.call(files, function (f) {
+      return lesen(f).then(function (t) {
+        var e = { datei: f.name, status: 'fremd' }, d; try { d = JSON.parse(t); } catch (x) { return e; }
+        if (!d || d.format !== 'arbeitsblatt-eingaben') return e;
+        e.name = typeof d.name === 'string' ? d.name : ''; e.blatt = d.blatt; e.exportiert = d.exportiert || ''; e.token = d.meta;
+        if (typeof d.meta !== 'string') { e.status = 'ohne'; return e; }
+        return unseal(d.meta, 'arbeitsblatt-eingaben|' + d.blatt + '|' + e.name).then(function (o) {
+          if (!o || typeof o.i !== 'string') { e.status = 'manip'; return e; }
+          e.status = 'ok'; e.i = o.i; e.h = Array.isArray(o.h) ? o.h : []; e.f = o.f === 1; return e;
+        });
+      });
+    })).then(function (L) {
+      var geraete = {}, befunde = [];
+      L.forEach(function (e) { if (e.i) (geraete[e.i] = geraete[e.i] || []).push(e); });
+      var tokens = {};
+      L.forEach(function (e) { if (e.token) (tokens[e.token] = tokens[e.token] || []).push(e); });
+      Object.keys(tokens).forEach(function (t) { var g = tokens[t]; if (g.length > 1) befunde.push(['', 'Identische Datei (gleiches Token): ' + g.map(function (e) { return '„' + esc(e.name || e.datei) + '“'; }).join(', ')]); });
+      Object.keys(geraete).forEach(function (i) {
+        var g = geraete[i], namen = {}; g.forEach(function (e) { namen[norm(e.name)] = e.name || '(ohne Name)'; });
+        var n = Object.keys(namen); if (n.length > 1) befunde.push(['schwach', chip(i) + ' Gleiche Gerätekennung bei ' + n.map(function (k) { return '„' + esc(namen[k]) + '“'; }).join(', ') + ' – geteiltes Gerät oder weitergegebene Datei?']);
+      });
+      L.forEach(function (e) {
+        if (e.status === 'manip') befunde.push(['', '„' + esc(e.name || e.datei) + '“: Kennung ungültig – Name/Blatt in der Datei nachträglich geändert?']);
+        (e.h || []).forEach(function (x) {
+          if (x === '!') { befunde.push(['', '„' + esc(e.name) + '“ hat eine Datei mit ungültiger Kennung geladen.']); return; }
+          if (x === '~') { befunde.push(['info', '„' + esc(e.name) + '“ hat eine Datei ohne Kennung geladen (älteres Blatt/W9K Classes – meist harmlos).']); return; }
+          var fremd = (geraete[x] || []).filter(function (o) { return norm(o.name) !== norm(e.name); });
+          if (fremd.length) befunde.push(['', '„' + esc(e.name) + '“ hat Eingaben aus der Datei von ' + fremd.map(function (o) { return '„' + esc(o.name) + '“'; }).join(', ') + ' geladen ' + chip(x) + '.']);
+          else if (!geraete[x]) befunde.push(['info', '„' + esc(e.name) + '“ hat eine Datei von einem anderen Gerät geladen ' + chip(x) + ' (keine der geprüften Abgaben – eigenes zweites Gerät?).']);
+        });
+      });
+      var st = { ok: '<span class="st-ok">✓ gültig</span>', ohne: '<span class="st-warn">⚠ ohne Kennung</span>', manip: '<span class="st-bad">✗ ungültig</span>', fremd: '<span class="st-bad">keine Eingaben-Datei</span>' };
+      var rows = L.map(function (e) {
+        return '<tr><td><code>' + esc(e.datei) + '</code></td><td>' + esc(e.name) + '</td><td>' + esc((e.exportiert || '').replace('T', ' ').slice(0, 16)) + '</td><td>'
+          + (e.i ? chip(e.i) + (e.f ? ' <span class="small">(privates Fenster)</span>' : '') : '') + '</td><td>' + (e.h || []).map(chip).join('') + '</td><td>' + st[e.status] + '</td></tr>';
+      }).join('');
+      out.innerHTML = '<div class="tbl"><table><thead><tr><th>Datei</th><th>Name</th><th>exportiert</th><th>Gerät</th><th>Herkunft</th><th>Kennung</th></tr></thead><tbody>'
+        + rows + '</tbody></table></div><h3 style="font-size:1rem;margin:1rem 0 .3rem">Befunde</h3>'
+        + (befunde.length ? befunde.map(function (b) { return '<div class="befund ' + b[0] + '">' + b[1] + '</div>'; }).join('') : '<p class="st-ok">Keine Auffälligkeiten.</p>');
+    });
+  }
+  inp.addEventListener('change', function () { if (inp.files && inp.files.length) pruefen(inp.files); });
+  ['dragenter', 'dragover'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.add('over'); }); });
+  ['dragleave', 'drop'].forEach(function (t) { zone.addEventListener(t, function (e) { e.preventDefault(); zone.classList.remove('over'); }); });
+  zone.addEventListener('drop', function (e) { if (e.dataTransfer && e.dataTransfer.files.length) pruefen(e.dataTransfer.files); });
+})();
+</script><!--/E8A-->
+</body>
+</html>

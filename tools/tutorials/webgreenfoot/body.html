@@ -1,0 +1,327 @@
+<header class="hero"><div class="hero-inner">
+  <span class="hero-eyebrow">Tutorial · Informatik EF · Werkzeug</span>
+  <h1>W9K Worlds: Szenarien anlegen, bearbeiten und sichern</h1>
+  <p>Schritt für Schritt lernen Sie die Entwicklungsumgebung kennen: am Beispiel „Krater-Rover“ Objekte steuern, Quelltext ändern und kompilieren – und vor allem Ihre Arbeit so sichern, dass sie nicht verloren geht.</p>
+  <nav class="toc"><a href="#start">0 Start</a><a href="#oberflaeche">1 Oberfläche</a><a href="#beispiel">2 Beispiel öffnen</a><a href="#steuern">3 Objekte steuern</a><a href="#koordinaten">3b Koordinaten</a><a href="#erzeugen">4 Objekte erzeugen</a><a href="#quelltext">5 Quelltext</a><a href="#act">5b Act programmieren</a><a href="#speicher">6 Wo wird gespeichert?</a><a href="#sichern">7 Als ZIP sichern</a><a href="#oeffnen">8 Wieder öffnen</a><a href="#neu">9 Neues Szenario</a><a href="#fragen">Kontrollfragen</a><a href="#spick">Spickzettel</a></nav>
+</div></header>
+<main>
+
+<!-- ================= 0 START ================= -->
+<section class="card" id="start"><h2><span class="num">0</span> Worum es geht</h2>
+<p><strong>W9K Worlds</strong> ist eine Fassung der Lernumgebung Greenfoot, die vollständig im Browser läuft – auf dem iPad genauso wie am PC, ohne Installation.
+Sie programmieren in Java; Ihre Programme heißen hier <strong>Szenarien</strong>. Ein Szenario besteht aus einer <em>Welt</em> und den <em>Akteuren</em>, die sich darin bewegen.</p>
+<div class="ext-link"><a class="btn" href="../index.html" target="_blank" rel="noopener">▶ W9K Worlds öffnen</a>
+<span>Öffnen Sie W9K Worlds in einem zweiten Tab (oder geteiltem Bildschirm) und arbeiten Sie dieses Tutorial direkt mit.</span></div>
+<div class="merke"><strong>Das Wichtigste vorweg:</strong> W9K Worlds speichert automatisch – aber nur <strong>in diesem Browser auf diesem Gerät</strong>.
+Alles, was Sie behalten, abgeben oder auf einem anderen Gerät weiterbearbeiten wollen, sichern Sie als <strong>ZIP-Datei</strong> (Abschnitt 7).</div>
+<h3>So arbeiten Sie mit diesem Tutorial</h3>
+<ol class="steps-list">
+  <li>Lesen Sie einen Abschnitt und erledigen Sie die Aufträge im Kasten <strong>„Probieren Sie“</strong> in W9K Worlds.</li>
+  <li>Die Bilder zeigen, wie es aussehen soll. Ein Klick auf ein Bild vergrößert es.</li>
+  <li>Am Ende prüfen Sie sich mit den <strong>Kontrollfragen</strong>; die Antworten lassen sich direkt aufklappen.</li>
+  <li>Der <strong>Spickzettel</strong> fasst alle Handgriffe zum Nachschlagen zusammen.</li>
+</ol>
+<!-- LERNVIDEOS vorübergehend ausgeblendet (werden mit dem neuen Namen neu gebaut, OFFEN L0) – danach wieder einkommentieren:
+<div class="ext-link"><a class="btn" href="W9K-Worlds-Video-1.html" target="_blank" rel="noopener">🎬 Lernvideo Teil 1</a><a class="btn" href="W9K-Worlds-Video-2.html" target="_blank" rel="noopener">🎬 Lernvideo Teil 2</a>
+<span>Lieber erst zuschauen? Zwei Lernvideos (je etwa 7 Minuten) zeigen alle Schritte: Teil 1 Abschnitte 1–5b, Teil 2 Abschnitte 6–9.</span></div>
+-->
+<p class="small">Am Tablet ersetzt <strong>langes Drücken</strong> den Rechtsklick. Tastenkürzel: <kbd>Strg</kbd> am PC, <kbd>⌘</kbd> am Mac/iPad mit Tastatur.</p>
+</section>
+
+<!-- ================= 1 OBERFLÄCHE ================= -->
+<section class="card" id="oberflaeche"><h2><span class="num">1</span> Die Oberfläche</h2>
+<figure class="shot wide"><img src="[[BILD oberflaeche]]" alt="W9K Worlds mit dem Szenario Krater-Rover, acht Bereiche nummeriert"><figcaption>W9K Worlds mit dem Beispiel „Krater-Rover (Mars)“</figcaption></figure>
+<div class="table-wrap"><table class="legend">
+<thead><tr><th>Nr.</th><th>Bereich</th><th>Wozu?</th></tr></thead><tbody>
+<tr><td>1</td><td>Menüleiste</td><td class="left"><strong>Szenario ▾</strong>: anlegen, öffnen, speichern, umbenennen. <strong>Bearbeiten ▾</strong>: neue Klasse, kompilieren, Schriftgröße. <strong>Steuerung ▾</strong>: Act, Run, Reset, Welt speichern, Koordinaten. <strong>Git ▾</strong>: Szenarien im Git-Repo der Schule sichern (Erweiterung Gitea). <strong>Hilfe ▾</strong>: Einführung, Greenfoot-API, Lizenzen.</td></tr>
+<tr><td>2</td><td>Name des Szenarios</td><td class="left">Ein Klick darauf benennt das Szenario um.</td></tr>
+<tr><td>3</td><td>Welt</td><td class="left">Hier leben die Objekte. Rechtsklick auf ein Objekt zeigt seine Methoden.</td></tr>
+<tr><td>4</td><td>Steuerleiste</td><td class="left"><strong>Act</strong> (ein Schritt), <strong>Run</strong> (laufen lassen), <strong>Reset</strong> (Welt neu erzeugen), <strong>Welt speichern</strong>, <strong>⌗ x|y</strong> (Koordinaten), <strong>Stempel</strong>, Geschwindigkeit.</td></tr>
+<tr><td>5</td><td>Klassen</td><td class="left">Alle Klassen des Szenarios, getrennt nach Welt- und Akteur-Klassen. Klick öffnet das Klassenmenü, Doppelklick den Editor.</td></tr>
+<tr><td>6</td><td>Kompilieren</td><td class="left">Übersetzt den Quelltext. Der Knopf zeigt den Stand: grün <strong>✓ Kompiliert</strong>, rot bei Fehlern, blau „Kompilieren“, wenn sich etwas geändert hat.</td></tr>
+<tr><td>7</td><td>Terminal / Ausgabe</td><td class="left">Ausgaben von <code>System.out.println</code> und Fehlermeldungen des Compilers.</td></tr>
+<tr><td>8</td><td>+ Klasse</td><td class="left">Legt eine neue Klasse an.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ================= 2 BEISPIEL ================= -->
+<section class="card" id="beispiel"><h2><span class="num">2</span> Ein Beispiel öffnen</h2>
+<p>Beim ersten Start zeigt W9K Worlds ein leeres Szenario „MeinSzenario“ mit einer weißen Welt. Mitgeliefert werden fertige Beispiele, darunter der Krater-Rover.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li><strong>Szenario ▾ → Beispiele → Krater-Rover (Mars)</strong> wählen.</li>
+  <li>Auf <strong>Kompilieren</strong> klicken. Erst danach lassen sich Objekte benutzen.</li>
+  <li>Vergleichen Sie Ihren Bildschirm mit dem Bild in Abschnitt 1.</li>
+</ol></div>
+<figure class="shot"><img src="[[BILD beispiele]]" alt="Menü Szenario mit Untermenü Beispiele"><figcaption>Szenario ▾ → Beispiele</figcaption></figure>
+</section>
+
+<!-- ================= 3 STEUERN ================= -->
+<section class="card" id="steuern"><h2><span class="num">3</span> Objekte steuern: Methoden aufrufen</h2>
+<p>Jedes Objekt in der Welt kann Methoden ausführen. Sie rufen sie mit einem <strong>Rechtsklick auf das Objekt</strong> auf (Tablet: lange drücken).
+Das Menü zeigt alle öffentlichen Methoden mit Rückgabetyp und Parametern, z. B. <code>void fahre()</code> oder <code>boolean gesteinVorhanden()</code>.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD rover-menu]]" alt="Kontextmenü des Rovers mit seinen Methoden"><figcaption>Rechtsklick auf den Rover</figcaption></figure>
+<figure class="shot"><img src="[[BILD parameter]]" alt="Eingabedialog für den Parameter richtung"><figcaption>Methode mit Parameter: Wert eingeben</figcaption></figure>
+</div>
+<ul class="mini-list">
+  <li>Braucht eine Methode einen <strong>Parameter</strong>, fragt W9K Worlds nach dem Wert. Texte (<code>String</code>) stehen in Anführungszeichen: <code>"links"</code>.</li>
+  <li>Liefert eine Methode einen Wert (z. B. <code>boolean</code>), zeigt W9K Worlds das Ergebnis an.</li>
+  <li><strong>Inspizieren</strong> (unten im Menü) zeigt die Attribute des Objekts mit ihren aktuellen Werten, etwa <code>x</code>, <code>y</code> und <code>rotation</code>.</li>
+</ul>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Rechtsklick auf den Rover → <code>void drehe(String richtung)</code>, Wert <code>"links"</code> eingeben, OK.</li>
+  <li>Rechtsklick auf den Rover → <code>void fahre()</code>. Wohin fährt er?</li>
+  <li>Rechtsklick auf den Rover → <strong>Inspizieren</strong>. Notieren Sie <code>x</code>, <code>y</code> und <code>rotation</code>.</li>
+</ol></div>
+<figure class="shot"><img src="[[BILD inspektor]]" alt="Inspektor des Rovers mit x=1, y=4, rotation=270"><figcaption>Inspektor nach <code>drehe("links")</code> und <code>fahre()</code>: Der Rover blickt nach oben (270°) und steht auf x = 1, y = 4.</figcaption></figure>
+</section>
+
+<!-- ================= 3b KOORDINATEN ================= -->
+<section class="card" id="koordinaten"><h2><span class="num">3b</span> Wo ist welches Feld? Koordinaten</h2>
+<p>Jedes Feld der Welt hat eine Adresse aus zwei Zahlen: <strong>x</strong> gibt die Spalte an, <strong>y</strong> die Zeile. Der Inspektor hat sie für den Rover angezeigt.
+Damit Sie nicht zählen müssen, blendet der Knopf <strong>⌗ x|y</strong> unter der Welt die Nummern ein (oder <strong>Steuerung ▾ → Koordinaten anzeigen</strong>).
+Das Feld unter der Maus wird markiert und mit seinen Koordinaten beschriftet; am Tablet tippen Sie auf ein Feld.</p>
+<figure class="shot wide"><img src="[[BILD koordinaten]]" alt="Welt mit Spalten- und Zeilennummern, das Feld des Rovers ist blau markiert und mit x = 1, y = 4 beschriftet"><figcaption>Koordinaten eingeblendet: Der Rover steht auf x = 1, y = 4 – dieselben Werte wie im Inspektor.</figcaption></figure>
+<div class="merke"><strong>Zwei Dinge, die am Anfang überraschen:</strong>
+<ul class="mini-list">
+  <li>Gezählt wird ab <strong>0</strong>. Der Krater hat 16 Spalten (x = 0 bis 15) und 12 Zeilen (y = 0 bis 11). Das Feld oben links ist (0|0).</li>
+  <li><strong>y wächst nach unten</strong> – anders als im Mathematikunterricht. Ein Feld nach unten heißt y + 1, ein Feld nach oben y − 1.</li>
+</ul></div>
+<p class="small">Die Nummern sind nur eine Anzeige: Sie gehören nicht zur Welt, ändern nichts am Programm und erscheinen nicht in Greenfoot am PC. Ein zweiter Klick auf <strong>⌗ x|y</strong> blendet sie wieder aus.
+Lehrkräfte können unter <strong>Steuerung ▾ → Koordinaten beim Öffnen anzeigen</strong> festlegen, dass ein Szenario mit Nummern startet.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Schalten Sie <strong>⌗ x|y</strong> ein und fahren Sie mit der Maus auf den Rover. Stimmen die Werte mit dem Inspektor überein?</li>
+  <li>Der Rover blickt nach oben. Überlegen Sie zuerst: Auf welchem Feld steht er nach zwei weiteren Aufrufen von <code>fahre()</code>? Prüfen Sie es dann.</li>
+  <li>Rufen Sie <code>fahre()</code> noch einmal auf. Was passiert, und warum?</li>
+</ol></div>
+<details class="solution"><summary>Antwort</summary><div class="sol-content"><p>Nach zwei Aufrufen steht der Rover auf <strong>x = 1, y = 2</strong>: Nach oben wird y bei jedem Feld um 1 kleiner, x bleibt gleich.
+Beim nächsten Aufruf kommt er auf y = 1. Ein weiteres <code>fahre()</code> meldet „Halt! Hier endet der Krater.“: Zeile 0 ist der Funkstreifen, in dem die Meldungen des Rovers stehen – dorthin fährt er nicht.</p></div></details>
+</section>
+
+<!-- ================= 4 ERZEUGEN ================= -->
+<section class="card" id="erzeugen"><h2><span class="num">4</span> Objekte erzeugen und die Welt steuern</h2>
+<p>Neue Objekte erzeugen Sie über das <strong>Klassenmenü</strong>: Klick auf die Klasse → <code>new Gestein()</code>, danach in die Welt klicken, wo das Objekt hin soll.
+Mit gedrückter <kbd>Shift</kbd>-Taste oder dem Knopf <strong>Stempel</strong> setzen Sie mehrere Objekte hintereinander; <kbd>Esc</kbd> beendet das.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD klassenmenu]]" alt="Klassenmenü von Gestein"><figcaption>Klick auf eine Klasse öffnet ihr Menü</figcaption></figure>
+<figure class="shot"><img src="[[BILD steuerung]]" alt="Menü Steuerung"><figcaption>Steuerung ▾ – dieselben Befehle wie die Steuerleiste</figcaption></figure>
+</div>
+<div class="table-wrap"><table class="legend"><thead><tr><th>Knopf</th><th>Was passiert?</th></tr></thead><tbody>
+<tr><td><strong>Act</strong></td><td class="left">Ruft <strong>einmal</strong> die Methode <code>act()</code> jedes Objekts in der Welt auf.</td></tr>
+<tr><td><strong>Run</strong></td><td class="left">Ruft <code>act()</code> immer wieder auf, bis Sie auf <strong>Pause</strong> klicken. Der Regler stellt die Geschwindigkeit ein.</td></tr>
+<tr><td><strong>Reset</strong></td><td class="left">Erzeugt die Welt <strong>neu</strong> – genau so, wie ihr Konstruktor es vorsieht. Von Hand gesetzte oder bewegte Objekte sind danach weg.</td></tr>
+<tr><td><strong>⌗ x|y</strong></td><td class="left">Blendet die Koordinaten der Felder ein und wieder aus (Abschnitt 3b).</td></tr>
+<tr><td><strong>Welt speichern</strong></td><td class="left">Schreibt die aktuelle Aufstellung als Methode <code>prepare()</code> in die Welt-Klasse. Danach überlebt sie jedes Reset.</td></tr>
+</tbody></table></div>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Setzen Sie mit <code>new Gestein()</code> eine zweite Gesteinsprobe in die Welt.</li>
+  <li>Klicken Sie auf <strong>Act</strong>. Bewegt sich der Rover? (Die Erklärung folgt in Abschnitt 5b.)</li>
+  <li>Klicken Sie auf <strong>Reset</strong>. Was ist mit Ihrer Probe und mit der Position des Rovers?</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD platziert]]" alt="Welt mit einer zusätzlich gesetzten Gesteinsprobe"><figcaption>Eine zweite Probe wurde oben gesetzt (blau). Nach Reset ist sie wieder verschwunden.</figcaption></figure>
+</section>
+
+<!-- ================= 5 QUELLTEXT ================= -->
+<section class="card" id="quelltext"><h2><span class="num">5</span> Quelltext ändern und kompilieren</h2>
+<p>Ein <strong>Doppelklick</strong> auf eine Klasse öffnet den Editor (oder Klick → <strong>Editor öffnen</strong>). Nach jeder Änderung muss neu <strong>kompiliert</strong> werden:
+Solange das nicht passiert ist, erscheint die Klasse <strong>schraffiert</strong> und unter dem Knopf steht „Änderungen noch nicht kompiliert“.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Doppelklick auf <code>Rover</code>. Suchen Sie (Knopf <strong>Suchen</strong>) den Text <code>Warte auf Befehle</code>.</li>
+  <li>Ersetzen Sie die ganze Meldung <code>"Rover gelandet. Warte auf Befehle."</code> durch einen eigenen Text, z. B. <code>"Bereit für den Mars"</code>. Die Anführungszeichen bleiben stehen.</li>
+  <li><strong>Kompilieren</strong> (<kbd>Strg</kbd>+<kbd>K</kbd>), den Editor mit <strong>✕</strong> schließen und <strong>Reset</strong> klicken: Der Funkstreifen oben zeigt Ihren Text.</li>
+  <li>Löschen Sie absichtlich das Semikolon am Ende dieser Zeile und kompilieren Sie erneut. Lesen Sie die Fehlermeldung. Danach das Semikolon wieder einfügen.</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD editor]]" alt="Editor mit geändertem Text, Klasse Rover schraffiert"><figcaption>Geändert, aber noch nicht kompiliert: <code>Rover</code> ist schraffiert, unten steht „Änderungen noch nicht kompiliert“.</figcaption></figure>
+<figure class="shot wide"><img src="[[BILD fehler]]" alt="Fehlermeldung: Semikolon erwartet in Zeile 34"><figcaption>Fehler: Die Zeile wird rot markiert, die Meldung steht unter dem Editor und im Terminal.</figcaption></figure>
+<ul class="mini-list">
+  <li>W9K Worlds springt beim Kompilieren selbst zum ersten Fehler. Die Meldung nennt <strong>Datei und Zeile</strong>, z. B. <code>Rover.java:34: ';' erwartet, aber '}' gefunden</code>. Ein Klick auf den blauen Verweis im Terminal springt zur Stelle.</li>
+  <li>Achtung: Der Compiler meldet die Zeile, in der er den Fehler <em>bemerkt</em>. Ein fehlendes Semikolon steht oft in der Zeile <strong>davor</strong>.</li>
+  <li>Alte Meldungen bleiben im Terminal stehen. Entscheidend ist der Knopf <strong>Kompilieren</strong> (grün „✓ Kompiliert“ oder rot „1 Fehler“) und die Zeile darunter. Mit <strong>Leeren</strong> räumen Sie das Terminal auf.</li>
+  <li>Zum Lesen hilft <strong>Bearbeiten ▾</strong>: Schrift größer/kleiner, <strong>Auto-Layout</strong> (rückt den Quelltext ordentlich ein) und farbige Blöcke.</li>
+</ul>
+<figure class="shot"><img src="[[BILD neue-meldung]]" alt="Funkstreifen des Rovers zeigt Bereit für den Mars"><figcaption>Nach Kompilieren und Reset meldet sich der Rover mit dem neuen Text.</figcaption></figure>
+</section>
+
+<!-- ================= 5b ACT ================= -->
+<section class="card" id="act"><h2><span class="num">5b</span> Den Act-Button programmieren</h2>
+<p>In Abschnitt 4 hat sich der Rover bei <strong>Act</strong> nicht bewegt. Der Grund steht im Quelltext: <strong>Act</strong> ruft bei jedem Objekt einmal die Methode <code>act()</code> auf – und die ist beim Rover leer:</p>
+<pre class="java" data-scopes="false">public void act()
+{
+}</pre>
+<p>Was in <code>act()</code> steht, tut das Objekt bei jedem Klick auf <strong>Act</strong>. <strong>Run</strong> ruft <code>act()</code> immer wieder auf, bis Sie auf <strong>Pause</strong> klicken.
+Soll der Rover also bei jedem Act ein Feld fahren, gehört genau ein Aufruf von <code>fahre()</code> in den Rumpf von <code>act()</code>:</p>
+<pre class="java" data-scopes="false" data-hl="3">public void act()
+{
+    fahre();
+}</pre>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Doppelklick auf <code>Rover</code>. Die Methode <code>act()</code> steht ganz oben in der Klasse.</li>
+  <li>Schreiben Sie zwischen die geschweiften Klammern die Zeile <code>fahre();</code> – mit runden Klammern und Semikolon.</li>
+  <li><strong>Kompilieren</strong>. Die Welt wird dabei neu erzeugt; der Rover steht wieder am Start (1|5). Schließen Sie den Editor mit <strong>✕</strong>.</li>
+  <li>Klicken Sie dreimal auf <strong>Act</strong>: Der Rover fährt drei Felder nach rechts.</li>
+  <li>Klicken Sie auf <strong>Run</strong> und beobachten Sie, was am rechten Rand passiert. Stoppen Sie mit <strong>Pause</strong>, zurück an den Start mit <strong>Reset</strong>.</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD act-code]]" alt="Editor: act() enthält fahre();"><figcaption>Der Aufruf <code>fahre();</code> steht im Rumpf von <code>act()</code>. Solange nicht kompiliert ist, bleibt <code>Rover</code> schraffiert.</figcaption></figure>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD act-drei]]" alt="Rover nach dreimal Act auf Feld 4|5"><figcaption>Nach dreimal <strong>Act</strong>: Der Rover steht auf (4|5).</figcaption></figure>
+<figure class="shot"><img src="[[BILD act-rand]]" alt="Rover am rechten Rand, Display: Ich kann mich nicht bewegen"><figcaption>Nach <strong>Run</strong>: Am Rand (15|5) meldet der Rover „Halt! Hier endet der Krater.“ – immer wieder, bis Sie Pause drücken.</figcaption></figure>
+</div>
+<ul class="mini-list">
+  <li><code>act()</code> ist eine ganz normale Methode: Darin dürfen beliebig viele Anweisungen stehen, auch Aufrufe Ihrer eigenen Methoden. Sie werden bei jedem Act der Reihe nach ausgeführt.</li>
+  <li>Die Geschwindigkeit von <strong>Run</strong> stellen Sie mit dem Regler ein. Zusätzlich wartet der Krater-Rover nach jedem Schritt kurz (<code>Greenfoot.delay(1)</code>), damit man ihm zusehen kann.</li>
+  <li>Damit <code>act()</code> wirkt, muss das Objekt <strong>in der Welt</strong> sein. Per Rechtsklick aufgerufene Methoden wie <code>fahre()</code> funktionieren weiterhin.</li>
+</ul>
+<div class="task-block"><p><strong>Weiterdenken:</strong> Ersetzen Sie den Rumpf von <code>act()</code> durch die zwei Zeilen <code>fahre();</code> und <code>drehe("rechts");</code>. Was macht der Rover, wenn Sie auf <strong>Run</strong> klicken? Überlegen Sie zuerst, probieren Sie dann.</p></div>
+<details class="solution"><summary>Antwort</summary><div class="sol-content"><p>Er fährt immer im Kreis über vier Felder: (1|5) → (2|5), dreht nach Süden → (2|6), dreht nach Westen → (1|6), dreht nach Norden → (1|5), dreht nach Osten – und alles beginnt von vorn.
+Jeder Act führt <strong>beide</strong> Anweisungen aus; nach vier Acts ist der Rover wieder am Start und blickt in die alte Richtung.</p></div></details>
+</section>
+
+<!-- ================= 6 SPEICHER ================= -->
+<section class="card" id="speicher"><h2><span class="num">6</span> Wo wird mein Szenario gespeichert?</h2>
+<p>Einen Knopf „Speichern“ brauchen Sie normalerweise nicht: W9K Worlds speichert <strong>automatisch</strong> kurz nach jeder Änderung – im Speicher Ihres <strong>Browsers</strong>.
+Mit <kbd>Strg</kbd>+<kbd>S</kbd> (<kbd>⌘</kbd>+<kbd>S</kbd>) können Sie sofort speichern; unten erscheint kurz „Gespeichert“.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD gespeichert-toast]]" alt="Hinweis Gespeichert"><figcaption><kbd>Strg</kbd>+<kbd>S</kbd>: Hinweis „Gespeichert“</figcaption></figure>
+<figure class="shot"><img src="[[BILD liste]]" alt="Dialog Gespeicherte Szenarien mit zwei Einträgen"><figcaption>Szenario ▾ → Gespeicherte Szenarien…</figcaption></figure>
+</div>
+<p>Unter <strong>Szenario ▾ → Gespeicherte Szenarien…</strong> sehen Sie alle Szenarien, die <em>in diesem Browser</em> liegen – mit Anzahl der Klassen und Zeitpunkt der letzten Änderung.
+Mit <strong>Öffnen</strong> wechseln Sie zu einem anderen Szenario, mit <strong>Löschen</strong> entfernen Sie es endgültig. Das gerade geöffnete Szenario ist grün hinterlegt und lässt sich nicht löschen.</p>
+<div class="warn-box"><strong>Grenzen des Browserspeichers – hier ist Ihr Szenario <u>nicht</u>:</strong>
+<ul>
+  <li>auf einem <strong>anderen Gerät</strong> (anderes iPad, Computer zu Hause),</li>
+  <li>in einem <strong>anderen Browser</strong> auf demselben Gerät (z. B. Chrome statt Safari),</li>
+  <li>nach dem Schließen eines <strong>privaten Fensters</strong>,</li>
+  <li>nachdem die <strong>Website-Daten bzw. der Verlauf gelöscht</strong> wurden – dann ist es weg.</li>
+</ul>
+Deshalb gilt: <strong>Am Ende jeder Stunde als ZIP sichern.</strong></div>
+<div class="try"><strong>Probieren Sie</strong>
+<ol><li>Öffnen Sie <strong>Gespeicherte Szenarien…</strong>. Welche Szenarien liegen schon in Ihrem Browser? (Auch „MeinSzenario“ vom ersten Start zählt dazu.)</li></ol></div>
+</section>
+
+<!-- ================= 7 SICHERN ================= -->
+<section class="card" id="sichern"><h2><span class="num">7</span> Ein Szenario als ZIP sichern</h2>
+<p>Eine ZIP-Datei enthält das komplette Szenario: alle Klassen, Bilder und Einstellungen. Sie lässt sich überallhin mitnehmen, abgeben und auch im „großen“ Greenfoot am PC öffnen.</p>
+<h3>Schritt 1: Sinnvoll benennen</h3>
+<p>Die ZIP-Datei bekommt den Namen des Szenarios. Benennen Sie es deshalb vorher eindeutig um: Klick auf den Namen oben links oder <strong>Szenario ▾ → Szenario umbenennen…</strong>.
+Bewährt hat sich <code>Thema-Nachname</code>, z. B. <code>Rover-Mustermann</code>.</p>
+<figure class="shot"><img src="[[BILD umbenennen]]" alt="Dialog Szenario umbenennen"><figcaption>Umbenennen: Klick auf den Namen oben links</figcaption></figure>
+<h3>Schritt 2: Als ZIP speichern</h3>
+<p><strong>Szenario ▾ → Als ZIP speichern (Greenfoot-Format)</strong>. Der Browser lädt eine Datei wie <code>Rover-Mustermann-2026-11-27-22-36.zip</code> herunter: Hinten stehen Datum und Uhrzeit (Jahr-Monat-Tag-Stunde-Minute), so überschreibt eine neue Sicherung nie die alte. Ohne Zeitstempel: Häkchen bei <strong>Szenario ▾ → Zeitstempel im ZIP-Dateinamen</strong> entfernen.</p>
+<figure class="shot"><img src="[[BILD zip-menu]]" alt="Menü Szenario mit Als ZIP speichern"><figcaption>Szenario ▾ → Als ZIP speichern</figcaption></figure>
+<ul class="mini-list">
+  <li><strong>iPad (Safari):</strong> Die Datei landet in der App <strong>Dateien</strong> im Ordner <strong>Downloads</strong> (Download-Symbol oben rechts in Safari zeigt sie an). Von dort können Sie sie in Ihre Schul-Ablage verschieben oder abgeben.</li>
+  <li><strong>PC/Mac:</strong> Die Datei liegt im Ordner <strong>Downloads</strong>.</li>
+  <li><strong>Nicht entpacken!</strong> W9K Worlds öffnet die ZIP-Datei direkt.</li>
+</ul>
+<h3>Tipp: Duplizieren vor großen Umbauten</h3>
+<p><strong>Szenario ▾ → Szenario duplizieren</strong> legt eine Kopie „… (Kopie)“ im Browser an und öffnet sie. So können Sie gefahrlos experimentieren; das Original bleibt unter <strong>Gespeicherte Szenarien</strong> erhalten.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Benennen Sie Ihr Krater-Rover-Szenario in <code>Rover-IhrNachname</code> um.</li>
+  <li>Speichern Sie es als ZIP und suchen Sie die Datei auf Ihrem Gerät.</li>
+</ol></div>
+</section>
+
+<!-- ================= 8 ÖFFNEN ================= -->
+<section class="card" id="oeffnen"><h2><span class="num">8</span> Ein Szenario wieder öffnen</h2>
+<div class="table-wrap"><table class="legend"><thead><tr><th>Woher?</th><th>So geht es</th></tr></thead><tbody>
+<tr><td>aus dem Browser</td><td class="left"><strong>Szenario ▾ → Gespeicherte Szenarien… → Öffnen</strong></td></tr>
+<tr><td>aus einer ZIP-Datei</td><td class="left"><strong>Szenario ▾ → Szenario öffnen (ZIP)…</strong> und die Datei wählen – am PC können Sie die ZIP auch einfach ins W9K-Worlds-Fenster ziehen.</td></tr>
+<tr><td>aus einem Arbeitsblatt</td><td class="left">Knopf <strong>▶ In W9K Worlds öffnen</strong>: W9K Worlds fragt „Vorlage … als neues Szenario öffnen?“. Ihr bisheriges Szenario bleibt im Browser gespeichert.</td></tr>
+<tr><td>ein Beispiel</td><td class="left"><strong>Szenario ▾ → Beispiele</strong>. Gibt es schon eine gespeicherte Version, fragt W9K Worlds nach (siehe unten).</td></tr>
+</tbody></table></div>
+<figure class="shot wide"><img src="[[BILD importiert]]" alt="Szenario importiert: Rover-Mustermann"><figcaption>Nach dem Öffnen der ZIP: Hinweis „Szenario importiert“, der Name steht oben links.</figcaption></figure>
+<div class="warn-box"><strong>Beim Öffnen einer ZIP entsteht eine neue Kopie im Browser.</strong> Lag das Szenario dort schon, gibt es danach <strong>zwei</strong> Einträge mit demselben Namen.
+Unterscheiden Sie sie an der Uhrzeit und löschen Sie die Version, die Sie nicht mehr brauchen.</div>
+<figure class="shot"><img src="[[BILD liste2]]" alt="Liste mit zwei Einträgen Rover-Mustermann"><figcaption>Zweimal „Rover-Mustermann“: oben die gerade importierte Kopie (geöffnet, grün), weiter unten die ältere.</figcaption></figure>
+<h3>Beispiel erneut öffnen</h3>
+<p>Öffnen Sie ein Beispiel, von dem schon eine Version mit <strong>gleichem Namen</strong> im Browser liegt, fragt W9K Worlds nach:
+<strong>Gespeicherte öffnen</strong> (Ihre Änderungen) oder <strong>Frische Kopie</strong> (das Original-Beispiel).</p>
+<figure class="shot"><img src="[[BILD rueckfrage]]" alt="Rückfrage Beispiel öffnen"><figcaption>Rückfrage beim erneuten Öffnen eines Beispiels</figcaption></figure>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Öffnen Sie Ihre ZIP-Datei mit <strong>Szenario öffnen (ZIP)…</strong>.</li>
+  <li>Schauen Sie in <strong>Gespeicherte Szenarien…</strong> nach: Wie viele Einträge mit Ihrem Namen gibt es jetzt? Löschen Sie die ältere Kopie.</li>
+</ol></div>
+</section>
+
+<!-- ================= 9 NEU ================= -->
+<section class="card" id="neu"><h2><span class="num">9</span> Ein neues Szenario anlegen</h2>
+<p>Zum Abschluss bauen Sie ein eigenes kleines Szenario „Raumsonde“: eine Welt mit Sternenhimmel und einer Klasse <code>Sonde</code>.</p>
+<ol class="steps-list">
+  <li><strong>Szenario ▾ → Neues Szenario…</strong>, Name eingeben (z. B. <code>Raumsonde-IhrNachname</code>), OK. Das Krater-Rover-Szenario bleibt im Browser gespeichert.</li>
+  <li>Das neue Szenario enthält nur die Welt-Klasse <code>MyWorld</code> mit einer weißen Welt.</li>
+  <li><strong>+ Klasse</strong>: Name <code>Sonde</code>, Oberklasse <code>Actor</code>, <strong>Bild wählen…</strong> → <em>Bibliothek: transport</em> → <code>rocket.png</code> → Übernehmen → <strong>Anlegen</strong>.
+      Der Editor öffnet die neue Klasse; schließen Sie ihn mit ✕.</li>
+  <li>Hintergrund: Klick auf <code>MyWorld</code> → <strong>Bild festlegen…</strong> → <em>Bibliothek: backgrounds</em> → <code>space1.jpg</code> → Übernehmen.</li>
+  <li><strong>Kompilieren</strong>, dann mit <code>new Sonde()</code> drei Sonden in die Welt setzen.</li>
+  <li><strong>Welt speichern</strong> – damit die Sonden auch nach Reset noch da sind. Prüfen Sie es mit <strong>Reset</strong>.</li>
+  <li>Als ZIP sichern (Abschnitt 7).</li>
+</ol>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD neues-szenario]]" alt="Dialog Neues Szenario"><figcaption>Neues Szenario: Name eingeben</figcaption></figure>
+<figure class="shot"><img src="[[BILD neue-klasse]]" alt="Dialog Neue Klasse mit Name Sonde und Oberklasse Actor"><figcaption>+ Klasse: Name, Oberklasse, Bild</figcaption></figure>
+<figure class="shot"><img src="[[BILD bild-waehlen]]" alt="Bildauswahl Bibliothek transport mit rocket.png"><figcaption>Bild aus der Bibliothek wählen (oder eigenes hochladen)</figcaption></figure>
+<figure class="shot"><img src="[[BILD welt-menu]]" alt="Klassenmenü von MyWorld"><figcaption>Welt-Klasse: Bild festlegen = Hintergrund</figcaption></figure>
+</div>
+<figure class="shot wide"><img src="[[BILD welt-gespeichert]]" alt="Welt mit Sternenhimmel und Rakete, Hinweis Welt gespeichert"><figcaption>„Welt gespeichert: prepare() in MyWorld.java“ – die Aufstellung steht jetzt im Quelltext von <code>MyWorld</code>.</figcaption></figure>
+<ul class="mini-list">
+  <li>Klassennamen beginnen mit einem <strong>Großbuchstaben</strong> und bestehen nur aus Buchstaben ohne Umlaute, Ziffern und <code>_</code> – keine Leerzeichen (<code>Sonde</code>, <code>Raumschiff2</code>). Sonst meldet der Dialog einen Fehler.</li>
+  <li>Bilder und Töne des Szenarios verwalten Sie unter <strong>Szenario ▾ → Bilder &amp; Sounds verwalten…</strong>. Eigene Bilder laden Sie im Bilddialog mit <strong>Datei hochladen…</strong>.</li>
+  <li>Welche Welt nach <strong>Reset</strong> erzeugt wird, stellen Sie bei mehreren Welt-Klassen unter <strong>Steuerung ▾ → Welt-Klasse für Reset</strong> ein.</li>
+</ul>
+</section>
+
+<!-- ================= KONTROLLFRAGEN ================= -->
+<section class="card" id="fragen"><h2><span class="num">?</span> Kontrollfragen</h2>
+<p>Beantworten Sie die Fragen zuerst selbst (im Kopf oder im Heft) und klappen Sie dann die Antwort auf.</p>
+<div class="task-block"><p><strong>1.</strong> Sie klicken im Krater-Rover-Szenario auf <strong>Act</strong>. Der Rover bewegt sich nicht. Ist das ein Fehler?</p></div>
+<details class="solution"><summary>Antwort 1</summary><div class="sol-content"><p>Nein. <strong>Act</strong> ruft die Methode <code>act()</code> jedes Objekts einmal auf. In der Klasse <code>Rover</code> ist <code>act()</code> leer – also passiert nichts. Methoden wie <code>fahre()</code> rufen Sie per Rechtsklick auf oder schreiben sie selbst in <code>act()</code> (Abschnitt 5b).</p></div></details>
+<div class="task-block"><p><strong>2.</strong> Sie haben fünf Gesteinsproben in die Welt gesetzt und klicken auf <strong>Reset</strong>. Was passiert, und wie hätten Sie es verhindert?</p></div>
+<details class="solution"><summary>Antwort 2</summary><div class="sol-content"><p>Die Proben sind weg: Reset erzeugt die Welt neu nach ihrem Konstruktor. Vorher auf <strong>Welt speichern</strong> klicken – dann steht die Aufstellung in <code>prepare()</code> und wird bei jedem Reset wieder aufgebaut.</p></div></details>
+<div class="task-block"><p><strong>3.</strong> Die Klasse <code>Rover</code> erscheint schraffiert, Ihre Änderung wirkt nicht. Woran liegt das?</p></div>
+<details class="solution"><summary>Antwort 3</summary><div class="sol-content"><p>Der geänderte Quelltext ist noch nicht <strong>kompiliert</strong>. Erst nach <strong>Kompilieren</strong> (und meist einem <strong>Reset</strong>, damit neue Objekte entstehen) wirkt die Änderung.</p></div></details>
+<div class="task-block"><p><strong>4.</strong> Die Meldung lautet <code>Rover.java:34: ';' erwartet, aber '}' gefunden</code>. Wo suchen Sie den Fehler?</p></div>
+<details class="solution"><summary>Antwort 4</summary><div class="sol-content"><p>In der Datei <code>Rover.java</code> um Zeile 34 – genauer am Ende der Anweisung <strong>davor</strong> (Zeile 33): Dort fehlt das Semikolon. Der Compiler bemerkt den Fehler erst, wenn er auf die schließende Klammer in Zeile 34 trifft.</p></div></details>
+<div class="task-block"><p><strong>5.</strong> Sie haben in der Schule am iPad gearbeitet und wollen zu Hause am PC weitermachen. Was tun Sie am Ende der Stunde, was zu Hause?</p></div>
+<details class="solution"><summary>Antwort 5</summary><div class="sol-content"><p>In der Schule: Szenario sinnvoll benennen, <strong>Als ZIP speichern</strong> und die Datei in Ihre Ablage (z. B. Schul-Cloud oder Lernplattform) legen. Zu Hause: W9K Worlds öffnen, <strong>Szenario öffnen (ZIP)…</strong> und die Datei wählen. Der Browserspeicher des iPads ist am PC nicht vorhanden.</p></div></details>
+<div class="task-block"><p><strong>6.</strong> Nach dem Öffnen Ihrer ZIP stehen in „Gespeicherte Szenarien“ zwei Einträge mit demselben Namen. Warum?</p></div>
+<details class="solution"><summary>Antwort 6</summary><div class="sol-content"><p>Beim Öffnen einer ZIP legt W9K Worlds immer eine <strong>neue Kopie</strong> im Browser an – auch wenn es schon ein Szenario mit diesem Namen gibt. Die Uhrzeit zeigt, welche Kopie neuer ist; die überflüssige löschen Sie.</p></div></details>
+<div class="task-block"><p><strong>7.</strong> Eine Mitschülerin arbeitet im privaten Fenster von Safari. Wovor warnen Sie sie?</p></div>
+<details class="solution"><summary>Antwort 7</summary><div class="sol-content"><p>Im privaten Fenster wird der Browserspeicher beim Schließen gelöscht – ihr Szenario ist dann weg. Sie sollte in einem normalen Fenster arbeiten oder spätestens vor dem Schließen <strong>als ZIP sichern</strong>.</p></div></details>
+<div class="task-block"><p><strong>8.</strong> Warum benennt man ein Szenario vor dem Sichern um?</p></div>
+<details class="solution"><summary>Antwort 8</summary><div class="sol-content"><p>Die ZIP-Datei erhält den Namen des Szenarios. „MeinSzenario.zip“ oder „Krater-Rover (Mars).zip“ sind bei einer Abgabe nicht zuzuordnen und überschreiben sich leicht gegenseitig; <code>Rover-Mustermann-…zip</code> (mit Zeitstempel) ist eindeutig.</p></div></details>
+<div class="task-block"><p><strong>9.</strong> Ein Rover steht auf x = 3, y = 5 und blickt nach oben. Auf welchem Feld steht er nach einem <code>fahre()</code>? Und wo in der Welt liegt das Feld (0|0)?</p></div>
+<details class="solution"><summary>Antwort 9</summary><div class="sol-content"><p>Auf <strong>x = 3, y = 4</strong>: Nach oben wird y kleiner, weil y nach unten wächst; x bleibt gleich. Das Feld (0|0) liegt <strong>oben links</strong> – gezählt wird ab 0. Mit <strong>⌗ x|y</strong> lässt sich das jederzeit nachsehen (Abschnitt 3b).</p></div></details>
+</section>
+
+<!-- ================= SPICKZETTEL ================= -->
+<section class="card self-check" id="spick"><h2><span class="num">✓</span> Spickzettel</h2>
+<div class="table-wrap"><table class="legend spick"><thead><tr><th>Ich will …</th><th>So geht es</th></tr></thead><tbody>
+<tr><td>ein neues Szenario anlegen</td><td class="left">Szenario ▾ → Neues Szenario…</td></tr>
+<tr><td>ein Beispiel öffnen</td><td class="left">Szenario ▾ → Beispiele</td></tr>
+<tr><td>zu einem anderen Szenario wechseln</td><td class="left">Szenario ▾ → Gespeicherte Szenarien… → Öffnen</td></tr>
+<tr><td>sofort speichern (im Browser)</td><td class="left"><kbd>Strg</kbd>+<kbd>S</kbd> / <kbd>⌘</kbd>+<kbd>S</kbd> – sonst automatisch</td></tr>
+<tr><td>umbenennen</td><td class="left">Klick auf den Namen oben links</td></tr>
+<tr><td>sichern / abgeben / Gerät wechseln</td><td class="left">Szenario ▾ → Als ZIP speichern (Greenfoot-Format)</td></tr>
+<tr><td>eine ZIP öffnen</td><td class="left">Szenario ▾ → Szenario öffnen (ZIP)… oder ZIP ins Fenster ziehen</td></tr>
+<tr><td>gefahrlos experimentieren</td><td class="left">Szenario ▾ → Szenario duplizieren</td></tr>
+<tr><td>neue Klasse</td><td class="left">+ Klasse (oben rechts) oder Klick auf Oberklasse → Neue Unterklasse…</td></tr>
+<tr><td>Quelltext bearbeiten</td><td class="left">Doppelklick auf die Klasse</td></tr>
+<tr><td>kompilieren</td><td class="left">Kompilieren (<kbd>Strg</kbd>+<kbd>K</kbd>)</td></tr>
+<tr><td>Objekt erzeugen</td><td class="left">Klick auf die Klasse → new …, dann in die Welt klicken</td></tr>
+<tr><td>Feldnummern (x|y) sehen</td><td class="left">Knopf ⌗ x|y unter der Welt oder Steuerung ▾ → Koordinaten anzeigen – gezählt ab 0, y nach unten</td></tr>
+<tr><td>Methode eines Objekts aufrufen</td><td class="left">Rechtsklick (Tablet: lange drücken) auf das Objekt</td></tr>
+<tr><td>ein Objekt bei Act/Run handeln lassen</td><td class="left">Anweisungen in seine Methode <code>act()</code> schreiben, kompilieren</td></tr>
+<tr><td>Aufstellung behalten</td><td class="left">Welt speichern</td></tr>
+<tr><td>Bild einer Klasse / Hintergrund</td><td class="left">Klick auf die Klasse → Bild festlegen…</td></tr>
+</tbody></table></div>
+</section>
+</main>
+<div class="lightbox" id="lightbox" hidden><img alt=""><span class="lb-close">✕ schließen</span></div>

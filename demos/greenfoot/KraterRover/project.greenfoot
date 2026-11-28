@@ -1,0 +1,16 @@
+#Greenfoot project file
+#W9K Worlds
+class.Gestein.image=sandstein.png
+class.Gestein.superclass=greenfoot.Actor
+class.Huegel.image=huegel.png
+class.Huegel.superclass=greenfoot.Actor
+class.Krater.image=kraterboden.png
+class.Krater.superclass=greenfoot.World
+class.Marke.image=marke.png
+class.Marke.superclass=greenfoot.Actor
+class.Rover.image=rover.png
+class.Rover.superclass=greenfoot.Actor
+project.charset=UTF-8
+simulation.speed=40
+version=3.9.0
+world.lastInstantiated=Krater

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anmeldung bei Gitea</title>
+<style>
+  body { font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #f3f4f6; color: #1f2933; }
+  .box { background: #fff; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.12); padding: 28px 32px; max-width: 420px; text-align: center; }
+  h1 { font-size: 18px; margin: 0 0 8px; }
+  .err { color: #c0392b; }
+</style>
+</head>
+<body>
+<div class="box"><h1 id="t">Anmeldung wird abgeschlossen …</h1><div id="m"></div></div>
+<script>
+/* Rückkehr von Gitea (OAuth2-Autorisierung): Code und state an die IDE weiterreichen und Fenster schließen.
+ * Es werden keine Daten an Dritte gesendet; die IDE tauscht den Code selbst gegen ein Token. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var msg = { type: 'wg-gitea-oauth', code: q.get('code'), state: q.get('state'), error: q.get('error'), errorDescription: q.get('error_description'), t: Date.now() };
+  var t = document.getElementById('t'), m = document.getElementById('m');
+  try { localStorage.setItem('wg.gitea.oauthResult', JSON.stringify(msg)); } catch (e) { }
+  try { var bc = new BroadcastChannel('wg-gitea'); bc.postMessage(msg); bc.close(); } catch (e) { }
+  try { if (window.opener && !window.opener.closed) window.opener.postMessage(msg, location.origin); } catch (e) { }
+  if (msg.error) { t.textContent = 'Anmeldung abgebrochen'; m.className = 'err'; m.textContent = msg.errorDescription || msg.error; return; }
+  var ret = null; try { ret = JSON.parse(localStorage.getItem('wg.gitea.oauthPending') || 'null'); } catch (e) { }
+  if (window.opener && !window.opener.closed) {
+    t.textContent = 'Anmeldung abgeschlossen'; m.textContent = 'Dieses Fenster schließt sich gleich. Falls nicht, kannst du es schließen.';
+    setTimeout(function () { window.close(); }, 600);
+  } else if (ret && ret.returnUrl && ret.sameTab) {
+    t.textContent = 'Anmeldung abgeschlossen'; m.textContent = 'Zurück zur Entwicklungsumgebung …';
+    location.replace(ret.returnUrl);
+  } else {
+    t.textContent = 'Anmeldung abgeschlossen'; m.textContent = 'Du kannst diesen Tab jetzt schließen und zur Entwicklungsumgebung zurückkehren.';
+    setTimeout(function () { try { window.close(); } catch (e) { } }, 800);
+  }
+})();
+</script>
+</body>
+</html>

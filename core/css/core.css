@@ -1,0 +1,365 @@
+/* W9K Worlds / W9K Classes – gemeinsame Oberfläche (Rahmen, Menüs, Dialoge, Editor, Terminal) */
+:root {
+  --bg: #f3f4f6; --panel: #ffffff; --border: #d5d8de; --text: #1f2933; --muted: #6b7280;
+  --accent: #2f8f3a; --accent-dark: #25702e; --accent-light: #e6f4e8; --danger: #c0392b; --world-cls: #3b6fb6; --actor-cls: #2f8f3a; --other-cls: #8a6d3b;
+  --split: 0.5; --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; --mono: "JetBrains Mono", "Fira Code", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font-family: var(--font); font-size: 14px; color: var(--text); background: var(--bg); overflow: hidden; }
+#app { height: 100%; display: flex; flex-direction: column; }
+.wg-loading { padding: 40px; text-align: center; color: var(--muted); }
+button { font-family: inherit; font-size: inherit; }
+.wg-spacer { flex: 1; }
+.wg-small { font-size: 12px; color: var(--muted); }
+
+/* top bar */
+.wg-topbar { display: flex; align-items: center; gap: 8px; padding: 4px 10px; background: #2d3a2e; color: #fff; height: 42px; flex: none; }
+.wg-logo { width: 26px; height: 26px; }
+.wg-title { font-weight: 600; letter-spacing: .3px; }
+.wg-projname { margin-left: 10px; padding: 2px 8px; border-radius: 4px; background: rgba(255,255,255,.12); cursor: pointer; max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wg-projname:hover { background: rgba(255,255,255,.22); }
+.wg-menubtn { background: transparent; color: #fff; border: 0; padding: 6px 10px; border-radius: 4px; cursor: pointer; }
+.wg-menubtn:hover { background: rgba(255,255,255,.15); }
+
+.wg-btn { background: #fff; border: 1px solid var(--border); border-radius: 5px; padding: 6px 12px; cursor: pointer; color: var(--text); }
+.wg-btn:hover:not(:disabled) { background: #f0f2f5; }
+.wg-btn:disabled { opacity: .5; cursor: default; }
+.wg-btn.primary { background: var(--accent); border-color: var(--accent-dark); color: #fff; }
+.wg-btn.primary:hover:not(:disabled) { background: var(--accent-dark); }
+.wg-btn.danger { color: var(--danger); }
+/* Kompilier-Knopf im Editor zeigt den Stand (gefüllt = kompilieren nötig, ✓ grün = kompiliert, ✗ rot = Fehler) */
+.wg-compile-btn { min-width: 8.6em; white-space: nowrap; }
+.wg-compile-btn.ok { background: #e6f4e8; border-color: #2f8f3a; color: #25702e; }
+.wg-compile-btn.error { background: #fdecea; border-color: var(--danger); color: var(--danger); }
+.wg-compile-btn.flash { animation: wg-compile-flash .9s ease-out; }
+@keyframes wg-compile-flash { 0% { box-shadow: 0 0 0 0 rgba(47,143,58,.55); } 100% { box-shadow: 0 0 0 9px rgba(47,143,58,0); } }
+.wg-compile-btn.error.flash { animation-name: wg-compile-flash-err; }
+@keyframes wg-compile-flash-err { 0% { box-shadow: 0 0 0 0 rgba(192,57,43,.55); } 100% { box-shadow: 0 0 0 9px rgba(192,57,43,0); } }
+@media (prefers-reduced-motion: reduce) { .wg-compile-btn.flash { animation: none; } }
+.wg-btn.small { padding: 2px 8px; font-size: 12px; }
+.wg-btn.wide { width: 100%; }
+
+/* terminal */
+:root { --termh: 160px; --leftw: 0px; }
+.wg-terminal { flex: none; height: var(--termh); position: relative; display: flex; flex-direction: column; background: #1e1f22; color: #ddd; border-top: 1px solid #000; font-family: var(--mono); font-size: 12.5px; }
+.wg-terminal.collapsed { height: 28px; }
+body.term-collapsed .wg-editorpane { bottom: 28px; }
+.wg-terminal.collapsed .wg-term-body { display: none; }
+.wg-term-grip { position: absolute; left: 0; right: 0; top: -4px; height: 9px; cursor: row-resize; z-index: 7; touch-action: none; }
+.wg-term-grip:hover, body.resizing-term .wg-term-grip { background: rgba(77,144,254,.35); }
+.wg-terminal.collapsed .wg-term-grip { display: none; }
+body.resizing-term { cursor: row-resize; user-select: none; -webkit-user-select: none; }
+body.resizing-term iframe, body.resizing-term canvas { pointer-events: none; }
+.wg-term-head { display: flex; align-items: center; gap: 6px; padding: 3px 10px; background: #2b2d31; font-family: var(--font); font-size: 12px; color: #bbb; }
+.wg-term-head .wg-btn { background: #3a3d44; border-color: #555; color: #ddd; }
+.wg-term-body { flex: 1; overflow: auto; padding: 6px 10px; white-space: pre-wrap; word-break: break-word; }
+.wg-term-line { line-height: 1.4; }
+.wg-term-err { color: #ff8a80; }
+.wg-term-result { color: #9be7a0; }
+.wg-term-body a { color: #8ab4f8; }
+.wg-frame { color: #ffb4ab; }
+
+/* editor */
+.wg-editorpane { position: absolute; left: var(--leftw); right: var(--sidew); top: 42px; bottom: var(--termh); background: var(--panel); border-right: 1px solid var(--border); z-index: 5; display: flex; }
+.wg-editorhost, .wg-editor { flex: 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.wg-tabs { display: flex; background: #e8eaed; border-bottom: 1px solid var(--border); overflow-x: auto; flex: none; }
+.wg-tab { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-right: 1px solid var(--border); cursor: pointer; font-size: 13px; white-space: nowrap; }
+.wg-tab.active { background: #fff; font-weight: 600; }
+.wg-tab-close { color: var(--muted); padding: 0 3px; border-radius: 3px; }
+.wg-tab-close:hover { background: #ddd; color: #000; }
+.wg-editor-toolbar { display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-bottom: 1px solid var(--border); background: #f7f8fa; flex: none; }
+.wg-editor-pos { color: var(--muted); font-size: 12px; margin-right: 8px; }
+.wg-cm-host { flex: 1; min-height: 0; position: relative; }
+.wg-cm-host .CodeMirror { position: absolute; inset: 0; height: 100%; font-family: var(--mono); font-size: var(--editor-font, 13.5px); line-height: 1.45; }
+.wg-gutter { width: 14px; }
+.wg-gutter-error { color: var(--danger); font-size: 11px; text-align: center; cursor: help; }
+.wg-error-line { background: var(--ed-error-bg, rgba(255, 90, 80, .12)) !important; }
+.wg-error-mark { text-decoration: underline wavy #e53935; }
+.wg-editor-errors { flex: none; max-height: 110px; overflow: auto; background: #fff3f2; border-top: 1px solid #f3c4c0; padding: 6px 10px; font-size: 13px; }
+.wg-error-row { color: #a3261b; cursor: pointer; padding: 2px 0; }
+.wg-error-row:hover { text-decoration: underline; }
+.wg-error-loc { font-weight: 600; }
+.CodeMirror-hints { font-family: var(--mono); font-size: 12.5px; z-index: 50; }
+
+/* menus */
+.wg-menu { position: fixed; z-index: 1000; background: #fff; border: 1px solid #c8ccd2; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 4px 0; min-width: 180px; max-height: 80vh; overflow: auto; font-size: 13.5px; }
+.wg-submenu { z-index: 1001; }
+.wg-menu-item.open { background: var(--accent-light); }
+.wg-menu-item { display: flex; align-items: center; gap: 8px; padding: 6px 14px; cursor: pointer; position: relative; white-space: nowrap; }
+.wg-menu-item:hover { background: var(--accent-light); }
+.wg-menu-item.disabled { color: #aaa; cursor: default; }
+.wg-menu-item.disabled:hover { background: transparent; }
+.wg-menu-item.has-sub::after { content: '▸'; margin-left: auto; color: var(--muted); }
+.wg-menu-label { font-family: var(--mono); font-size: 12.5px; }
+.wg-menu-hint { margin-left: auto; color: var(--muted); font-size: 12px; padding-left: 16px; }
+.wg-menu-sep { height: 1px; background: #e3e5e8; margin: 4px 0; }
+.wg-menu-header { padding: 4px 14px; font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+/* dialogs */
+.wg-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+.wg-dialog { background: #fff; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.3); width: 420px; max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column; }
+.wg-dialog-title { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-weight: 600; border-bottom: 1px solid var(--border); }
+.wg-dialog-x { border: 0; background: transparent; font-size: 20px; cursor: pointer; color: var(--muted); }
+.wg-dialog-body { padding: 14px 16px; overflow: auto; }
+.wg-dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); }
+.wg-label { display: block; font-size: 12.5px; color: var(--muted); margin: 8px 0 4px; }
+.wg-input { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px; font-family: inherit; font-size: 14px; }
+.wg-input:focus { outline: 2px solid rgba(47,143,58,.4); border-color: var(--accent); }
+.wg-error-text { color: var(--danger); font-size: 12.5px; margin-top: 6px; min-height: 16px; }
+.wg-msg { line-height: 1.5; }
+.wg-msg p { margin: 6px 0; }
+.wg-row { display: flex; gap: 8px; align-items: center; margin: 8px 0; }
+.wg-param-row { margin-bottom: 6px; }
+.wg-imggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: 50vh; overflow: auto; padding: 4px; }
+.wg-imgcell { border: 2px solid transparent; border-radius: 6px; padding: 6px; text-align: center; cursor: pointer; background: repeating-conic-gradient(#f0f0f0 0 25%, #fff 0 50%) 0 0/16px 16px; position: relative; }
+.wg-imgcell:hover { border-color: #b7c9bd; }
+.wg-imgcell.sel { border-color: var(--accent); background-color: var(--accent-light); }
+.wg-imgcell img { max-width: 72px; max-height: 60px; object-fit: contain; display: block; margin: 0 auto 4px; }
+.wg-imgname { font-size: 11px; color: #333; word-break: break-all; }
+.wg-imgcell .wg-btn.danger { position: absolute; top: 2px; right: 2px; padding: 0 6px; }
+.wg-list-row { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid #eee; }
+.wg-list-row.current { background: var(--accent-light); }
+.wg-list-name { font-weight: 500; flex: 1; }
+.wg-list-meta { color: var(--muted); font-size: 12px; }
+.wg-plugin-row { cursor: pointer; align-items: flex-start; }
+.wg-plugin-row input { margin-top: 3px; }
+.wg-plugin-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wg-inspect-row { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 8px; padding: 5px 4px; border-bottom: 1px solid #eee; font-family: var(--mono); font-size: 12.5px; }
+.wg-inspect-type { color: #6b4fbb; }
+.wg-inspect-val { color: #0b5394; word-break: break-all; }
+.wg-inspect-val.link { cursor: pointer; text-decoration: underline; }
+.wg-api-group { margin: 10px 0; }
+.wg-api-sig { font-family: var(--mono); font-size: 12.5px; padding: 2px 0; }
+.wg-toast { position: fixed; bottom: 180px; left: 50%; transform: translate(-50%, 20px); background: #2d3a2e; color: #fff; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: all .25s; z-index: 3000; pointer-events: none; }
+.wg-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Breite der Klassenleiste (W9K Worlds); eingeklappt nur ein schmaler Streifen */
+:root { --sidew: 300px; }
+@media (max-width: 900px) { :root { --sidew: 220px; } }
+body.side-collapsed { --sidew: 40px; }
+
+/* split screen: world left, editor right (sidebar stays) */
+.wg-splitter { display: none; position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 6; touch-action: none; }
+.wg-splitter:hover, body.resizing .wg-splitter { background: rgba(47,143,58,.25); }
+body.split.editor-open .wg-splitter { display: block; }
+body.resizing { user-select: none; cursor: col-resize; }
+.wg-btn.active { background: var(--accent-light); border-color: var(--accent); color: var(--accent-dark); }
+
+/* Hauptbereich & Seitenleiste (gemeinsam) */
+.wg-main { flex: 1; display: flex; min-height: 0; }
+.wg-mainpane { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.wg-sidebar { width: var(--sidew); flex: none; margin-left: auto; background: var(--panel); border-left: 1px solid var(--border); display: flex; flex-direction: column; }
+.wg-sidebar-head { display: flex; align-items: center; padding: 8px 10px; font-weight: 600; border-bottom: 1px solid var(--border); }
+.wg-sidebar-foot { padding: 10px; border-top: 1px solid var(--border); }
+.wg-side-toggle { margin-left: 6px; padding: 2px 8px; }
+.wg-side-strip { display: none; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0; flex: 1; }
+.wg-side-strip .wg-btn { padding: 4px 0; width: 30px; }
+.wg-side-label { writing-mode: vertical-rl; transform: rotate(180deg); font-weight: 600; color: var(--muted); cursor: pointer; user-select: none; padding: 4px 0; }
+.wg-side-strip .wg-compile-btn { min-width: 0; margin-top: auto; height: 30px; }
+body.side-collapsed .wg-sidebar > :not(.wg-side-strip) { display: none; }
+body.side-collapsed .wg-side-strip { display: flex; }
+.wg-compile-status { font-size: 12px; color: var(--muted); margin-top: 6px; min-height: 16px; }
+.wg-compile-status.error { color: var(--danger); }
+.wg-compile-status.ok { color: var(--accent-dark); }
+.wg-btn.ctl { min-width: 90px; font-weight: 600; }
+body.editor-open .wg-mainpane { visibility: hidden; }
+body.split.editor-open .wg-mainpane { visibility: visible; flex: 0 0 calc((100% - var(--leftw) - var(--sidew)) * var(--split)); width: calc((100% - var(--leftw) - var(--sidew)) * var(--split)); }
+body.split.editor-open .wg-editorpane { left: calc(var(--leftw) + (100% - var(--leftw) - var(--sidew)) * var(--split)); border-left: 1px solid var(--border); }
+body.nosidebar .wg-editorpane { right: 0; }
+body.nosidebar.split.editor-open .wg-mainpane { flex-basis: calc((100% - var(--leftw)) * var(--split)); width: calc((100% - var(--leftw)) * var(--split)); }
+body.nosidebar.split.editor-open .wg-editorpane { left: calc(var(--leftw) + (100% - var(--leftw)) * var(--split)); }
+.wg-term-input-row { display: flex; gap: 6px; padding: 4px 10px; border-top: 1px solid #333; }
+.wg-term-input-row input { flex: 1; background: #111; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 4px 8px; font-family: var(--mono); }
+
+/* Dokumentationsansicht (Javadoc) im Editor */
+.wg-doc-host { flex: 1; min-height: 0; overflow: auto; background: #fff; }
+.wg-doc-bar { position: sticky; top: 0; display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: #f1f3f6; border-bottom: 1px solid var(--border); font-size: 13px; z-index: 1; }
+.wg-doc-title { font-weight: 600; }
+.wg-doc-opt { display: flex; align-items: center; gap: 4px; color: #555; cursor: pointer; }
+.wg-editor-toolbar .wg-btn.active { background: #dde6f5; border-color: #7a9bd1; }
+.wg-javadoc { padding: 10px 24px 40px; max-width: 980px; font-family: var(--font); font-size: 14px; line-height: 1.5; color: #222; }
+.wg-javadoc h1 { font-size: 24px; margin: 6px 0 8px; font-weight: 600; }
+.wg-javadoc h2 { font-size: 15px; margin: 26px 0 8px; padding: 6px 10px; background: #dee3e9; border-radius: 4px; font-weight: 600; }
+.wg-javadoc h3 { font-size: 15px; margin: 18px 0 4px; font-weight: 600; }
+.wg-jd-kicker { color: #666; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; margin-top: 10px; }
+.wg-jd-class.nested { border-top: 2px solid #dee3e9; margin-top: 34px; padding-top: 10px; }
+.wg-jd-sig { font-family: var(--mono); font-size: 13px; background: #f6f7f9; border: 1px solid #e3e6ea; border-radius: 4px; padding: 6px 10px; white-space: pre-wrap; margin: 4px 0 10px; }
+.wg-jd-desc { margin: 6px 0 10px; }
+.wg-jd-desc p { margin: 4px 0; }
+.wg-jd-short { color: #444; margin-top: 2px; }
+.wg-jd-table { width: 100%; border-collapse: collapse; margin: 4px 0; font-size: 13.5px; }
+.wg-jd-table th { text-align: left; background: #4a6fa5; color: #fff; padding: 5px 8px; font-weight: 600; }
+.wg-jd-table td { vertical-align: top; padding: 6px 8px; border-bottom: 1px solid #e3e6ea; }
+.wg-jd-table tbody tr:nth-child(odd) { background: #f7f9fc; }
+.wg-jd-col1 { width: 28%; white-space: nowrap; }
+.wg-javadoc code, .wg-jd-text code { font-family: var(--mono); font-size: 12.5px; }
+.wg-jd-link { color: #1a4f9c; text-decoration: none; }
+.wg-jd-link:hover { text-decoration: underline; }
+.wg-jd-tags { margin: 8px 0 0; }
+.wg-jd-tags dt { font-weight: 600; margin-top: 6px; }
+.wg-jd-tags dd { margin: 2px 0 2px 18px; }
+.wg-jd-detail { padding: 6px 10px 10px; border-left: 3px solid #e3e6ea; margin: 8px 0 14px; transition: background .4s; }
+.wg-jd-detail.flash { background: #fff6cc; }
+.wg-jd-nodoc { color: #8a6d1d; font-style: italic; font-size: 13px; margin: 4px 0; }
+.wg-jd-error { color: #a12; padding: 12px; }
+
+/* linke Spalte (Erweiterungen, z. B. Repo-Browser) */
+.wg-leftpanel { flex: none; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.wg-plugin-top { display: contents; }
+
+/* Code-Tastenleiste (iPad / Bildschirmtastatur) */
+.wg-keybar { flex: none; display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; align-items: flex-start; gap: 12px; padding: 2px 8px 5px; border-bottom: 1px solid #e3e5e8; background: #f6f7f9; user-select: none; -webkit-user-select: none; touch-action: pan-x; overscroll-behavior-x: contain; }
+.wg-keygrp { display: flex; flex-direction: column; flex: none; }
+.wg-keycap { font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; padding: 1px 2px; }
+.wg-keyrow { display: flex; gap: 3px; }
+.wg-key { flex: none; touch-action: pan-x; min-width: 32px; height: 32px; padding: 0 5px; border: 1px solid #c8ccd2; border-radius: 5px; background: #fff; font-family: var(--mono); font-size: 15px; line-height: 1; color: inherit; cursor: pointer; box-shadow: 0 1px 0 rgba(0,0,0,.08); -webkit-tap-highlight-color: transparent; }
+.wg-key.wide { font-family: var(--font); font-size: 13px; padding: 0 9px; }
+.wg-key.two { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 0 6px; }
+.wg-key-sub { font-family: var(--font); font-size: 9.5px; color: var(--muted); }
+.wg-key.down, .wg-key:active { background: var(--accent-light); transform: translateY(1px); box-shadow: none; }
+.wg-btn.active { background: var(--accent-light); }
+@media (hover: none) { .wg-key { height: 36px; min-width: 34px; font-size: 17px; padding: 0 4px; } .wg-key.wide { padding: 0 8px; } .wg-key.two { padding: 0 6px; } .wg-key-sub { font-size: 10px; } }
+.wg-editor-toolbar { flex-wrap: wrap; row-gap: 4px; }
+.wg-editor-toolbar .wg-btn { white-space: nowrap; }
+@media (max-width: 1000px) { .wg-editor-pos { display: none; } }
+.wg-fontctl { display: inline-flex; align-items: center; gap: 0; }
+.wg-fontctl .wg-btn { border-radius: 0; margin-left: -1px; }
+.wg-fontctl .wg-btn:first-child { border-radius: 5px 0 0 5px; margin-left: 0; }
+.wg-fontctl .wg-btn:last-child { border-radius: 0 5px 5px 0; }
+.wg-fontbtn { font-weight: 600; min-width: 34px; }
+.wg-fontsize { font-size: 11.5px; color: var(--muted); min-width: 54px; font-variant-numeric: tabular-nums; }
+.wg-fontsize.changed { color: inherit; font-weight: 600; }
+@media (max-width: 760px) { .wg-fontsize { display: none; } .wg-fontctl .wg-btn:first-child { border-radius: 5px 0 0 5px; } }
+.wg-keybar.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.wg-keybar.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 36px), transparent); }
+.wg-keybar.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to right, transparent, #000 36px, #000 calc(100% - 36px), transparent); }
+/* Editor-Farben (Standard = BlueJ Desktop); eigene Farben setzt colors.js als Inline-Variablen */
+:root {
+  --sc-class: #e1f8e1; --sc-method: #fafab4; --sc-if: #e6e6fa; --sc-loop: #f8e1f0; --sc-block: #ececec; --sc-body: #ffffff; --sc-border: #cdcdc4;
+  --hl-keyword: #660033; --hl-keyword2: #cc0000; --hl-type: #cc0000; --hl-string: #337733; --hl-number: #000000; --hl-atom: #660033;
+  --hl-comment: #999999; --hl-javadoc: #000099; --hl-meta: #808080; --hl-def: #000000; --hl-text: #000000;
+}
+/* Syntaxfarben je Rolle (--hl-*, fett --hlw-*, kursiv --hli-*): die Regeln erzeugt colors.js (<style id="wg-hl-rules">) */
+/* Editor-Grundfarben: Rückfallwerte = CodeMirror-Standard (hell); colors.js setzt --ed-* nur für abweichende Schemata */
+.wg-cm-host .CodeMirror { background: var(--ed-bg, #fff); }
+.wg-cm-host .CodeMirror-scrollbar-filler, .wg-cm-host .CodeMirror-gutter-filler { background-color: var(--ed-bg, #fff); }
+.CodeMirror-gutters { background-color: var(--ed-gutter-bg, #f7f7f7); border-right-color: var(--ed-gutter-border, #ddd); }
+.CodeMirror-linenumber { color: var(--ed-gutter-fg, #999); }
+.CodeMirror-activeline-gutter .CodeMirror-linenumber { color: var(--ed-gutter-active, var(--ed-gutter-fg, #999)); }
+.CodeMirror-cursor { border-left-color: var(--ed-cursor, #000); }
+.CodeMirror-selected { background: var(--ed-selection, #d9d9d9); }
+.CodeMirror-focused .CodeMirror-selected { background: var(--ed-selection, #d7d4f0); }
+.CodeMirror-line::selection, .CodeMirror-line > span::selection, .CodeMirror-line > span > span::selection { background: var(--ed-selection, #d7d4f0); }
+.CodeMirror-activeline-background { background: var(--ed-activeline, #e8f2ff); }
+div.CodeMirror span.CodeMirror-matchingbracket { color: var(--ed-bracket-fg, #0b0); background: var(--ed-bracket-bg, transparent); }
+html.wg-ed-dark .wg-cm-host .CodeMirror { color-scheme: dark; }
+html.dark:not(.wg-ed-dark) .wg-cm-host .CodeMirror { color-scheme: light; }
+/* Farbige Blöcke (Scope-Hervorhebung wie BlueJ) */
+.wg-scope-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 0; pointer-events: none; }
+.wg-scope, .wg-scope-body { position: absolute; right: 0; box-sizing: border-box; border: 1px solid var(--sc-border); border-right: 0; }
+.wg-scope { border-radius: 5px 0 0 5px; }
+.wg-scope-body { background: var(--sc-body); border-radius: 5px 0 0 5px; }
+.wg-scope-class  { background: var(--sc-class); }
+.wg-scope-method { background: var(--sc-method); }
+.wg-scope-loop   { background: var(--sc-loop); }
+.wg-scope-if     { background: var(--sc-if); }
+.wg-scope-block  { background: var(--sc-block); }
+.CodeMirror.wg-scopes .CodeMirror-activeline-background { background: var(--ed-activeline-sc, rgba(40, 110, 220, .07)); }
+.wg-colors fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px 8px; margin: 0 0 10px; min-width: 0; }
+.wg-colors legend { font-weight: 600; padding: 0 4px; }
+.wg-color-cols { display: grid; grid-template-columns: 1.25fr 1fr; gap: 12px; margin-top: 8px; }
+@media (max-width: 700px) { .wg-color-cols { grid-template-columns: 1fr; } }
+.wg-color-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; cursor: pointer; font-size: 13px; }
+.wg-color-row input[type=color] { width: 38px; height: 26px; padding: 0 2px; border: 1px solid var(--border); border-radius: 4px; background: transparent; cursor: pointer; flex: none; }
+.wg-color-row.inherited .wg-color-label, .wg-color-row.inherited input[type=color] { opacity: .55; }
+.wg-color-label { flex: 1; min-width: 0; }
+.wg-color-ratio { font-size: 11.5px; color: #b45309; white-space: nowrap; }
+.wg-color-flag { width: 24px; height: 24px; padding: 0; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; font: 12px var(--font); flex: none; }
+.wg-color-flag[title=fett] { font-weight: 700; } .wg-color-flag[title=kursiv] { font-style: italic; font-family: Georgia, serif; }
+.wg-color-flag.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.wg-color-top { display: flex; gap: 8px 18px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.wg-color-top select { width: auto; max-width: 100%; display: inline-block; }
+.wg-color-top label { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wg-color-badge { font-size: 11px; padding: 1px 6px; border-radius: 8px; background: #fff3cd; color: #7a5800; }
+.wg-color-preview { height: 250px; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.wg-color-preview .CodeMirror { font-size: 12.5px; }
+.wg-color-warn { font-size: 12px; color: var(--muted); margin: 6px 0 4px; }
+.wg-color-warn.bad { color: #b45309; }
+.wg-color-details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+@media (max-width: 640px) { .wg-color-preview { height: 200px; } }
+/* Arbeitsblätter / Projektdateien */
+.wg-wsbtn { background: rgba(255,255,255,.14); margin-left: 6px; }
+.bj-readme.has-ws path:first-child { fill: #eef4ff; }
+.bj-ws-dot { fill: #2f6fd6; }
+.bj-ws-dot-t { fill: #fff; font: bold 9px var(--font); pointer-events: none; }
+.ws-window { position: fixed; z-index: 1500; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 10px 36px rgba(0,0,0,.28); display: flex; flex-direction: column; overflow: hidden; min-width: 280px; min-height: 180px; }
+.ws-head { display: flex; align-items: center; gap: 4px; padding: 5px 6px 5px 10px; background: #f0f2f5; border-bottom: 1px solid var(--border); cursor: move; user-select: none; touch-action: none; }
+.ws-title-text { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ws-tools { display: inline-flex; align-items: center; gap: 2px; margin-right: 6px; }
+.ws-btn { border: 1px solid transparent; background: transparent; border-radius: 4px; padding: 3px 7px; cursor: pointer; font-size: 13px; color: var(--text); }
+.ws-btn:hover { background: rgba(127,127,127,.18); }
+.ws-zoom { font-size: 12px; color: var(--muted); min-width: 46px; text-align: center; }
+.ws-body { flex: 1; overflow: auto; min-height: 0; background: #e9ebee; position: relative; -webkit-overflow-scrolling: touch; }
+.ws-pdf { padding: 12px; width: max-content; min-width: 100%; box-sizing: border-box; }
+.ws-pagewrap { box-shadow: 0 1px 6px rgba(0,0,0,.25); background: #fff; line-height: 0; width: max-content; margin: 0 auto 12px; }
+.ws-loading { padding: 14px; }
+.ws-doc { background: #fff; color: #1b1f24; padding: 18px 22px 28px; min-height: 100%; box-sizing: border-box; font-size: 15px; line-height: 1.55; }
+.ws-doc h1 { font-size: 1.6em; margin: .2em 0 .5em; } .ws-doc h2 { font-size: 1.3em; margin: 1.1em 0 .4em; border-bottom: 1px solid #e3e5e8; padding-bottom: .15em; } .ws-doc h3 { font-size: 1.1em; margin: 1em 0 .3em; }
+.ws-doc code { font-family: var(--mono); font-size: .9em; background: #f1f3f5; padding: 1px 4px; border-radius: 3px; }
+.ws-doc pre.ws-code, .ws-plain { font-family: var(--mono); font-size: 13px; line-height: 1.45; background: var(--ws-code-bg, #f7f8fa); border: 1px solid #e3e5e8; border-radius: 6px; padding: 10px 12px; overflow: auto; white-space: pre; }
+.ws-plain { white-space: pre-wrap; background: transparent; border: 0; padding: 0; }
+.ws-doc table { border-collapse: collapse; margin: .6em 0; } .ws-doc th, .ws-doc td { border: 1px solid #cfd4da; padding: 4px 8px; text-align: left; } .ws-doc th { background: #f1f3f5; }
+.ws-doc blockquote { margin: .6em 0; padding: .2em 12px; border-left: 4px solid #cfd4da; color: #555; }
+.ws-doc img { max-width: 100%; }
+.ws-doc a { color: #1d5fbf; }
+.ws-doc .ws-todo { font-size: .7em; padding: 1px 5px; border-radius: 3px; vertical-align: middle; } .ws-todo.todo { background: #fde2e1; color: #a31b14; } .ws-todo.done { background: #ddf3e1; color: #1d6b35; }
+.ws-doc .ws-author { color: #666; margin-top: -.4em; } .ws-doc .ws-note { font-size: 12px; color: #8a5300; background: #fff4dc; padding: 4px 8px; border-radius: 4px; }
+.ws-missing { color: #a31b14; font-size: .9em; }
+.ws-edit { width: 100%; height: 100%; box-sizing: border-box; border: 0; padding: 12px 14px; font-family: var(--mono); font-size: 13.5px; line-height: 1.5; resize: none; outline: none; background: var(--panel); color: var(--text); }
+.ws-frame { width: 100%; height: 100%; border: 0; background: #fff; }
+.ws-body.ws-urlbody { display: flex; flex-direction: column; overflow: hidden; }
+.ws-urlbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 8px; font-size: 12px; background: #fff8dc; border-bottom: 1px solid #e3d9a8; color: #5a4f1e; }
+.ws-urltext { flex: 1 1 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #555; font-family: ui-monospace, Menlo, monospace; font-size: 11px; }
+.ws-urlhint { flex: 1 1 auto; }
+.ws-linkbtn { border: 0; background: none; color: #1a5fb4; cursor: pointer; padding: 2px 0; font: inherit; text-decoration: underline; }
+.ws-webframe { flex: 1; min-height: 0; height: auto; }
+.ws-imgwrap { padding: 12px; text-align: center; } .ws-img { max-width: 100%; background: #fff; }
+.ws-resize { position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; touch-action: none; background: linear-gradient(135deg, transparent 50%, rgba(127,127,127,.5) 50%, rgba(127,127,127,.5) 60%, transparent 60%, transparent 70%, rgba(127,127,127,.5) 70%, rgba(127,127,127,.5) 80%, transparent 80%); }
+.ws-files { max-height: 50vh; overflow: auto; border: 1px solid var(--border); border-radius: 6px; }
+.ws-file { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-bottom: 1px solid rgba(127,127,127,.15); font-size: 13px; }
+.ws-file:last-child { border-bottom: 0; }
+.ws-ficon { width: 20px; text-align: center; } .ws-fname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--mono); font-size: 12.5px; } .ws-fsize { color: var(--muted); font-size: 12px; min-width: 56px; text-align: right; }
+.ws-filetools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.ws-linkdlg .ws-or { text-align: center; color: var(--muted); font-size: 12px; margin: 8px 0; }
+.ws-curlinks { font-size: 13px; background: var(--accent-light); padding: 5px 8px; border-radius: 4px; margin-bottom: 6px; }
+
+/* eigene Threads aktiv */
+.wg-thread-badge { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; padding: 4px 8px; border-radius: 6px; background: #fff4d6; border: 1px solid #ecd28c; color: #6b5310; font-size: 12px; }
+.wg-thread-badge .wg-thread-text { flex: 1 1 auto; white-space: nowrap; }
+.wg-thread-badge .wg-btn.small { padding: 2px 8px; font-size: 12px; }
+
+/* schwebende Zoom-Leiste (Welt in W9K Worlds, Klassendiagramm in W9K Classes) */
+.wg-zoombar { position: absolute; right: 10px; bottom: 8px; display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: rgba(255,255,255,.85); box-shadow: 0 1px 4px rgba(0,0,0,.2); opacity: .55; transition: opacity .15s; z-index: 2; }
+.wg-zoombar:hover, .wg-zoombar:focus-within { opacity: 1; }
+@media (hover: none) { .wg-zoombar { opacity: .9; } }
+.wg-zoombar .wg-btn { min-width: 28px; padding: 2px 6px; }
+.wg-zoombar .wg-zoomlbl { min-width: 52px; font-variant-numeric: tabular-nums; }
+html.dark .wg-zoombar { background: rgba(36,39,44,.9); }
+
+/* Über-Dialog: Version / Build / Commit */
+.wg-about-version { display: grid; gap: 2px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.wg-about-version > div { display: flex; gap: 10px; }
+.wg-about-k { width: 64px; flex: none; color: var(--muted); }
+.wg-about-maintainer { display: grid; gap: 2px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; }
+.wg-about-v { font-family: var(--mono, ui-monospace, Menlo, monospace); user-select: text; }
+
+/* Hilfe → Lizenzen */
+.wg-lic h4 { margin: 14px 0 6px; font-size: 14px; }
+.wg-lic h4:first-child { margin-top: 0; }
+.wg-lic-tbl { overflow-x: auto; }
+.wg-lic table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.wg-lic th, .wg-lic td { border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: left; vertical-align: top; }
+.wg-lic th { color: var(--muted); font-weight: 600; }
+.wg-lic td:first-child { font-weight: 600; min-width: 9em; }
+.wg-lic tr.open td { background: rgba(240,170,40,.14); }

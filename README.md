@@ -1,0 +1,63 @@
+# W9K Classes & W9K Worlds
+
+Java im Browser für den Informatikunterricht – ohne Installation, ohne Server-Logik, auch auf dem iPad.
+
+* **W9K Classes** (`bluej.html`) – Klassen, Objekte und Methoden ausprobieren wie in BlueJ: Klassendiagramm, Objektleiste,
+  Methodenaufrufe, `main`, Swing-Teilmenge, Threads und ein virtuelles Netz für Client/Server-Übungen.
+* **W9K Worlds** (`index.html`) – Szenarien mit Welt und Akteuren wie in Greenfoot: `act()`, Bilder, Sounds, Tastatur.
+
+Der Java-Quelltext wird vollständig im Browser übersetzt und ausgeführt. Projekte bleiben im Browser (IndexedDB) und lassen
+sich als ZIP im BlueJ- bzw. Greenfoot-Format sichern und öffnen. Es werden keine externen Server oder CDNs benutzt.
+
+W9K Classes und W9K Worlds (bis November 2026 „WebBlueJ“ und „WebGreenfoot“) sind unabhängige Projekte. Sie sind nicht mit dem
+BlueJ/Greenfoot-Team oder King's College London verbunden; „BlueJ“ und „Greenfoot“ werden nur beschreibend genannt
+(Herkunft des Quelltexts, Kompatibilität der Projektdateien).
+
+## Lokal starten
+
+1. Unter **Releases** die neueste `w9k-classes-worlds-<Version>.zip` herunterladen und entpacken (oder das Repo klonen).
+2. Starten:
+   * **Windows:** Doppelklick auf `starten.bat`
+   * **macOS:** Doppelklick auf `starten.command`, beim ersten Mal mit Rechtsklick → *Öffnen*
+   * **Linux:** `./starten.sh`
+3. Der Browser öffnet `http://localhost:8000/start.html`; dort **W9K Classes** oder **W9K Worlds** wählen.
+
+Die Apps brauchen einen einfachen Webserver, ein Doppelklick auf `index.html` (`file://`) reicht nicht. Jeder statische Server
+geht, z. B. `python3 -m http.server 8000`. Ausführlich mit Betrieb im Schulnetz, eigener Installation, Gitea und
+Fehlerbehebung: **[ANLEITUNG.md](ANLEITUNG.md)**.
+
+## Erweiterungen
+
+Unter *Bearbeiten ▾ → Erweiterungen…* ein- und ausschaltbar (Einzelheiten jeweils in `plugins/<name>/README.md`):
+
+| Erweiterung | Inhalt | Standard |
+|---|---|---|
+| Gitea | Projekte in einem Gitea-Repo sichern, Vorlagen forken; Instanz in `plugins/gitea/config.js` eintragen | an |
+| GLOOP (3D, BETA) | 3D-Programmierung mit der Schnittstelle der Bibliothek GLOOP (`import GLOOP.*;`), three.js lokal | aus |
+| KI-Werkstatt (BETA) | maschinelles Lernen aus Bausteinen wie in Orange, Export als Java | aus |
+
+## Eigene Installation
+
+Für einen öffentlichen Betrieb die Angaben der Installation in **`core/js/instanz.js`** eintragen (Ansprechpartner,
+Impressum, Datenschutz, Quelltext-Download) und die Seiten daneben legen; für die Gitea-Anbindung `plugins/gitea/config.js`.
+Sonst muss am Code nichts angepasst werden.
+
+## Aufbau
+
+| Ordner | Inhalt |
+|---|---|
+| `core/` | gemeinsamer Kern: Java-Compiler und Laufzeit (`core/js/java`), Swing/AWT, Netz, IDE-Rahmen, Editor (CodeMirror) |
+| `bluej/`, `greenfoot/` | app-spezifische Teile und mitgelieferte Beispiele (`data/`) |
+| `plugins/` | Erweiterungen (Gitea, GLOOP, KI-Werkstatt) |
+| `tutorial/` | Einführungen für Schülerinnen und Schüler (gebaut aus `tools/tutorials/`) |
+| `demos/` | Testprojekte, entpackt |
+| `docs/ARCHITECTURE.md` | Architektur |
+| `tools/` | Werkzeuge: Tutorials bauen, KI-Werkstatt-Tests, App-Symbole |
+
+## Lizenz
+
+GNU General Public License, Version 3 oder später, mit Classpath Exception (`LICENSE.txt`, Einzelheiten und fremde Bestandteile
+in `NOTICE.md`). Eigene Programme, Szenarien und Vorlagen, die mit W9K Classes oder W9K Worlds geschrieben werden, müssen nicht
+unter der GPL stehen. Beispiele, Bilder und Bibliotheken behalten ihre eigenen Lizenzen (in der App: *Hilfe ▾ → Lizenzen*).
+
+Urheber: Klaus-Peter Watzlawek und Mitwirkende; abgeleitet von BlueJ 6.0.1 und Greenfoot 3.9.0 (King's College London).

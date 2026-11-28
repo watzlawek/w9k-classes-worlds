@@ -1,0 +1,26 @@
+#BlueJ package file
+#W9K Classes
+dependency1.from=Bank
+dependency1.to=Konto
+dependency1.type=UsesDependency
+package.editor.height=600
+package.editor.width=800
+package.numDependencies=1
+package.numTargets=2
+package.showExtends=true
+package.showUses=true
+project.charset=UTF-8
+target1.height=50
+target1.name=Konto
+target1.showInterface=false
+target1.type=ClassTarget
+target1.width=90
+target1.x=260
+target1.y=90
+target2.height=50
+target2.name=Bank
+target2.showInterface=false
+target2.type=ClassTarget
+target2.width=90
+target2.x=70
+target2.y=90

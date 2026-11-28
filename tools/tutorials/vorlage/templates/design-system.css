@@ -1,0 +1,545 @@
+/* =========================================================================
+ * INTERAKTIVES ARBEITSBLATT — Design System
+ *
+ * Komplettes CSS für ein Standalone-Arbeitsblatt im Stil von
+ * Stadtbücherei-Fluchtwege.html. In den <style>-Block des
+ * Standalone-HTML inline einbetten — KEINE externe Datei referenzieren.
+ *
+ * Komponenten-Inventar:
+ *   header.hero         Hero-Bereich mit Gradient
+ *   nav.toc             Inhaltsverzeichnis-Pillen
+ *   section.card        Aufgaben-Container
+ *   .task-block         Aufgabenstellung mit linkem blauen Balken
+ *   details.solution    klappbare Musterlösung (grün)
+ *   .bfs-anim           Algorithmus-Animator-Container
+ *   .bfs-twocol         Zwei-Spalten-Layout (Graph links, Code rechts)
+ *   .bfs-svg            eingebettete SVG-Visualisierung
+ *   .bfs-code           synchronisierter Code-Block mit Zeilen-Highlight
+ *   .bfs-status         Status-Anzeige (Phase, Aktion, Variablen)
+ *   .return-banner      End-Banner für Rückgabewerte
+ *   .self-check         orange-gestrichelte Box am Ende
+ * =========================================================================*/
+
+:root {
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #fafbfd;
+  --ink: #1a2332;
+  --muted: #5a6b81;
+  --line: #e3e8f0;
+  --primary: #2b5fd1;
+  --primary-soft: #e8efff;
+  --primary-dark: #1e47a8;
+  --accent: #ff7a45;
+  --accent-soft: #ffe4d6;
+  --accent-dark: #b54a1d;
+  --success: #2ea36b;
+  --success-soft: #d4f3e1;
+  --warn: #d99100;
+  --warn-soft: #fff3d1;
+  --danger: #c53030;
+  --danger-soft: #fde2e2;
+  --shadow-sm: 0 1px 3px rgba(20,30,55,0.06), 0 1px 2px rgba(20,30,55,0.04);
+  --shadow-md: 0 4px 12px rgba(20,30,55,0.08);
+  --r: 12px;
+  --r-sm: 8px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== HERO ===== */
+header.hero {
+  background: linear-gradient(135deg, #2b5fd1 0%, #4f7fe0 50%, #7099ec 100%);
+  color: white;
+  padding: 2.4rem 1.5rem 2.8rem;
+  border-radius: 0 0 28px 28px;
+  box-shadow: var(--shadow-md);
+}
+.hero-inner { max-width: 1100px; margin: 0 auto; }
+.hero-eyebrow {
+  display: inline-block;
+  background: rgba(255,255,255,0.2);
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  margin-bottom: 0.7rem;
+}
+header.hero h1 { margin: 0 0 0.6rem; font-size: clamp(1.6rem, 4vw, 2.2rem); line-height: 1.2; font-weight: 700; }
+header.hero p { margin: 0; opacity: 0.95; max-width: 70ch; font-size: clamp(0.95rem, 1.6vw, 1.05rem); }
+
+/* ===== TOC ===== */
+nav.toc {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1.4rem;
+}
+nav.toc a {
+  color: white;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  padding: 0.3rem 0.85rem;
+  font-size: 0.85rem;
+  text-decoration: none;
+  transition: background 0.15s;
+}
+nav.toc a:hover { background: rgba(255,255,255,0.28); }
+
+/* ===== MAIN + CARDS ===== */
+main {
+  max-width: 1100px;
+  margin: -1.2rem auto 3rem;
+  padding: 0 1.2rem;
+  position: relative;
+  z-index: 2;
+}
+section.card {
+  background: var(--surface);
+  border-radius: var(--r);
+  box-shadow: var(--shadow-sm);
+  padding: clamp(1.1rem, 2.4vw, 1.7rem);
+  margin: 1.2rem 0;
+  border: 1px solid var(--line);
+}
+section.card h2 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+section.card h2 .num {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 8px;
+  padding: 0.12rem 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+h3 { font-size: 1.05rem; margin: 1.3rem 0 0.5rem; color: var(--primary-dark); }
+
+/* ===== AUFGABEN-BLOCK ===== */
+.task-block {
+  background: var(--surface-2);
+  border-left: 4px solid var(--primary);
+  padding: 0.9rem 1.1rem;
+  margin: 0.8rem 0;
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+}
+.task-block p { margin: 0.3rem 0; }
+.task-block .hint {
+  background: var(--warn-soft);
+  color: #6b4f00;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  margin: 0.5rem 0;
+}
+.task-block .hint::before { content: "➜ "; font-weight: bold; }
+
+/* ===== KLAPPBARE MUSTERLÖSUNGEN ===== */
+details.solution {
+  background: var(--success-soft);
+  border: 1px solid #b9e3cd;
+  border-radius: var(--r-sm);
+  padding: 0.7rem 1rem;
+  margin: 0.8rem 0;
+}
+details.solution summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #1d6a45;
+  user-select: none;
+  list-style: none;
+}
+details.solution summary::before {
+  content: "▶ ";
+  display: inline-block;
+  transition: transform 0.2s;
+  color: #2ea36b;
+}
+details.solution[open] summary::before { transform: rotate(90deg); }
+details.solution[open] summary { margin-bottom: 0.7rem; }
+details.solution .sol-content { margin-top: 0.4rem; }
+
+/* ===== TABELLEN ===== */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+  background: white;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  margin: 0.6rem 0;
+}
+th, td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.55rem;
+  text-align: center;
+}
+th { background: var(--primary-soft); color: var(--primary-dark); font-weight: 600; }
+td.left { text-align: left; }
+td.muted { color: var(--muted); }
+
+/* ===== CODE-DARSTELLUNG ===== */
+code, .mono { font-family: var(--mono); font-size: 0.92em; background: #f0f3fa; padding: 0.06rem 0.32rem; border-radius: 4px; }
+pre {
+  background: #1e2735;
+  color: #e6ebf2;
+  padding: 1rem;
+  border-radius: var(--r-sm);
+  overflow-x: auto;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin: 0.6rem 0;
+}
+pre code { background: transparent; padding: 0; color: inherit; }
+pre .ln { color: #6b7a92; user-select: none; display: inline-block; width: 1.8rem; }
+pre .kw { color: #c39ee0; }
+pre .str { color: #9bdc7e; }
+pre .com { color: #6b7a92; font-style: italic; }
+pre .nm { color: #f8bd6b; }
+/* Python/TigerJython: Highlighting zur Build-Zeit (scripts/blatt_bausteine.py → python_html / python_pre) */
+pre .num { color: #f8bd6b; }
+pre .bi { color: #7cc7ff; }
+pre .fn { color: #ffd479; font-weight: 600; }
+@media print {
+  pre.py { background: #f6f8fb !important; color: #1a2332 !important; border: 1px solid #d5dce8; }
+  pre.py .kw { color: #7b2fb5; } pre.py .str { color: #2e7d32; } pre.py .com { color: #6b7a92; }
+  pre.py .num { color: #b35c00; } pre.py .bi { color: #1565c0; } pre.py .fn { color: #8a5a00; }
+}
+
+/* ===== GRAPH-BOX ===== */
+.graph-box {
+  background: linear-gradient(135deg, #fafbfd 0%, #f0f3fa 100%);
+  border-radius: var(--r-sm);
+  padding: 1rem;
+  text-align: center;
+  margin: 0.6rem 0;
+}
+.graph-box svg { max-width: 100%; height: auto; }
+
+/* ===========================================================
+ * ALGORITHMUS-ANIMATOR (optional, nur für Trace-Aufgaben)
+ * =========================================================== */
+
+.bfs-anim {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 1rem;
+  margin: 0.8rem 0;
+}
+.bfs-controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.8rem;
+  flex-wrap: wrap;
+}
+.bfs-controls button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background 0.15s;
+  font-weight: 600;
+}
+.bfs-controls button:hover:not(:disabled) { background: var(--primary-dark); }
+.bfs-controls button:disabled { background: #b8c2d2; cursor: not-allowed; }
+.bfs-controls .step-info {
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* SVG-Knoten und -Kanten */
+.bfs-svg {
+  background: white;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  padding: 0.5rem;
+}
+.bfs-svg circle.node-base {
+  fill: white;
+  stroke: #888;
+  stroke-width: 2;
+  transition: fill 0.25s, stroke 0.25s;
+}
+.bfs-svg circle.marked  { fill: #d4ebff; stroke: var(--primary); }
+.bfs-svg circle.current { fill: var(--accent); stroke: var(--accent-dark); stroke-width: 3.5; }
+.bfs-svg circle.front   { fill: #9bdc7e; stroke: #2ea36b; stroke-width: 3.5; }
+.bfs-svg circle.blocked { fill: #555; stroke: #222; opacity: 0.85; }
+.bfs-svg circle.start   { stroke: var(--success); stroke-width: 3.5; }
+.bfs-svg circle.goal    { stroke: var(--warn); stroke-width: 3.5; stroke-dasharray: 4 2; }
+.bfs-svg text.node-label { font-family: var(--font); font-weight: 700; font-size: 14px; pointer-events: none; }
+.bfs-svg text.node-label.blocked-txt { fill: white; }
+/* WICHTIG: .edge greift auf line UND path — NICHT line.edge verwenden! */
+.bfs-svg .edge {
+  stroke: #aab4c5;
+  stroke-width: 2;
+  fill: none;
+}
+.bfs-svg rect.weight-bg { fill: white; }
+.bfs-svg text.weight { font-family: var(--font); font-size: 12px; font-weight: 600; fill: #555; }
+
+/* Status-Bereich (Phase, Aktion, Parameter, Locals, Queue, Marked) */
+.bfs-status {
+  margin-top: 0.8rem;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.6rem 0.9rem;
+  font-size: 0.92rem;
+}
+.bfs-status .row { display: flex; gap: 0.5rem; align-items: baseline; margin: 0.2rem 0; flex-wrap: wrap; }
+.bfs-status .label { font-weight: 600; color: var(--primary-dark); min-width: 6.5rem; }
+.bfs-status .pill {
+  display: inline-block;
+  background: var(--primary-soft);
+  color: var(--primary-dark);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  margin: 0 0.15rem;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.bfs-status .pill.empty { background: #eaeef5; color: var(--muted); font-style: italic; }
+.bfs-status .pill.front-pill { background: #9bdc7e; color: #1d6a45; }
+.bfs-status .pill.blocked { background: #ddd; color: #555; text-decoration: line-through; }
+.bfs-status .pill.var-pill {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  font-family: var(--mono);
+}
+.bfs-status .pill.locals-pill {
+  background: #eef7ed;
+  color: #1d6a45;
+  font-family: var(--mono);
+  border: 1px solid #cce3d3;
+}
+.bfs-status .pill.locals-pill .key {
+  color: #5a6b81;
+  font-style: italic;
+  margin-right: 0.3rem;
+}
+.bfs-status .row.params-row {
+  background: #fff8f4;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  margin-top: 0.2rem;
+}
+
+.bfs-legend {
+  display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted);
+  justify-content: center; margin-top: 0.6rem;
+}
+.bfs-legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.bfs-legend .dot {
+  width: 14px; height: 14px; border-radius: 50%; display: inline-block;
+  border: 2px solid;
+}
+
+.return-banner {
+  margin-top: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--r-sm);
+  font-weight: 600;
+  text-align: center;
+  background: var(--warn-soft);
+  color: #6b4f00;
+  border: 1px dashed var(--warn);
+}
+.return-banner.true { background: var(--success-soft); color: #1d6a45; border-color: var(--success); }
+.return-banner.false { background: var(--danger-soft); color: #7a1d1d; border-color: var(--danger); }
+
+/* ===== INTERAKTIVER CODE-BLOCK MIT ZEILEN-HIGHLIGHT ===== */
+.bfs-code {
+  background: #1e2735;
+  border-radius: var(--r-sm);
+  margin: 0.8rem 0;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.65;
+  color: #e6ebf2;
+  padding: 0.6rem 0;
+}
+.bfs-code .code-line {
+  display: block;
+  padding: 0 0.6rem;
+  border-left: 3px solid transparent;
+  transition: background 0.25s, border-left-color 0.25s;
+  white-space: pre;
+}
+.bfs-code .code-line.active {
+  background: rgba(255, 200, 0, 0.18);
+  border-left-color: #f8bd6b;
+}
+.bfs-code .code-line .ln {
+  color: #6b7a92;
+  display: inline-block;
+  width: 1.8rem;
+  text-align: right;
+  user-select: none;
+  margin-right: 0.4rem;
+}
+.bfs-code .kw { color: #c39ee0; }
+.bfs-code .nm { color: #f8bd6b; }
+.bfs-code .com { color: #6b7a92; font-style: italic; }
+
+/* ===== ZWEI-SPALTEN-LAYOUT (Graph + Code) ===== */
+.bfs-twocol {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0.8rem 0;
+  align-items: start;
+}
+.bfs-graph-col { min-width: 0; }
+.bfs-code-col { min-width: 0; position: sticky; top: calc(var(--lock-h, 0px) + 1rem); }
+.bfs-graph-col .bfs-svg { margin: 0; }
+.bfs-graph-col .bfs-legend { margin-top: 0.6rem; }
+.bfs-code-col .bfs-code { margin: 0; font-size: 0.78rem; }
+@media (max-width: 880px) {
+  .bfs-twocol { grid-template-columns: 1fr; }
+  .bfs-code-col { position: static; }
+}
+
+/* ===== SELBST-CHECK ===== */
+.self-check {
+  background: var(--accent-soft);
+  border: 1px dashed var(--accent);
+  border-radius: var(--r-sm);
+  padding: 1rem 1.2rem;
+}
+.self-check ul { margin: 0.5rem 0; padding-left: 1.4rem; }
+.self-check li { margin: 0.3rem 0; }
+
+/* ===== WebTigerPython-Erweiterung — installiert am Mi. 27 Mai 2026 09:23:50 CEST ===== */
+/* =========================================================================
+ * DESIGN-SYSTEM ERWEITERUNG: Run-Button + Copy-Button für Code-Blöcke
+ *
+ * Diese Regeln in design-system.css einfügen (nach den .bfs-code-Regeln,
+ * oder im allgemeinen Code-Block-Bereich).
+ *
+ * Verwendung: <pre data-run="https://webtigerpython.ethz.ch/#?code=...">
+ * → JS (siehe webtigerpython-button.js) fügt automatisch den Run-Button hinzu.
+ * Copy-Button wird IMMER hinzugefügt (für alle <pre>).
+ * ========================================================================= */
+
+/* Beide Buttons teilen Basis-Styling — werden absolut im <pre> positioniert */
+.copy-btn, .run-btn {
+  position: absolute;
+  top: 0.5rem;
+  background: rgba(255,255,255,0.1);
+  color: #e6ebf2;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.78rem;
+  font-family: var(--font);
+  cursor: pointer;
+  transition: all 0.15s;
+  opacity: 0.75;
+  z-index: 2;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+/* Copy-Button: ganz rechts */
+.copy-btn { right: 0.5rem; }
+.copy-btn:hover { background: rgba(255,255,255,0.18); opacity: 1; }
+.copy-btn.copied { background: var(--success); border-color: var(--success); color: white; opacity: 1; }
+.copy-btn::before { content: "📋 "; }
+.copy-btn.copied::before { content: "✓ "; }
+
+/* Run-Button: links neben Copy, grünlich getönt */
+.run-btn { right: 6rem; background: rgba(46,163,107,0.25); border-color: rgba(46,163,107,0.5); }
+.run-btn:hover { background: var(--success); border-color: var(--success); color: white; opacity: 1; }
+.run-btn::before { content: "▶ "; }
+
+/* Padding-Adjustments: <pre> braucht Platz für die Buttons rechts */
+pre { padding-right: 4.5rem; position: relative; }
+pre[data-run] { padding-right: 11.5rem; }
+
+/* Wrapper für Code-Textareas (damit auch dort Copy-Buttons funktionieren) */
+.code-wrap { position: relative; }
+.code-wrap textarea.code-input { padding-right: 4.5rem; }
+
+/* =========================================================================
+ * PASSWORTSCHUTZ FÜR MUSTERLÖSUNGEN (optional)
+ *
+ * Nur einbauen, wenn der/die User:in es wünscht. Verbirgt alle
+ * details.solution, bis body die Klasse .unlocked erhält (per Passwort, siehe
+ * templates/passwortschutz-snippet.html). LEICHTER, clientseitiger Schutz —
+ * das Passwort steht im Quelltext.
+ * ========================================================================= */
+/* Sperr-Leiste: klebt oben, solange gesperrt; ihre Höhe setzt das Freischalt-JS als --lock-h, damit Sprungziele
+ * (TOC, „→ üben“, scrollIntoView) und andere klebende Elemente nicht unter ihr verschwinden. Nach dem Freischalten
+ * (.ok) kompakt und nicht mehr klebend; auf schmalen Bildschirmen nie klebend (sonst ein Drittel der Höhe weg). */
+:root { --lock-h: 0px; }
+html { scroll-padding-top: calc(var(--lock-h) + 0.6rem); }
+.lock-bar { position: sticky; top: 0; z-index: 30; background: #fff7ef; border: 1px solid var(--accent); border-radius: 10px; padding: 0.6rem 1rem; margin: 0 0 1.1rem; display: flex; gap: 0.5rem 0.6rem; align-items: center; flex-wrap: wrap; box-shadow: var(--shadow-md); }
+.lock-bar.ok { position: static; background: var(--success-soft); border-color: var(--success); box-shadow: none; padding: 0.45rem 0.9rem; }
+.lock-bar input { flex: 1 1 9rem; min-width: 0; max-width: 16rem; padding: 0.4rem 0.6rem; border: 1px solid var(--line); border-radius: 8px; font-size: 0.95rem; font-family: var(--mono); }
+.lock-bar button:disabled { opacity: 0.6; cursor: progress; }
+.lock-bar button.relock { margin-left: auto; background: transparent; color: #1d6a45; border: 1px solid var(--success); padding: 0.2rem 0.7rem; font-size: 0.82rem; font-weight: 600; }
+.lock-bar button.relock:hover { background: #fff; }
+.lock-bar .lb-note { color: var(--muted, #5a6475); font-weight: 400; font-size: 0.85rem; }
+@media (max-width: 700px) {
+  .lock-bar { position: static; padding: 0.55rem 0.75rem; }
+  .lock-bar > .msg:not(#pwmsg) { flex: 1 1 100%; }
+}
+.lock-bar button { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 0.45rem 1rem; font-weight: 600; cursor: pointer; }
+.lock-bar button:hover { background: var(--accent-dark); }
+.lock-bar .msg { font-size: 0.9rem; }
+.lock-bar .msg.err { color: var(--danger); font-weight: 600; }
+.lock-bar .msg.good { color: #1d6a45; font-weight: 600; }
+/* Sperr-Leiste beim Scrollen einklappen (JS: „Sperr-Leiste einklappen“ in e2-freischalten.js / passwortschutz-snippet.html):
+   oben im Blatt volle Leiste; weiter unten nur eine kleine Pille rechts oben, ein Klick klappt die Leiste als Overlay auf. */
+.lock-ph { height: 0; }
+.lock-bar button.lb-toggle { display: none; background: transparent; color: inherit; border: 0; padding: 0.1rem 0.3rem; font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; white-space: nowrap; }
+.lock-bar button.lb-toggle:hover { background: transparent; text-decoration: underline; }
+.lock-bar.compact { position: fixed; top: 0.5rem; right: 0.75rem; left: auto; margin: 0; padding: 0.3rem 0.6rem; max-width: calc(100% - 1.5rem); z-index: 40; }
+.lock-bar.compact > :not(.lb-toggle) { display: none; }
+.lock-bar.compact button.lb-toggle { display: inline-block; }
+.lock-bar.compact.open { left: 0.75rem; max-width: 900px; margin: 0 auto; padding: 0.6rem 0.9rem; }
+.lock-bar.compact.open > :not(.lb-toggle) { display: revert; }
+.lock-bar.compact.open button.lb-toggle { order: 9; margin-left: auto; }
+/* Sprungziele (TOC, „→ üben“) landen auch unter der eingeklappten Pille, nicht dahinter – die Leiste klappt oft erst beim Sprung ein */
+html:has(#lockbar) { scroll-padding-top: calc(max(var(--lock-h), 2.8rem) + 0.6rem); }
+/* Solange NICHT freigeschaltet: Lösungsinhalt verstecken, Schloss + Hinweis zeigen */
+body:not(.unlocked) details.solution { pointer-events: none; }
+body:not(.unlocked) details.solution summary { pointer-events: auto; }
+body:not(.unlocked) details.solution .sol-content { display: none; }
+body.unlocked details.solution .locked-note { display: none; }
+.locked-note { color: #6b4f00; background: var(--warn-soft); border-radius: 8px; padding: 0.55rem 0.8rem; font-size: 0.9rem; margin-top: 0.4rem; }
+body:not(.unlocked) details.solution summary::after { content: " 🔒"; }
+
+/* ===== Code in der Hero-Zeile lesbar (sonst weiß auf hellem Grund) ===== */
+header.hero code { background: rgba(255,255,255,0.22); color: #fff; }

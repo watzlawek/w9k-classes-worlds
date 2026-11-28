@@ -1,0 +1,373 @@
+<header class="hero"><div class="hero-inner">
+  <span class="hero-eyebrow">Tutorial · Informatik EF · Werkzeug</span>
+  <h1>W9K Classes: Projekte anlegen, bearbeiten und sichern</h1>
+  <p>Schritt für Schritt lernen Sie die Entwicklungsumgebung kennen: am Beispiel „Konto“ Objekte erzeugen, Methoden aufrufen, Quelltext ändern und ein Programm starten – und vor allem Ihre Arbeit so sichern, dass sie nicht verloren geht.</p>
+  <nav class="toc"><a href="#start">0 Start</a><a href="#oberflaeche">1 Oberfläche</a><a href="#beispiel">2 Beispiel öffnen</a><a href="#erzeugen">3 Objekte erzeugen</a><a href="#methoden">4 Methoden aufrufen</a><a href="#quelltext">5 Quelltext</a><a href="#main">5b main-Methode</a><a href="#speicher">6 Wo wird gespeichert?</a><a href="#sichern">7 Als ZIP sichern</a><a href="#oeffnen">8 Wieder öffnen</a><a href="#neu">9 Neues Projekt</a><a href="#erweiterungen">10 Erweiterungen</a><a href="#fragen">Kontrollfragen</a><a href="#spick">Spickzettel</a></nav>
+</div></header>
+<main>
+
+<!-- ================= 0 START ================= -->
+<section class="card" id="start"><h2><span class="num">0</span> Worum es geht</h2>
+<p><strong>W9K Classes</strong> ist eine Fassung der Lernumgebung BlueJ, die vollständig im Browser läuft – auf dem iPad genauso wie am PC, ohne Installation.
+Sie programmieren in Java. Das Besondere an BlueJ: Sie sehen Ihre Klassen als <strong>Klassendiagramm</strong>, können von jeder Klasse <strong>Objekte</strong> erzeugen und deren Methoden direkt ausprobieren – noch bevor es ein fertiges Programm gibt.</p>
+<div class="ext-link"><a class="btn" href="../bluej.html" target="_blank" rel="noopener">▶ W9K Classes öffnen</a>
+<span>Öffnen Sie W9K Classes in einem zweiten Tab (oder geteiltem Bildschirm) und arbeiten Sie dieses Tutorial direkt mit.</span></div>
+<div class="merke"><strong>Das Wichtigste vorweg:</strong> W9K Classes speichert automatisch – aber nur <strong>in diesem Browser auf diesem Gerät</strong>.
+Alles, was Sie behalten, abgeben oder auf einem anderen Gerät weiterbearbeiten wollen, sichern Sie als <strong>ZIP-Datei</strong> (Abschnitt 7).</div>
+<h3>So arbeiten Sie mit diesem Tutorial</h3>
+<ol class="steps-list">
+  <li>Lesen Sie einen Abschnitt und erledigen Sie die Aufträge im Kasten <strong>„Probieren Sie“</strong> in W9K Classes.</li>
+  <li>Die Bilder zeigen, wie es aussehen soll. Ein Klick auf ein Bild vergrößert es.</li>
+  <li>Am Ende prüfen Sie sich mit den <strong>Kontrollfragen</strong>; die Antworten lassen sich direkt aufklappen.</li>
+  <li>Der <strong>Spickzettel</strong> fasst alle Handgriffe zum Nachschlagen zusammen.</li>
+</ol>
+<p class="small">Am Tablet ersetzt <strong>langes Drücken</strong> den Rechtsklick. Tastenkürzel: <kbd>Strg</kbd> am PC, <kbd>⌘</kbd> am Mac/iPad mit Tastatur.</p>
+</section>
+
+<!-- ================= 1 OBERFLÄCHE ================= -->
+<section class="card" id="oberflaeche"><h2><span class="num">1</span> Die Oberfläche</h2>
+<figure class="shot wide"><img src="[[BILD oberflaeche]]" alt="W9K Classes mit dem Projekt Konto, acht Bereiche nummeriert"><figcaption>W9K Classes mit dem Beispiel „Konto (Einstieg)“, zwei Objekten und einer Ausgabe im Terminal</figcaption></figure>
+<div class="table-wrap"><table class="legend">
+<thead><tr><th>Nr.</th><th>Bereich</th><th>Wozu?</th></tr></thead><tbody>
+<tr><td>1</td><td>Menüleiste</td><td class="left"><strong>Projekt ▾</strong>: anlegen, öffnen, speichern, umbenennen. <strong>Bearbeiten ▾</strong>: neue Klasse, kompilieren, Schriftgröße. <strong>Werkzeuge ▾</strong>: Objektleiste leeren, Klassen anordnen. <strong>Git ▾</strong>: Projekte im Git-Repo der Schule sichern (Erweiterung Gitea). <strong>Hilfe ▾</strong>: Bedienung, Java-Bibliothek, Lizenzen.</td></tr>
+<tr><td>2</td><td>Name des Projekts</td><td class="left">Ein Klick darauf benennt das Projekt um.</td></tr>
+<tr><td>3</td><td>Werkzeugleiste</td><td class="left"><strong>Neue Klasse…</strong> und der Knopf <strong>Kompilieren</strong>. Er zeigt den Stand: grün <strong>✓ Kompiliert</strong>, rot bei Fehlern, blau „Kompilieren“, wenn sich etwas geändert hat. Darunter steht, wie viele Klassen übersetzt wurden.</td></tr>
+<tr><td>4</td><td>Klassendiagramm</td><td class="left">Jede Klasse ist ein Kasten. Klick oder Rechtsklick öffnet das Klassenmenü, Doppelklick den Editor. Kästen lassen sich verschieben. Unten rechts lässt sich das Diagramm vergrößern und verkleinern.</td></tr>
+<tr><td>5</td><td>README</td><td class="left">Beschreibung des Projekts – Doppelklick öffnet sie.</td></tr>
+<tr><td>6</td><td>Objektleiste</td><td class="left">Hier liegen die Objekte, die Sie erzeugt haben. Rechtsklick zeigt ihre Methoden, Doppelklick inspiziert sie.</td></tr>
+<tr><td>7</td><td>Terminal / Ausgabe</td><td class="left">Ausgaben von <code>System.out.println</code>, Methodenergebnisse und Fehlermeldungen des Compilers.</td></tr>
+<tr><td>8</td><td>Legende</td><td class="left">Pfeilarten im Diagramm: <em>erbt von</em>, <em>implementiert</em>, <em>benutzt</em>.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ================= 2 BEISPIEL ================= -->
+<section class="card" id="beispiel"><h2><span class="num">2</span> Ein Beispiel öffnen</h2>
+<p>Beim ersten Start zeigt W9K Classes ein leeres Projekt „MeinProjekt“. Mitgeliefert werden fertige Beispiele, darunter „Konto (Einstieg)“ mit den Klassen <code>Konto</code> und <code>Bank</code>.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li><strong>Projekt ▾ → Beispiele → Konto (Einstieg)</strong> wählen.</li>
+  <li>Auf <strong>Kompilieren</strong> klicken. Erst danach lassen sich Objekte erzeugen.</li>
+  <li>Betrachten Sie das Diagramm: Der gestrichelte Pfeil bedeutet „<code>Bank</code> <em>benutzt</em> <code>Konto</code>“ – eine Bank verwaltet Konten.</li>
+</ol></div>
+<figure class="shot"><img src="[[BILD beispiele]]" alt="Menü Projekt mit Untermenü Beispiele"><figcaption>Projekt ▾ → Beispiele</figcaption></figure>
+</section>
+
+<!-- ================= 3 ERZEUGEN ================= -->
+<section class="card" id="erzeugen"><h2><span class="num">3</span> Objekte erzeugen</h2>
+<p>Eine Klasse ist der Bauplan, ein Objekt ist ein konkretes Exemplar. Objekte erzeugen Sie über das <strong>Klassenmenü</strong>: Klick (oder Rechtsklick) auf den Kasten <code>Konto</code> → <code>new Konto(String inhaber)</code>.
+Das ist der <strong>Konstruktor</strong> der Klasse.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD klassenmenu]]" alt="Klassenmenü von Konto mit new Konto(String inhaber)"><figcaption>Klassenmenü: oben der Konstruktor</figcaption></figure>
+<figure class="shot"><img src="[[BILD new-dialog]]" alt="Dialog Objekt erzeugen mit Name konto1 und Parameter Ada"><figcaption>Name des Objekts und Parameter eingeben</figcaption></figure>
+</div>
+<ul class="mini-list">
+  <li><strong>Name der Instanz:</strong> W9K Classes schlägt <code>konto1</code> vor. Unter diesem Namen liegt das Objekt danach auf der Objektleiste.</li>
+  <li><strong>Parameter:</strong> Der Konstruktor erwartet einen <code>String</code>. Texte schreiben Sie in <strong>Anführungszeichen</strong>: <code>"Ada"</code>. Zahlen ohne: <code>100</code>, Kommazahlen mit Punkt: <code>12.5</code>.</li>
+</ul>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Erzeugen Sie <code>konto1</code> für <code>"Ada"</code> und danach <code>konto2</code> für <code>"Alan"</code>.</li>
+  <li>Beide Objekte erscheinen als rote Kästchen auf der Objektleiste.</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD objektleiste]]" alt="Objektleiste mit konto1 und konto2"><figcaption>Zwei Objekte der Klasse <code>Konto</code> auf der Objektleiste</figcaption></figure>
+</section>
+
+<!-- ================= 4 METHODEN ================= -->
+<section class="card" id="methoden"><h2><span class="num">4</span> Methoden aufrufen und Objekte inspizieren</h2>
+<p>Ein <strong>Rechtsklick auf ein Objekt</strong> der Objektleiste (Tablet: lange drücken) zeigt alle öffentlichen Methoden mit Rückgabetyp und Parametern, z. B. <code>void einzahlen(double betrag)</code> oder <code>double getKontostand()</code>.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD objektmenu]]" alt="Methodenmenü von konto1"><figcaption>Rechtsklick auf <code>konto1</code></figcaption></figure>
+<figure class="shot"><img src="[[BILD parameter]]" alt="Dialog einzahlen mit Betrag 100"><figcaption>Parameter eingeben: <code>einzahlen(100)</code></figcaption></figure>
+</div>
+<ul class="mini-list">
+  <li><code>void</code>-Methoden <em>tun</em> etwas (hier: Geld einzahlen) und liefern nichts zurück.</li>
+  <li>Methoden mit Rückgabewert, z. B. <code>getKontostand()</code>, zeigen das Ergebnis im Fenster <strong>Methodenergebnis</strong> – und zusätzlich im Terminal.</li>
+  <li>Erwartet eine Methode ein <strong>Objekt</strong> als Parameter, z. B. <code>ueberweisen(Konto ziel, double betrag)</code>, tragen Sie den <strong>Namen von der Objektleiste</strong> ein: <code>konto2</code> (ohne Anführungszeichen).</li>
+  <li>Ein <strong>Doppelklick</strong> auf ein Objekt (oder Rechtsklick → <strong>Inspizieren</strong>) zeigt seine Attribute mit den aktuellen Werten.</li>
+</ul>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li><code>konto1</code> → <code>einzahlen(100)</code>, danach <code>konto1</code> → <code>getKontostand()</code>.</li>
+  <li><code>konto1</code> → <code>ueberweisen(konto2, 40)</code>. Was liefert die Methode zurück?</li>
+  <li>Doppelklick auf <code>konto2</code>: Wie hoch ist jetzt sein Kontostand, welche Kontonummer hat es?</li>
+</ol></div>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD ergebnis]]" alt="Methodenergebnis double 100.0"><figcaption>Methodenergebnis von <code>getKontostand()</code></figcaption></figure>
+<figure class="shot"><img src="[[BILD objekt-param]]" alt="Dialog ueberweisen mit ziel konto2 und betrag 40"><figcaption>Ein Objekt als Parameter: Name von der Objektleiste</figcaption></figure>
+</div>
+<figure class="shot"><img src="[[BILD inspektor]]" alt="Inspektor von konto2: kontonummer 1001, inhaber Alan, kontostand 40"><figcaption>Inspektor von <code>konto2</code> nach der Überweisung</figcaption></figure>
+</section>
+
+<!-- ================= 5 QUELLTEXT ================= -->
+<section class="card" id="quelltext"><h2><span class="num">5</span> Quelltext ändern und kompilieren</h2>
+<p>Ein <strong>Doppelklick</strong> auf einen Klassenkasten öffnet den Editor (oder Klassenmenü → <strong>Editor öffnen</strong>). Nach jeder Änderung muss neu <strong>kompiliert</strong> werden:
+Solange das nicht passiert ist, erscheint der Kasten im Diagramm <strong>schraffiert</strong>.</p>
+<div class="warn-box"><strong>Nach dem Kompilieren ist die Objektleiste leer.</strong> Die alten Objekte wurden nach dem alten Bauplan gebaut und werden entfernt. Erzeugen Sie die Objekte, die Sie brauchen, einfach neu.</div>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Doppelklick auf <code>Konto</code>. Ganz unten steht die Methode <code>toString()</code>, die ein Konto als Text beschreibt.</li>
+  <li>Ersetzen Sie darin <code>" €"</code> durch <code>" Euro"</code>. Die Anführungszeichen bleiben stehen.</li>
+  <li><strong>Kompilieren</strong> (<kbd>Strg</kbd>+<kbd>K</kbd>). Die Objektleiste ist danach leer.</li>
+  <li>Löschen Sie absichtlich das Semikolon hinter <code>kontostand = kontostand + betrag</code> (Methode <code>einzahlen</code>) und kompilieren Sie erneut. Lesen Sie die Fehlermeldung. Danach das Semikolon wieder einfügen und kompilieren.</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD editor]]" alt="Editor: toString mit Euro"><figcaption>Der Editor: farbige Blöcke für Klasse, Methoden und Verzweigungen, oben die Werkzeugleiste mit <strong>Kompilieren</strong> und <strong>✕</strong> (schließen).</figcaption></figure>
+<figure class="shot wide"><img src="[[BILD fehler]]" alt="Fehlermeldung: Semikolon erwartet in Zeile 36"><figcaption>Fehler: Die Zeile wird rot markiert, die Meldung steht unter dem Editor und im Terminal.</figcaption></figure>
+<ul class="mini-list">
+  <li>W9K Classes springt beim Kompilieren selbst zum ersten Fehler. Die Meldung nennt <strong>Datei und Zeile</strong>, z. B. <code>Konto.java:36: ';' erwartet, aber '}' gefunden</code>. Ein Klick auf den blauen Verweis im Terminal springt zur Stelle.</li>
+  <li>Achtung: Der Compiler meldet die Zeile, in der er den Fehler <em>bemerkt</em>. Ein fehlendes Semikolon steht oft in der Zeile <strong>davor</strong> – hier in Zeile 35.</li>
+  <li>Alte Meldungen bleiben im Terminal stehen. Entscheidend ist der Knopf <strong>Kompilieren</strong> (grün „✓ Kompiliert“ oder rot „1 Fehler“) und die Zeile darunter. Mit <strong>Leeren</strong> räumen Sie das Terminal auf.</li>
+  <li>Zum Lesen hilft <strong>Bearbeiten ▾</strong>: Schrift größer/kleiner, <strong>Auto-Layout</strong> (rückt den Quelltext ordentlich ein) und farbige Blöcke.</li>
+  <li>Den Editor schließen Sie mit <strong>✕</strong> oben rechts; dann sehen Sie wieder das Klassendiagramm.</li>
+</ul>
+</section>
+
+<!-- ================= 5b MAIN ================= -->
+<section class="card" id="main"><h2><span class="num">5b</span> Ein Programm starten: die main-Methode</h2>
+<p>Bisher haben Sie Objekte von Hand erzeugt und jede Methode einzeln aufgerufen. Ein <strong>Programm</strong> erledigt das selbst – Anweisung für Anweisung. In Java beginnt ein Programm in einer Methode mit dem festen Kopf</p>
+<pre class="java" data-lines="false" data-scopes="false">public static void main(String[] args)</pre>
+<p><code>static</code> heißt: Die Methode gehört zur <strong>Klasse</strong>, nicht zu einem Objekt. Sie rufen sie deshalb im <strong>Klassenmenü</strong> auf, ohne vorher ein Objekt zu erzeugen. Im Beispiel steht sie in der Klasse <code>Bank</code>:</p>
+<pre class="java" data-start="68" data-scopes="false">public static void main(String[] args)
+{
+    Bank bank = new Bank("Sparkasse Solingen");
+    Konto a = bank.kontoEroeffnen("Ada");
+    Konto b = bank.kontoEroeffnen("Alan");
+    a.einzahlen(100);
+    a.ueberweisen(b, 40);
+    bank.kontenAuflisten();
+    System.out.println("Gesamt: " + bank.gesamtvermoegen());
+}</pre>
+<p>Das Programm macht im Code genau das, was Sie in Abschnitt 3 und 4 von Hand getan haben: Objekte erzeugen (<code>new</code>), Methoden aufrufen (<code>a.einzahlen(100)</code>) – und es gibt das Ergebnis mit <code>System.out.println</code> im Terminal aus.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Klick auf <code>Bank</code> → <code>void main(String[] args)</code>. Lesen Sie die Ausgabe im Terminal.</li>
+  <li>Doppelklick auf <code>Bank</code>, ganz unten steht <code>main</code>. Fügen Sie <strong>vor</strong> <code>bank.kontenAuflisten();</code> die Zeile <code>b.einzahlen(25);</code> ein.</li>
+  <li><strong>Kompilieren</strong>, Editor mit <strong>✕</strong> schließen, <strong>Leeren</strong> im Terminal und <code>main</code> erneut starten. Was hat sich geändert?</li>
+</ol></div>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD bank-menu]]" alt="Klassenmenü von Bank mit void main(String[] args)"><figcaption><code>main</code> steht im Klassenmenü</figcaption></figure>
+<figure class="shot"><img src="[[BILD main-ausgabe]]" alt="Terminal mit Ausgabe der Bank"><figcaption>Ausgabe von <code>main</code> im Terminal (unten)</figcaption></figure>
+</div>
+<figure class="shot wide"><img src="[[BILD main-code]]" alt="Editor Bank.java mit ergänzter Zeile b.einzahlen(25)"><figcaption>Die ergänzte Zeile 75 in <code>main</code></figcaption></figure>
+<figure class="shot wide"><img src="[[BILD main-neu]]" alt="Neue Ausgabe: Alan 65.0 Euro, Gesamt 125.0"><figcaption>Neue Ausgabe: Alan hat jetzt 65.0 Euro, insgesamt 125.0 – und dank Abschnitt 5 steht „Euro“ statt „€“.</figcaption></figure>
+<ul class="mini-list">
+  <li>Die Anweisungen in <code>main</code> laufen <strong>von oben nach unten</strong> ab. Die Reihenfolge zählt: Steht <code>b.einzahlen(25);</code> erst <em>hinter</em> <code>bank.kontenAuflisten();</code>, sieht man die Einzahlung in der Liste nicht.</li>
+  <li>Eine neue Klasse mit fertigem <code>main</code>-Gerüst bekommen Sie mit <strong>Neue Klasse…</strong> → Typ <strong>Klasse mit main-Methode</strong>.</li>
+</ul>
+<div class="task-block"><p><strong>Weiterdenken:</strong> Ergänzen Sie am Ende von <code>main</code> die Zeile <code>System.out.println("Ada hat " + a.getKontostand() + " Euro");</code>. Welche Zeile erscheint zusätzlich im Terminal? Überlegen Sie zuerst, probieren Sie dann.</p></div>
+<details class="solution"><summary>Antwort</summary><div class="sol-content"><p><code>Ada hat 60.0 Euro</code> – Ada hat 100 eingezahlt und 40 an Alan überwiesen. Mit <code>+</code> wird hier Text aneinandergehängt; der <code>double</code>-Wert erscheint mit Nachkommastelle.</p></div></details>
+</section>
+
+<!-- ================= 6 SPEICHER ================= -->
+<section class="card" id="speicher"><h2><span class="num">6</span> Wo wird mein Projekt gespeichert?</h2>
+<p>Einen Knopf „Speichern“ brauchen Sie normalerweise nicht: W9K Classes speichert <strong>automatisch</strong> kurz nach jeder Änderung – im Speicher Ihres <strong>Browsers</strong>.
+Mit <kbd>Strg</kbd>+<kbd>S</kbd> (<kbd>⌘</kbd>+<kbd>S</kbd>) können Sie sofort speichern; unten erscheint kurz „Gespeichert“.
+Die Objekte auf der Objektleiste werden <strong>nicht</strong> gespeichert – nur der Quelltext.</p>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD gespeichert-toast]]" alt="Hinweis Gespeichert"><figcaption><kbd>Strg</kbd>+<kbd>S</kbd>: Hinweis „Gespeichert“</figcaption></figure>
+<figure class="shot"><img src="[[BILD liste]]" alt="Dialog Gespeicherte Projekte mit zwei Einträgen"><figcaption>Projekt ▾ → Gespeicherte Projekte…</figcaption></figure>
+</div>
+<p>Unter <strong>Projekt ▾ → Gespeicherte Projekte…</strong> sehen Sie alle Projekte, die <em>in diesem Browser</em> liegen – mit Anzahl der Klassen und Zeitpunkt der letzten Änderung.
+Mit <strong>Öffnen</strong> wechseln Sie zu einem anderen Projekt, mit <strong>Löschen</strong> entfernen Sie es endgültig. Das gerade geöffnete Projekt ist hervorgehoben und lässt sich nicht löschen.</p>
+<div class="warn-box"><strong>Grenzen des Browserspeichers – hier ist Ihr Projekt <u>nicht</u>:</strong>
+<ul>
+  <li>auf einem <strong>anderen Gerät</strong> (anderes iPad, Computer zu Hause),</li>
+  <li>in einem <strong>anderen Browser</strong> auf demselben Gerät (z. B. Chrome statt Safari),</li>
+  <li>nach dem Schließen eines <strong>privaten Fensters</strong>,</li>
+  <li>nachdem die <strong>Website-Daten bzw. der Verlauf gelöscht</strong> wurden – dann ist es weg.</li>
+</ul>
+Deshalb gilt: <strong>Am Ende jeder Stunde als ZIP sichern.</strong></div>
+<div class="try"><strong>Probieren Sie</strong>
+<ol><li>Öffnen Sie <strong>Gespeicherte Projekte…</strong>. Welche Projekte liegen schon in Ihrem Browser? (Auch „MeinProjekt“ vom ersten Start zählt dazu.)</li></ol></div>
+</section>
+
+<!-- ================= 7 SICHERN ================= -->
+<section class="card" id="sichern"><h2><span class="num">7</span> Ein Projekt als ZIP sichern</h2>
+<p>Eine ZIP-Datei enthält das komplette Projekt: alle Klassen, die README und die Anordnung des Diagramms (<code>package.bluej</code>). Sie lässt sich überallhin mitnehmen, abgeben und auch im „großen“ BlueJ am PC öffnen.</p>
+<h3>Schritt 1: Sinnvoll benennen</h3>
+<p>Die ZIP-Datei bekommt den Namen des Projekts. Benennen Sie es deshalb vorher eindeutig um: Klick auf den Namen oben links oder <strong>Projekt ▾ → Projekt umbenennen…</strong>.
+Bewährt hat sich <code>Thema-Nachname</code>, z. B. <code>Konto-Mustermann</code>.</p>
+<figure class="shot"><img src="[[BILD umbenennen]]" alt="Dialog Projekt umbenennen"><figcaption>Umbenennen: Klick auf den Namen oben links</figcaption></figure>
+<h3>Schritt 2: Als ZIP speichern</h3>
+<p><strong>Projekt ▾ → Als ZIP speichern (BlueJ-Format)</strong>. Der Browser lädt eine Datei wie <code>Konto-Mustermann-2026-11-27-22-31.zip</code> herunter: Hinten stehen Datum und Uhrzeit (Jahr-Monat-Tag-Stunde-Minute), so überschreibt eine neue Sicherung nie die alte. Ohne Zeitstempel: Häkchen bei <strong>Projekt ▾ → Zeitstempel im ZIP-Dateinamen</strong> entfernen.</p>
+<figure class="shot"><img src="[[BILD zip-menu]]" alt="Menü Projekt mit Als ZIP speichern"><figcaption>Projekt ▾ → Als ZIP speichern</figcaption></figure>
+<ul class="mini-list">
+  <li><strong>iPad (Safari):</strong> Die Datei landet in der App <strong>Dateien</strong> im Ordner <strong>Downloads</strong> (Download-Symbol oben rechts in Safari zeigt sie an). Von dort können Sie sie in Ihre Schul-Ablage verschieben oder abgeben.</li>
+  <li><strong>PC/Mac:</strong> Die Datei liegt im Ordner <strong>Downloads</strong>.</li>
+  <li><strong>Nicht entpacken!</strong> W9K Classes öffnet die ZIP-Datei direkt.</li>
+</ul>
+<h3>Tipp: Duplizieren vor großen Umbauten</h3>
+<p><strong>Projekt ▾ → Projekt duplizieren</strong> legt eine Kopie „… (Kopie)“ im Browser an und öffnet sie. So können Sie gefahrlos experimentieren; das Original bleibt unter <strong>Gespeicherte Projekte</strong> erhalten.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Benennen Sie Ihr Konto-Projekt in <code>Konto-IhrNachname</code> um.</li>
+  <li>Speichern Sie es als ZIP und suchen Sie die Datei auf Ihrem Gerät.</li>
+</ol></div>
+</section>
+
+<!-- ================= 8 ÖFFNEN ================= -->
+<section class="card" id="oeffnen"><h2><span class="num">8</span> Ein Projekt wieder öffnen</h2>
+<div class="table-wrap"><table class="legend"><thead><tr><th>Woher?</th><th>So geht es</th></tr></thead><tbody>
+<tr><td>aus dem Browser</td><td class="left"><strong>Projekt ▾ → Gespeicherte Projekte… → Öffnen</strong></td></tr>
+<tr><td>aus einer ZIP-Datei</td><td class="left"><strong>Projekt ▾ → Projekt öffnen (ZIP)…</strong> und die Datei wählen – am PC können Sie die ZIP auch einfach ins W9K-Classes-Fenster ziehen.</td></tr>
+<tr><td>aus einem Arbeitsblatt</td><td class="left">Knopf <strong>▶ In W9K Classes öffnen</strong>: W9K Classes fragt „Vorlage … als neues Projekt öffnen?“. Ihr bisheriges Projekt bleibt im Browser gespeichert.</td></tr>
+<tr><td>ein Beispiel</td><td class="left"><strong>Projekt ▾ → Beispiele</strong>. Gibt es schon eine gespeicherte Version mit gleichem Namen, fragt W9K Classes: <strong>Gespeicherte öffnen</strong> oder <strong>Frische Kopie</strong>.</td></tr>
+</tbody></table></div>
+<figure class="shot wide"><img src="[[BILD importiert]]" alt="Projekt importiert: Konto-Mustermann"><figcaption>Nach dem Öffnen der ZIP: Hinweis „Projekt importiert“, der Name steht oben links.</figcaption></figure>
+<div class="warn-box"><strong>Beim Öffnen einer ZIP entsteht eine neue Kopie im Browser.</strong> Lag das Projekt dort schon, gibt es danach <strong>zwei</strong> Einträge mit demselben Namen.
+Unterscheiden Sie sie an der Uhrzeit und löschen Sie die Version, die Sie nicht mehr brauchen.</div>
+<figure class="shot"><img src="[[BILD liste2]]" alt="Liste mit zwei Einträgen Konto-Mustermann"><figcaption>Zweimal „Konto-Mustermann“: oben die gerade importierte Kopie (geöffnet), weiter unten die ältere.</figcaption></figure>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Öffnen Sie Ihre ZIP-Datei mit <strong>Projekt öffnen (ZIP)…</strong>.</li>
+  <li>Schauen Sie in <strong>Gespeicherte Projekte…</strong> nach: Wie viele Einträge mit Ihrem Namen gibt es jetzt? Löschen Sie die ältere Kopie.</li>
+</ol></div>
+</section>
+
+<!-- ================= 9 NEU ================= -->
+<section class="card" id="neu"><h2><span class="num">9</span> Ein neues Projekt anlegen</h2>
+<p>Zum Abschluss bauen Sie ein eigenes kleines Projekt: einen <strong>Zähler</strong>, der hochzählen und seinen Stand verraten kann.</p>
+<ol class="steps-list">
+  <li><strong>Projekt ▾ → Neues Projekt…</strong>, Name eingeben (z. B. <code>Zaehler-IhrNachname</code>), OK. Das Konto-Projekt bleibt im Browser gespeichert.</li>
+  <li>Das neue Projekt ist leer: „Noch keine Klassen“.</li>
+  <li><strong>Neue Klasse…</strong>: Klassenname <code>Zaehler</code>, Typ <strong>Klasse</strong>, Oberklasse <em>(keine)</em>, OK. Der Editor öffnet die Klasse mit einer Vorlage: einem Attribut <code>x</code>, einem Konstruktor und einer <code>beispielMethode</code>.</li>
+  <li>Ersetzen Sie die <code>beispielMethode</code> (samt Kommentar darüber) durch die zwei Methoden unten.</li>
+  <li><strong>Kompilieren</strong>, Editor schließen, mit <code>new Zaehler()</code> ein Objekt erzeugen, dreimal <code>erhoehen()</code> und dann <code>gibStand()</code> aufrufen. Ergebnis: <code>3</code>.</li>
+  <li>Als ZIP sichern (Abschnitt 7).</li>
+</ol>
+<pre class="java" data-scopes="false">/**
+ * Erhöht den Zähler um 1.
+ */
+public void erhoehen()
+{
+    x = x + 1;
+}
+
+/**
+ * Gibt den Zählerstand zurück.
+ */
+public int gibStand()
+{
+    return x;
+}</pre>
+<div class="two-shots">
+<figure class="shot"><img src="[[BILD neues-projekt]]" alt="Dialog Neues Projekt"><figcaption>Neues Projekt: Name eingeben</figcaption></figure>
+<figure class="shot"><img src="[[BILD neue-klasse]]" alt="Dialog Neue Klasse mit Name Zaehler, Typ Klasse"><figcaption>Neue Klasse: Name, Typ, Oberklasse</figcaption></figure>
+</div>
+<figure class="shot wide"><img src="[[BILD klasse-editor]]" alt="Editor mit der Vorlage der Klasse Zaehler"><figcaption>Die Vorlage einer neuen Klasse</figcaption></figure>
+<figure class="shot wide"><img src="[[BILD zaehler-ergebnis]]" alt="Methodenergebnis gibStand liefert 3"><figcaption>Nach dreimal <code>erhoehen()</code> liefert <code>gibStand()</code> den Wert 3.</figcaption></figure>
+<ul class="mini-list">
+  <li>Klassennamen beginnen mit einem <strong>Großbuchstaben</strong> und bestehen nur aus Buchstaben ohne Umlaute, Ziffern und <code>_</code> – keine Leerzeichen (<code>Zaehler</code>, <code>Konto2</code>). Sonst meldet der Dialog einen Fehler.</li>
+  <li>Unter <strong>Typ</strong> gibt es außerdem <em>Abstrakte Klasse</em>, <em>Interface</em>, <em>Enum</em>, <em>Record</em> und <em>Klasse mit main-Methode</em> – die brauchen Sie später.</li>
+  <li><strong>Werkzeuge ▾ → Klassen automatisch anordnen</strong> räumt ein unübersichtliches Diagramm auf.</li>
+</ul>
+</section>
+
+<!-- ================= 10 ERWEITERUNGEN ================= -->
+<section class="card" id="erweiterungen"><h2><span class="num">10</span> Erweiterungen: GLOOP (3D) und KI-Werkstatt</h2>
+<p>W9K Classes lässt sich um <strong>Erweiterungen</strong> ergänzen. Sie stehen unter <strong>Bearbeiten ▾ → Erweiterungen…</strong>: Häkchen setzen und <strong>Jetzt neu laden</strong> – Ihre Projekte bleiben dabei erhalten.</p>
+<figure class="shot"><img src="[[BILD erweiterungen]]" alt="Dialog Erweiterungen mit Gitea, KI-Werkstatt (BETA) und GLOOP (3D, BETA)"><figcaption>Bearbeiten ▾ → Erweiterungen…</figcaption></figure>
+<div class="table-wrap"><table class="legend">
+<thead><tr><th>Erweiterung</th><th>Wozu?</th><th>Standard</th></tr></thead><tbody>
+<tr><td>Gitea</td><td class="left">Projekte im Git-Repo der Schule sichern, Lehrervorlagen forken (Menü <strong>Git ▾</strong>)</td><td>an</td></tr>
+<tr><td>GLOOP (3D, BETA)</td><td class="left">3D-Programmierung mit Kugeln, Würfeln, Kamera und Licht – wie mit der Bibliothek GLOOP in der Einführungsphase</td><td>aus</td></tr>
+<tr><td>KI-Werkstatt (BETA)</td><td class="left">maschinelles Lernen aus Bausteinen (wie in Orange): Daten aufbereiten, Modell trainieren, testen, bewerten – passend zum Java-Projekt MensaBot</td><td>aus</td></tr>
+</tbody></table></div>
+<div class="warn-box"><strong>BETA</strong> heißt: noch in Erprobung. Die Erweiterung funktioniert, kann aber noch Fehler haben. Fehler melden Sie über die Adresse unter <strong>Hilfe ▾ → Über W9K Classes</strong>.</div>
+
+<h3>GLOOP: in 3D programmieren</h3>
+<p>Mit GLOOP erzeugen Sie Objekte, die in einem 3D-Fenster erscheinen: <code>GLKugel</code>, <code>GLWuerfel</code>, <code>GLZylinder</code> … Eine <code>GLKamera</code> öffnet das Fenster, ein <code>GLLicht</code> beleuchtet die Szene. Wie im Original steht oben <code>import GLOOP.*;</code>.
+Eine Animation ist eine Schleife, in der sich die Objekte ein Stück bewegen; <code>Sys.warte()</code> wartet bis zum nächsten Bild.</p>
+<pre class="java" data-scopes="false">import GLOOP.*;
+
+public class Szene
+{
+    public static void main(String[] args)
+    {
+        GLKamera kamera = new GLKamera(800, 600);
+        GLLicht licht = new GLLicht();
+        GLWuerfel wuerfel = new GLWuerfel(0, 0, 0, 120);
+        wuerfel.setzeFarbe(1, 0.5, 0);
+        GLTastatur tastatur = new GLTastatur();
+        while (!tastatur.esc()) {
+            wuerfel.drehe(0, 2, 0);
+            Sys.warte();
+        }
+        Sys.beenden();
+    }
+}</pre>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li><strong>Projekt ▾ → Beispiele → GLOOP: Ufo und Kristalle (3D, BETA)</strong> wählen.</li>
+  <li>Ist GLOOP noch ausgeschaltet, meldet der Compiler „Klasse 'GLKugel' (GLOOP: Erweiterung … ausgeschaltet …)“, und oben erscheint ein Hinweis. Klicken Sie auf <strong>Für diese Sitzung einschalten</strong> – das Projekt wird sofort neu kompiliert.</li>
+  <li>Klick auf <code>Spiel</code> → <strong>void main(String[] args)</strong>. Ein 3D-Fenster öffnet sich.</li>
+  <li>Steuern Sie das Ufo mit den <strong>Pfeiltasten</strong> und sammeln Sie die grünen Kristalle. <kbd>Esc</kbd> beendet das Spiel. Die Kamera drehen Sie durch <strong>Ziehen</strong>, zoomen mit dem <strong>Mausrad</strong> oder zwei Fingern. Auf dem iPad blendet <strong>⌨</strong> unten rechts ein Steuerkreuz ein.</li>
+  <li>Erzeugen Sie <code>new Formenschau()</code> und rufen Sie <code>drehen()</code> und <code>materialGold()</code> auf: Alle Grundkörper von GLOOP auf einen Blick.</li>
+</ol></div>
+<figure class="shot wide"><img src="[[BILD gloop-angebot]]" alt="Hinweis: Dieses Projekt benutzt GLOOP (3D) mit den Knöpfen Für diese Sitzung einschalten, Immer einschalten, Nein danke"><figcaption>Hinweis beim Öffnen eines GLOOP-Projekts, wenn die Erweiterung aus ist</figcaption></figure>
+<figure class="shot wide"><img src="[[BILD gloop-spiel]]" alt="3D-Fenster GLOOP mit Ufo, grünen Kristallen, Himmel, Wiese und der Tafel Kristalle: 3"><figcaption>Das Ufo-Spiel im 3D-Fenster der Schwenkkamera</figcaption></figure>
+<p class="small">GLOOP in W9K Classes ist eine eigene Umsetzung der GLOOP-Schnittstelle. Kameraeinstellungen, Maße und Achsen können noch leicht vom Original am PC abweichen (BETA).</p>
+
+<h3>KI-Werkstatt: maschinelles Lernen aus Bausteinen</h3>
+<p>Die KI-Werkstatt baut eine <strong>Pipeline</strong> aus Bausteinen: Daten einfügen → aufteilen in Trainings- und Testdaten → Texte in Wörter zerlegen (Tokenisieren) → Wörter zählen (Bag of Words) → Neuronales Netz → Trainieren → Testen → Bewerten.
+Sie rechnet genauso wie das Java-Projekt <strong>MensaBot</strong>, kann auf Wunsch Ihre <strong>eigenen Methoden</strong> verwenden und schreibt die Pipeline als <code>Pipeline.java</code> ins Projekt.</p>
+<div class="try"><strong>Probieren Sie</strong>
+<ol>
+  <li>Unter <strong>Bearbeiten ▾ → Erweiterungen…</strong> die <strong>KI-Werkstatt</strong> einschalten und neu laden. Oben erscheint der Knopf <strong>🧠 KI-Werkstatt</strong>, und unter <strong>Projekt ▾ → Beispiele</strong> gibt es die Gruppe <em>KI-Werkstatt</em>.</li>
+  <li><strong>Mensa-Rückmeldungen: Pipeline</strong> öffnen – die Werkstatt geht sofort auf.</li>
+  <li><strong>▶ Ausführen</strong>: Jeder Baustein zeigt „✓ fertig“. Unten steht das Ergebnis: Konfusionsmatrix und Genauigkeit auf den Testdaten.</li>
+  <li>Tippen Sie einen Baustein an, z. B. <em>Neuronales Netz</em>, und ändern Sie rechts eine Einstellung. Führen Sie erneut aus: Wird die Genauigkeit besser oder schlechter?</li>
+  <li><strong>⤓ Als Java (Pipeline.java)</strong> schreibt die Pipeline als Java-Klasse ins Projekt; <strong>✕ Schließen</strong> führt zurück zum Klassendiagramm.</li>
+</ol></div>
+<figure class="shot"><img src="[[BILD beispiele-erweiterungen]]" alt="Menü Beispiele mit den Gruppen GLOOP und KI-Werkstatt"><figcaption>Beispiele der Erweiterungen</figcaption></figure>
+<figure class="shot wide"><img src="[[BILD kiw]]" alt="KI-Werkstatt mit Bausteinen von CSV einfügen bis Bewerten, unten Konfusionsmatrix und Genauigkeit 76,7 Prozent"><figcaption>Die KI-Werkstatt nach <strong>▶ Ausführen</strong>: Genauigkeit 76,7 % auf 30 Testsätzen</figcaption></figure>
+</section>
+
+<!-- ================= KONTROLLFRAGEN ================= -->
+<section class="card" id="fragen"><h2><span class="num">?</span> Kontrollfragen</h2>
+<p>Beantworten Sie die Fragen zuerst selbst (im Kopf oder im Heft) und klappen Sie dann die Antwort auf.</p>
+<div class="task-block"><p><strong>1.</strong> Was ist der Unterschied zwischen dem Kasten <code>Konto</code> im Diagramm und dem roten Kästchen <code>konto1</code> auf der Objektleiste?</p></div>
+<details class="solution"><summary>Antwort 1</summary><div class="sol-content"><p><code>Konto</code> ist die <strong>Klasse</strong> – der Bauplan. <code>konto1</code> ist ein <strong>Objekt</strong> dieser Klasse mit eigenen Attributwerten (Inhaber Ada, eigener Kontostand). Von einer Klasse kann es beliebig viele Objekte geben.</p></div></details>
+<div class="task-block"><p><strong>2.</strong> Sie haben kompiliert – und Ihre Objekte auf der Objektleiste sind verschwunden. Ist das ein Fehler?</p></div>
+<details class="solution"><summary>Antwort 2</summary><div class="sol-content"><p>Nein. Nach dem Kompilieren gilt der neue Bauplan; Objekte nach dem alten Bauplan entfernt W9K Classes. Erzeugen Sie die Objekte neu.</p></div></details>
+<div class="task-block"><p><strong>3.</strong> Was tragen Sie bei <code>ueberweisen(Konto ziel, double betrag)</code> als <code>ziel</code> ein?</p></div>
+<details class="solution"><summary>Antwort 3</summary><div class="sol-content"><p>Den Namen eines Objekts von der Objektleiste, z. B. <code>konto2</code> – ohne Anführungszeichen. Texte (<code>String</code>) dagegen stehen in Anführungszeichen, z. B. <code>"Ada"</code>.</p></div></details>
+<div class="task-block"><p><strong>4.</strong> Die Meldung lautet <code>Konto.java:36: ';' erwartet, aber '}' gefunden</code>. Wo suchen Sie den Fehler?</p></div>
+<details class="solution"><summary>Antwort 4</summary><div class="sol-content"><p>In der Datei <code>Konto.java</code> um Zeile 36 – genauer am Ende der Anweisung <strong>davor</strong> (Zeile 35): Dort fehlt das Semikolon. Der Compiler bemerkt den Fehler erst, wenn er auf die schließende Klammer in Zeile 36 trifft.</p></div></details>
+<div class="task-block"><p><strong>5.</strong> Warum steht <code>main</code> im <strong>Klassenmenü</strong> von <code>Bank</code> und nicht im Menü eines Objekts?</p></div>
+<details class="solution"><summary>Antwort 5</summary><div class="sol-content"><p>Weil <code>main</code> <code>static</code> ist: Sie gehört zur Klasse, nicht zu einem einzelnen Objekt. Deshalb kann ein Programm starten, ohne dass vorher ein Objekt existiert – die Objekte erzeugt <code>main</code> selbst.</p></div></details>
+<div class="task-block"><p><strong>6.</strong> Sie haben in der Schule am iPad gearbeitet und wollen zu Hause am PC weitermachen. Was tun Sie am Ende der Stunde, was zu Hause?</p></div>
+<details class="solution"><summary>Antwort 6</summary><div class="sol-content"><p>In der Schule: Projekt sinnvoll benennen, <strong>Als ZIP speichern</strong> und die Datei in Ihre Ablage (z. B. Schul-Cloud oder Lernplattform) legen. Zu Hause: W9K Classes öffnen, <strong>Projekt öffnen (ZIP)…</strong> und die Datei wählen. Der Browserspeicher des iPads ist am PC nicht vorhanden.</p></div></details>
+<div class="task-block"><p><strong>7.</strong> Nach dem Öffnen Ihrer ZIP stehen in „Gespeicherte Projekte“ zwei Einträge mit demselben Namen. Warum?</p></div>
+<details class="solution"><summary>Antwort 7</summary><div class="sol-content"><p>Beim Öffnen einer ZIP legt W9K Classes immer eine <strong>neue Kopie</strong> im Browser an – auch wenn es schon ein Projekt mit diesem Namen gibt. Die Uhrzeit zeigt, welche Kopie neuer ist; die überflüssige löschen Sie.</p></div></details>
+<div class="task-block"><p><strong>8.</strong> Eine Mitschülerin arbeitet im privaten Fenster von Safari. Wovor warnen Sie sie?</p></div>
+<details class="solution"><summary>Antwort 8</summary><div class="sol-content"><p>Im privaten Fenster wird der Browserspeicher beim Schließen gelöscht – ihr Projekt ist dann weg. Sie sollte in einem normalen Fenster arbeiten oder spätestens vor dem Schließen <strong>als ZIP sichern</strong>.</p></div></details>
+<div class="task-block"><p><strong>9.</strong> Sie öffnen ein GLOOP-Projekt, und der Compiler meldet „Klasse 'GLKamera' (GLOOP: Erweiterung … ausgeschaltet …)“. Ist Ihr Quelltext falsch?</p></div>
+<details class="solution"><summary>Antwort 9</summary><div class="sol-content"><p>Nein. Die Erweiterung <strong>GLOOP (3D, BETA)</strong> ist nur ausgeschaltet. Klicken Sie im Hinweis oben auf <strong>Für diese Sitzung einschalten</strong> oder schalten Sie sie unter <strong>Bearbeiten ▾ → Erweiterungen…</strong> dauerhaft ein. Fehlt dagegen <code>import GLOOP.*;</code>, meldet der Compiler das – wie in Java.</p></div></details>
+</section>
+
+<!-- ================= SPICKZETTEL ================= -->
+<section class="card self-check" id="spick"><h2><span class="num">✓</span> Spickzettel</h2>
+<div class="table-wrap"><table class="legend spick"><thead><tr><th>Ich will …</th><th>So geht es</th></tr></thead><tbody>
+<tr><td>ein neues Projekt anlegen</td><td class="left">Projekt ▾ → Neues Projekt…</td></tr>
+<tr><td>ein Beispiel öffnen</td><td class="left">Projekt ▾ → Beispiele</td></tr>
+<tr><td>zu einem anderen Projekt wechseln</td><td class="left">Projekt ▾ → Gespeicherte Projekte… → Öffnen</td></tr>
+<tr><td>sofort speichern (im Browser)</td><td class="left"><kbd>Strg</kbd>+<kbd>S</kbd> / <kbd>⌘</kbd>+<kbd>S</kbd> – sonst automatisch</td></tr>
+<tr><td>umbenennen</td><td class="left">Klick auf den Namen oben links</td></tr>
+<tr><td>sichern / abgeben / Gerät wechseln</td><td class="left">Projekt ▾ → Als ZIP speichern (BlueJ-Format)</td></tr>
+<tr><td>eine ZIP öffnen</td><td class="left">Projekt ▾ → Projekt öffnen (ZIP)… oder ZIP ins Fenster ziehen</td></tr>
+<tr><td>gefahrlos experimentieren</td><td class="left">Projekt ▾ → Projekt duplizieren</td></tr>
+<tr><td>neue Klasse</td><td class="left">Neue Klasse… (oben links)</td></tr>
+<tr><td>Quelltext bearbeiten</td><td class="left">Doppelklick auf den Klassenkasten</td></tr>
+<tr><td>kompilieren</td><td class="left">Kompilieren (<kbd>Strg</kbd>+<kbd>K</kbd>)</td></tr>
+<tr><td>Objekt erzeugen</td><td class="left">Klick auf die Klasse → new … → Name und Parameter</td></tr>
+<tr><td>Methode eines Objekts aufrufen</td><td class="left">Rechtsklick (Tablet: lange drücken) auf das Objekt in der Objektleiste</td></tr>
+<tr><td>Attribute eines Objekts ansehen</td><td class="left">Doppelklick auf das Objekt (Inspizieren)</td></tr>
+<tr><td>ein Programm starten</td><td class="left">Klick auf die Klasse mit <code>main</code> → void main(String[] args)</td></tr>
+<tr><td>Diagramm aufräumen</td><td class="left">Werkzeuge ▾ → Klassen automatisch anordnen</td></tr>
+<tr><td>Erweiterungen ein-/ausschalten (GLOOP, KI-Werkstatt)</td><td class="left">Bearbeiten ▾ → Erweiterungen… → Jetzt neu laden</td></tr>
+<tr><td>in 3D programmieren</td><td class="left">Erweiterung GLOOP einschalten, <code>import GLOOP.*;</code>, Beispiel „GLOOP: Ufo und Kristalle“</td></tr>
+<tr><td>mit der KI-Werkstatt arbeiten</td><td class="left">Erweiterung einschalten → 🧠 KI-Werkstatt (oben) oder Beispiel „Mensa-Rückmeldungen: Pipeline“</td></tr>
+</tbody></table></div>
+</section>
+</main>
+<div class="lightbox" id="lightbox" hidden><img alt=""><span class="lb-close">✕ schließen</span></div>
