@@ -56,8 +56,22 @@ Sonst muss am Code nichts angepasst werden.
 
 ## Lizenz
 
-GNU General Public License, Version 3 oder später, mit Classpath Exception (`LICENSE.txt`, Einzelheiten und fremde Bestandteile
-in `NOTICE.md`). Eigene Programme, Szenarien und Vorlagen, die mit W9K Classes oder W9K Worlds geschrieben werden, müssen nicht
-unter der GPL stehen. Beispiele, Bilder und Bibliotheken behalten ihre eigenen Lizenzen (in der App: *Hilfe ▾ → Lizenzen*).
+**GNU General Public License, Version 3 oder später, mit Classpath Exception**
+(SPDX: `GPL-3.0-or-later WITH Classpath-exception-2.0`) – Lizenztext in [`LICENSE.txt`](LICENSE.txt), Classpath Exception und
+alle Einzelheiten in [`NOTICE.md`](NOTICE.md). Eigene Programme, Szenarien und Vorlagen, die mit W9K Classes oder W9K Worlds
+geschrieben werden, müssen nicht unter der GPL stehen.
+
+Mitgelieferte Bestandteile anderer Urheber behalten ihre Lizenzen (dieselbe Übersicht zeigen die Apps unter *Hilfe ▾ → Lizenzen*):
+
+| Bestandteil | Urheber | Lizenz |
+|---|---|---|
+| Greenfoot-Bildbibliothek, Beispielszenarien *Wombats*, *Ameisen*, *Lunar Lander*, *Autos (LTA)* | Greenfoot 3.9.0: Michael Kölling, Poul Henriksen, King's College London | GPL-2.0-or-later mit Classpath Exception, hier unter GPL-3.0-or-later; *Ameisen* zusätzlich frei verwendbar |
+| [CodeMirror 5](core/vendor/codemirror/LICENSE) | Marijn Haverbeke und andere | MIT |
+| [JSZip](core/vendor/JSZIP-LICENSE.md) | Stuart Knightley und andere | MIT (wahlweise GPLv3) |
+| [PDF.js](core/vendor/pdfjs/LICENSE.txt) mit [Schriften](core/vendor/pdfjs/standard_fonts/) | Mozilla Foundation | Apache-2.0; Schriften: eigene Lizenzdateien |
+| [three.js r170](plugins/gloop/vendor/LICENSE-three.txt) (Erweiterung GLOOP) | three.js authors | MIT |
+| Schnittstelle der Erweiterung GLOOP (Klassen- und Methodennamen) | nach GLOOP 3.7 der QUA-LiS NRW | eigene Umsetzung ohne GLOOP-Code |
+
+Eigene Werke unter der Projektlizenz: App-Symbole, Beispiele *Konto*, *Lager*, *Krater-Rover (Mars)*, *GLOOP: Ufo und Kristalle*.
 
 Urheber: Klaus-Peter Watzlawek und Mitwirkende; abgeleitet von BlueJ 6.0.1 und Greenfoot 3.9.0 (King's College London).
