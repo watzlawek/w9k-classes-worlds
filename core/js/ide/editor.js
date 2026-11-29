@@ -295,31 +295,130 @@
       for (const e of errs) this.errorBar.appendChild(h('div', { class: 'wg-error-row', onClick: () => this.open(file, e.line, e.col) }, h('span', { class: 'wg-error-loc' }, `Zeile ${e.line}: `), e.message));
     }
     // ---- completion ----
+    // Vorschläge nach „Empfänger.“ (Greenfoot., this., getWorld()., eigene Klassen, Variablen) oder nach einem Wortanfang.
+    // Die Liste wird bei jedem Tastendruck neu berechnet und gefiltert (CodeMirror ruft hint() erneut auf).
     complete(auto) {
-      const cm = this.cm;
-      const cur = cm.getCursor(); const line = cm.getLine(cur.line); const before = line.slice(0, cur.ch);
-      const m = /([\w$]*)$/.exec(before); const prefix = m ? m[1] : '';
-      const dotm = /([\w$.()]+)\.[\w$]*$/.exec(before);
-      let list = [];
-      const api = WG.COMPLETIONS || {};
-      if (dotm) {
-        const recv = dotm[1].replace(/\(.*\)$/, '');
-        const key = /^[A-Z]/.test(recv) ? recv : null; // static class access
-        if (key && api[key]) list = api[key];
-        else if (/^(getWorld|getBackground|getImage|getOneIntersectingObject|getOneObjectAtOffset)$/.test(recv.split('.').pop())) list = api[{ getWorld: 'World', getBackground: 'GreenfootImage', getImage: 'GreenfootImage', getOneIntersectingObject: 'Actor', getOneObjectAtOffset: 'Actor' }[recv.split('.').pop()]];
-        else list = this.app.appKind === 'greenfoot' ? [...(api.Actor || []), ...(api.World || []), ...(api.String || []), ...(api.List || []), ...(api.GreenfootImage || [])] : [...(api.String || []), ...(api.List || []), ...(this.app.meta ? Object.values(this.app.meta).flatMap(m => m.methods.filter(x => x.access === 'public').map(x => x.name + '(' + x.params.join(', ') + ')')) : [])];
+      const cm = this.cm, first = this.hints(cm);
+      if (!first || (auto && first.list.length > 60)) return;
+      cm.showHint({ hint: c => this.hints(c), completeSingle: false });
+    }
+    hints(cm) {
+      const cur = cm.getCursor(), before = cm.getLine(cur.line).slice(0, cur.ch);
+      const prefix = (/([\w$]*)$/.exec(before) || ['', ''])[1];
+      const lead = before.slice(0, before.length - prefix.length);
+      let list;
+      if (lead.endsWith('.')) {
+        const recv = WG.Editor.receiverBefore(lead.slice(0, -1));
+        if (!recv || /^\d/.test(recv)) return null; // Zahl wie 3. – keine Vorschläge
+        list = this.membersOf(recv, cm, cur);
       } else {
-        const cls = this.app.classMetaForFile(this.current);
+        const api = WG.COMPLETIONS || {}, cls = this.app.classMetaForFile(this.current);
         const gfApi = this.app.appKind === 'greenfoot' ? (cls && cls.kind === 'world' ? api.World : api.Actor) : [];
-        list = [...gfApi, ...api.keywords, ...Object.keys(this.app.project.files).map(f => f.replace(/\.java$/, '')), ...Object.keys(api).filter(k => /^[A-Z]/.test(k))];
+        list = [...(cls ? this.userMembers(cls.name, false, true) : []), ...gfApi, ...api.keywords,
+          ...Object.keys(this.app.project.files).map(f => f.replace(/\.java$/, '')), ...Object.keys(api).filter(k => /^[A-Z]/.test(k))];
       }
-      const seen = new Set();
-      const items = list.filter(s => s.toLowerCase().startsWith(prefix.toLowerCase()) && !seen.has(s) && seen.add(s)).map(s => ({ text: s.replace(/\(.*$/, '('), displayText: s, className: 'wg-hint' }));
-      if (!items.length) return;
-      if (auto && items.length > 60) return;
-      cm.showHint({ hint: () => ({ list: items, from: { line: cur.line, ch: cur.ch - prefix.length }, to: cur }), completeSingle: false });
+      const seen = new Set(), p = prefix.toLowerCase();
+      const items = list.filter(s => s && s.toLowerCase().startsWith(p) && !seen.has(s) && seen.add(s))
+        .map(s => ({ text: s.replace(/\(.*$/, '('), displayText: s, className: 'wg-hint' }));
+      if (!items.length) return null;
+      return { list: items, from: { line: cur.line, ch: cur.ch - prefix.length }, to: cur };
+    }
+    /** Vorschläge für „recv.“: zuerst den Typ des Ausdrucks bestimmen, dann dessen Methoden/Attribute */
+    membersOf(recv, cm, cur) {
+      const api = WG.COMPLETIONS || {};
+      const t = this.typeOf(recv, cm, cur);
+      if (t) {
+        const own = this.userMembers(t.type, t.isStatic, false);
+        const lib = api[t.type] || [];
+        if (own.length || lib.length) return [...own, ...lib];
+      }
+      // unbekannt: wie bisher eine allgemeine Liste
+      return this.app.appKind === 'greenfoot'
+        ? [...(api.Actor || []), ...(api.World || []), ...(api.String || []), ...(api.List || []), ...(api.GreenfootImage || [])]
+        : [...(api.String || []), ...(api.List || []), ...(this.app.meta ? Object.values(this.app.meta).flatMap(m => m.methods.filter(x => x.access === 'public' && !x.synthetic).map(x => x.name + '(' + x.params.join(', ') + ')')) : [])];
+    }
+    /** Methoden und Attribute einer eigenen Klasse samt Oberklassen; static: nur statische; inner: auch private (eigene Datei) */
+    userMembers(name, isStatic, inner) {
+      const api = WG.COMPLETIONS || {}, meta = this.app.meta || {}, out = [];
+      for (let n = name, guard = 0; n && guard < 20; guard++) {
+        const m = meta[n];
+        if (!m) { if (!isStatic && api[n] && n !== name) out.push(...api[n]); break; } // Bibliotheks-Oberklasse (Actor, World …)
+        for (const x of m.methods || []) if (!x.synthetic && x.name !== '<init>' && !!x.isStatic === !!isStatic && (inner || x.access !== 'private'))
+          out.push(x.name + '(' + x.params.map((p, i) => p + (x.paramNames && x.paramNames[i] ? ' ' + x.paramNames[i] : '')).join(', ') + ')');
+        for (const f of m.fields || []) if (!!f.isStatic === !!isStatic && (inner || f.access !== 'private')) out.push(f.name);
+        n = m.superName; inner = false;
+      }
+      return out;
+    }
+    /** Typ eines Ausdrucks wie Greenfoot, this, getWorld(), getWorld().getBackground(), rover, Rover → { type, isStatic } */
+    typeOf(expr, cm, cur) {
+      const api = WG.COMPLETIONS || {}, meta = this.app.meta || {};
+      const cls = this.app.classMetaForFile(this.current);
+      const parts = WG.Editor.splitTop(expr);
+      const RET = { getWorld: 'World', getBackground: 'GreenfootImage', getImage: 'GreenfootImage', getOneIntersectingObject: 'Actor',
+        getOneObjectAtOffset: 'Actor', getMouseInfo: 'MouseInfo', getActor: 'Actor', getFont: 'Font', getColor: 'Color',
+        toString: 'String', substring: 'String', trim: 'String', toUpperCase: 'String', toLowerCase: 'String', replace: 'String', getKey: 'String', ask: 'String' };
+      const retOf = (owner, name) => {
+        for (let n = owner, g = 0; n && meta[n] && g < 20; g++, n = meta[n].superName) {
+          const m = (meta[n].methods || []).find(x => x.name === name); if (m && m.ret) return String(m.ret).replace(/<.*>$/, '');
+        }
+        return RET[name] || null;
+      };
+      const fieldOf = (owner, name) => {
+        for (let n = owner, g = 0; n && meta[n] && g < 20; g++, n = meta[n].superName) {
+          const f = (meta[n].fields || []).find(x => x.name === name); if (f && f.type) return String(f.type).replace(/<.*>$/, '');
+        }
+        return null;
+      };
+      let type = null, isStatic = false;
+      parts.forEach((raw, i) => {
+        const call = /^([\w$]+)\s*\(/.exec(raw), name = call ? call[1] : raw.replace(/\[.*$/, '');
+        if (i === 0) {
+          if (name === 'this') { type = cls && cls.name; return; }
+          if (name === 'super') { type = cls && cls.superName; return; }
+          if (call) { type = retOf(cls && cls.name, name); return; }
+          const decl = this.declaredType(name, cm, cur) || fieldOf(cls && cls.name, name);
+          if (decl) { type = decl; return; }
+          if (/^[A-Z]/.test(name) && (api[name] || meta[name])) { type = name; isStatic = true; return; }
+          type = null; return;
+        }
+        if (!type) return;
+        type = call ? retOf(type, name) : (fieldOf(type, name) || (type === 'System' && name === 'out' ? 'PrintStream' : null));
+        isStatic = false;
+      });
+      return type ? { type, isStatic } : null;
+    }
+    /** Deklarierter Typ einer Variablen im Text vor dem Cursor: „Rover r“, „GreenfootImage bild =“, „for (Actor a :“ */
+    declaredType(name, cm, cur) {
+      const text = cm.getRange({ line: 0, ch: 0 }, cur);
+      const re = new RegExp('\\b([A-Z][\\w$]*|int|double|boolean|char|long|float)(?:<[^<>;()]*>)?(?:\\[\\])?\\s+' + name.replace(/\$/g, '\\$') + '\\s*(?=[=;,):])', 'g');
+      let m, last = null; while ((m = re.exec(text))) last = m[1];
+      return last && /^[A-Z]/.test(last) ? last : null;
     }
   }
+  /** Ausdruck direkt vor einem Punkt: rückwärts Bezeichner, Punkte und ausgeglichene Klammern lesen („if (Greenfoot“ → „Greenfoot“) */
+  Editor.receiverBefore = text => {
+    let i = text.length, depth = 0;
+    while (i > 0) {
+      const c = text[i - 1];
+      if (c === ')' || c === ']') depth++;
+      else if (c === '(' || c === '[') { if (!depth) break; depth--; }
+      else if (!depth && !/[\w$.\s]/.test(c)) break;
+      else if (!depth && /\s/.test(c) && !/^\s*\./.test(text.slice(i))) break;
+      i--;
+    }
+    return depth ? '' : text.slice(i).trim().replace(/\s+/g, '');
+  };
+  /** „getWorld().getObjects(Rover.class).size()“ → ["getWorld()", "getObjects(Rover.class)", "size()"] (Punkte in Klammern zählen nicht) */
+  Editor.splitTop = expr => {
+    const out = []; let depth = 0, start = 0;
+    for (let i = 0; i < expr.length; i++) {
+      const c = expr[i];
+      if (c === '(' || c === '[') depth++; else if (c === ')' || c === ']') depth--;
+      else if (c === '.' && !depth) { out.push(expr.slice(start, i)); start = i + 1; }
+    }
+    out.push(expr.slice(start)); return out.filter(Boolean);
+  };
   Editor.FONT_DEFAULT = 13.5;
   Editor.FONT_STEPS = [10, 11, 12, 13, 14, 16, 18, 20, 22, 24, 28, 32];
   WG.Editor = Editor;
@@ -341,6 +440,7 @@
     Integer: ['parseInt(String s)', 'toString(int i)', 'valueOf(int i)', 'MAX_VALUE', 'MIN_VALUE'],
     Double: ['parseDouble(String s)', 'toString(double d)', 'MAX_VALUE'],
     System: ['out.println()', 'out.print()', 'currentTimeMillis()', 'nanoTime()'],
+    PrintStream: ['println(x)', 'print(x)', 'printf(String format, Object... args)'],
     UserInfo: ['getMyInfo()', 'isStorageAvailable()', 'getScore()', 'setScore(int)', 'store()', 'getInt(int)', 'setInt(int, int)', 'getString(int)', 'setString(int, String)'],
   };
   // Swing/AWT-Klassen: Vervollständigung aus den Typbeschreibungen (core/js/awt/awt-types.js) ableiten

@@ -243,7 +243,7 @@ public class ${name}${sup && sup !== 'Object' ? ' extends ' + sup : ''}
       { label: 'Reset', action: () => this.resetWorld(), disabled: !this.classes },
       { label: 'Welt speichern (prepare() erzeugen)', action: () => this.saveWorld(), disabled: !this.sim.world || this.sim.running },
       '-',
-      { label: (this.coords ? '✓ ' : '') + 'Koordinaten anzeigen', action: () => this.setCoords(!this.coords) },
+      { label: (this.coords ? '✓ ' : '') + 'Koordinaten anzeigen', action: () => this.setCoords(!this.coords), disabled: !this.coordsAvailable(this.sim.world), hint: this.coordsAvailable(this.sim.world) ? '' : 'ab Zellgröße ' + WG.GF_COORDS_MIN_CELL },
       { label: (this.project && this.project.props['webgreenfoot.coordinates'] === 'true' ? '✓ ' : '') + 'Koordinaten beim Öffnen anzeigen (im Szenario speichern)', action: () => this.setCoordsDefault(!(this.project && this.project.props['webgreenfoot.coordinates'] === 'true')), disabled: !this.project },
       '-',
       { label: ((this.zoom || 'auto') === 'auto' ? '✓ ' : '') + 'Welt einpassen (automatisch verkleinern)', action: () => this.setZoom('auto') },

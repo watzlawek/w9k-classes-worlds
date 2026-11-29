@@ -1,6 +1,7 @@
 /* W9K Worlds – Greenfoot-spezifischer Teil der IDE (Welt, Simulation, Klassenbaum) auf Basis von WG.BaseApp */
 (function () {
   'use strict';
+  WG.GF_COORDS_MIN_CELL = 10; // Koordinaten-Knopf und Gitter erst ab dieser Zellgröße (Rasterwelten)
   const LERNVIDEOS = false; // Hilfe-Menü: Lernvideos anzeigen (aus, bis sie mit dem neuen Namen neu gebaut sind)
   const { h } = WG.ui;
   const ui = WG.ui, rt = WG.rt, gf = WG.gf;
@@ -272,11 +273,19 @@
       if (on) this.project.props['webgreenfoot.coordinates'] = 'true'; else delete this.project.props['webgreenfoot.coordinates'];
       this.scheduleSave(); if (on && !this.coords) this.setCoords(true);
     }
+    /** Feldkoordinaten lohnen sich nur in Rasterwelten: ab dieser Zellgröße (Pixelwelten mit Zellgröße 1 haben keine Felder) */
+    coordsAvailable(w) { return !!(w && w.$cellSize >= WG.GF_COORDS_MIN_CELL); }
+    updateCoordsButton(w) {
+      if (!this.btnCoords) return;
+      const ok = this.coordsAvailable(w);
+      this.btnCoords.style.display = ok ? '' : 'none';
+      if (!ok && this.hoverCell && this.coords) this.hoverCell = null;
+    }
     drawCoords(ctx, w) {
       const cs = w.$cellSize, W = w.$width, H = w.$height;
       const c = this.hoverCell, inside = c && c.x >= 0 && c.y >= 0 && c.x < W && c.y < H;
       ctx.save();
-      if (cs >= 12) {
+      if (cs >= WG.GF_COORDS_MIN_CELL) {
         // dünnes Gitter, hell und dunkel übereinander – auf jedem Hintergrund sichtbar
         ctx.lineWidth = 1;
         for (const [col, off] of [['rgba(0,0,0,0.28)', 0.5], ['rgba(255,255,255,0.35)', 1.5]]) {
@@ -313,8 +322,8 @@
     }
     drawOverlay() {
       const ctx = this.overlay.getContext('2d'); ctx.clearRect(0, 0, this.overlay.width, this.overlay.height);
-      const w = this.sim.world; if (!w) return;
-      if (this.coords) this.drawCoords(ctx, w);
+      const w = this.sim.world; this.updateCoordsButton(w); if (!w) return;
+      if (this.coords && this.coordsAvailable(w)) this.drawCoords(ctx, w);
       const a = this.dragActor || (!this.sim.running ? this.hoverActor : null);
       if (a && a.$world === w && a.$image) {
         const b = a.$getBounds(); ctx.save(); ctx.strokeStyle = 'rgba(30,120,255,0.9)'; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
