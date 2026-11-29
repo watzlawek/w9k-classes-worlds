@@ -9,6 +9,10 @@ automatisch Teil der Release-Notizen auf GitHub.
 
 ## [Unveröffentlicht]
 
+### Neu
+- README (GitHub-Startseite): Animation „Krater-Rover programmieren“ und Bildergalerie (W9K Classes, GLOOP, KI-Werkstatt, iPad).
+  Die Bilder erzeugt `tools/quellcode/readme_bilder.py` automatisch aus der freien Kopie.
+
 ## [0.10.1] – 2026-11-29
 
 ### Behoben

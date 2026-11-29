@@ -2,6 +2,9 @@
 
 Java im Browser für den Informatikunterricht – ohne Installation, ohne Server-Logik, auch auf dem iPad.
 
+<p align="center"><img src="docs/bilder/w9k-worlds.gif" width="960"
+  alt="W9K Worlds: Im Beispiel Krater-Rover wird act() programmiert – mit Code-Vervollständigung –, dann kompiliert und gestartet; der Rover fährt los, analysiert eine Gesteinsprobe und hält am Rand des Kraters."></p>
+
 * **W9K Classes** (`bluej.html`) – Klassen, Objekte und Methoden ausprobieren wie in BlueJ: Klassendiagramm, Objektleiste,
   Methodenaufrufe, `main`, Swing-Teilmenge, Threads und ein virtuelles Netz für Client/Server-Übungen.
 * **W9K Worlds** (`index.html`) – Szenarien mit Welt und Akteuren wie in Greenfoot: `act()`, Bilder, Sounds, Tastatur.
@@ -12,6 +15,12 @@ sich als ZIP im BlueJ- bzw. Greenfoot-Format sichern und öffnen. Es werden kein
 W9K Classes und W9K Worlds (bis November 2026 „WebBlueJ“ und „WebGreenfoot“) sind unabhängige Projekte. Sie sind nicht mit dem
 BlueJ/Greenfoot-Team oder King's College London verbunden; „BlueJ“ und „Greenfoot“ werden nur beschreibend genannt
 (Herkunft des Quelltexts, Kompatibilität der Projektdateien).
+
+| W9K Classes: Objekte erzeugen, Methoden aufrufen | Erweiterung GLOOP: 3D-Programmierung |
+|---|---|
+| <img src="docs/bilder/w9k-classes.png" alt="W9K Classes mit Klassendiagramm (Bank, Konto), zwei Konto-Objekten auf der Objektleiste und dem Ergebnis von getKontostand()"> | <img src="docs/bilder/gloop.png" alt="Beispiel Ufo und Kristalle: ein Ufo über einer Wiese mit grünen Kristallen, Anzeige Kristalle: 0"> |
+| **Erweiterung KI-Werkstatt: maschinelles Lernen aus Bausteinen** | **Auf dem iPad: ohne Installation im Browser** |
+| <img src="docs/bilder/ki-werkstatt.png" alt="KI-Werkstatt mit Pipeline aus Bausteinen (CSV, Aufteilen, Tokenisieren, Neuronales Netz, Bewerten) und Konfusionsmatrix"> | <img src="docs/bilder/ipad.png" alt="W9K Worlds auf einem Tablet: der Rover hat Marken gesetzt und meldet eine Gesteinsprobe"> |
 
 ## Lokal starten
 
