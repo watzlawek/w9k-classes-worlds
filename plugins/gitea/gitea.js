@@ -8,7 +8,7 @@
  *  - Änderungserkennung gegen einen Basis-Schnappschuss (Fingerabdrücke der Dateien in Repo-Form)
  *  - Konflikt (Server-Stand geändert): nur „Überschreiben“ oder „Eigene Änderungen verwerfen“
  *
- * Datenschutz: Es wird ausschließlich mit der konfigurierten Gitea-Instanz der Schule kommuniziert. Adresse und Token
+ * Datenschutz: Es wird ausschließlich mit der eingestellten Gitea-Instanz kommuniziert (Voreinstellung in config.js oder vom Benutzer eingetragen). Adresse und Token
  * liegen nur im localStorage dieses Browsers; „Abmelden“ löscht sie. */
 (function () {
   'use strict';

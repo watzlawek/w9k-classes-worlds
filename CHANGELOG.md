@@ -12,6 +12,7 @@ automatisch Teil der Release-Notizen auf GitHub.
 ### Neu
 - README (GitHub-Startseite): Animation „Krater-Rover programmieren“ und Bildergalerie (W9K Classes, GLOOP, KI-Werkstatt, iPad).
   Die Bilder erzeugt `tools/quellcode/readme_bilder.py` automatisch aus der freien Kopie.
+- Erweiterung Gitea: eigene `plugins/gitea/README.md` (Menü, Einrichtung mit OAuth2-Anwendung und CORS, Vorlagen im Unterricht, Datenschutz).
 
 ## [0.10.1] – 2026-11-29
 
