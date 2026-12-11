@@ -369,7 +369,7 @@
         case 'daten-bilder': return w ? `${w.namen.length} Bilder, ${new Set(w.labels).size} Klassen` : { name: 'Label aus Dateiname', ordner: 'Label aus Ordnername', csv: 'Label aus Tabelle' }[p.quelle] || '';
         case 'aufteilen-bild': return p.modus === 'spalte' ? 'nach Ordner training/test' : `zufällig, ${Math.round(p.anteil * 100)} % Test${p.geschichtet ? ', geschichtet' : ''}`;
         case 'bilder-veraendern': return `${{ drehen: 'drehen ±' + String(p.staerke).replace('.', ',') + '°', rauschen: 'Rauschen ' + String(p.staerke).replace('.', ','), verdecken: 'verdecken ' + Math.round(p.staerke * 100) + ' %', helligkeit: 'Helligkeit ±' + Math.round(p.staerke * 100) + ' %', spiegeln: 'spiegeln', verschieben: 'verschieben ' + Math.round(p.staerke * 100) + ' %' }[p.art] || p.art} · ${{ test: 'Test', training: 'Training', beide: 'beide' }[p.auf]}${p.modus === 'hinzufuegen' ? ' · +' + p.kopien + ' Kopie' + (p.kopien > 1 ? 'n' : '') : ''}`;
-        case 'pixel-merkmale': return `${p.groesse} × ${p.groesse} · ${p.farbe === 'grau' ? 'grau' : 'Farbe'}${p.normierung === 'binaer' ? ' · s/w' : ''}` + (w ? ` · ${w.woerterbuch.gibGroesse()} Zahlen` : '');
+        case 'pixel-merkmale': return `${p.groesse} × ${p.groesse} · ${p.farbe === 'grau' ? 'grau' : 'Farbe'}${p.normierung === 'binaer' ? ' · s/w' : p.normierung === 'invertiert' ? ' · dunkel = 1' : ''}` + (w ? ` · ${w.woerterbuch.gibGroesse()} Zahlen` : '');
         default: return '';
       }
     }
@@ -612,6 +612,7 @@
           k.map((x, e) => h('tr', null, h('th', null, x), k.map((_, p) => h('td', { class: e === p ? 'diag' : (b.m[e][p] ? 'neben' : '') }, String(b.m[e][p]))))));
         const kenn = tab(['Klasse', 'Präzision', 'Spezifität', 'Sensitivität'], k.map((x, i) => [x, pct(b.praezision(i)), pct(b.spezifitaet(i)), pct(b.sensitivitaet(i))]));
         E.append(h('div', { class: 'kiw-zwei' }, h('div', null, h('p', null, 'Konfusionsmatrix (Zeile = erwartet, Spalte = vorhergesagt; Diagonale = richtig)'), mat), h('div', null, h('p', null, h('b', null, 'Genauigkeit ' + pct(b.genauigkeit())), ` (${b.gesamt()} Testsätze)`), kenn, v.projekt ? h('p', { class: 'wg-small' }, 'Matrix, Genauigkeit, Präzision, Spezifität: Klasse Bewertung des Projekts · Sensitivität: Werkstatt') : null)));
+        if (v.vorhersagen && v.vorhersagen.probiere) E.append(this.probierFeld(v.vorhersagen));
         const vh = v.vorhersagen; if (vh && vh.trainingGesamt) { const hin = this.anpassungsHinweis(vh.trainingRichtig / vh.trainingGesamt, b.genauigkeit()); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin)); }
       }
     }
@@ -638,7 +639,7 @@
       }
       if (art === 'Merkmale' && v.art === 'bild') {
         const { n: N, kanaele, farbe, normierung } = v.bild;
-        E.append(h('p', null, `Jedes Bild wird auf ${N} × ${N} Pixel verkleinert und ein Vektor mit ${N}·${N}·${kanaele} = ${N * N * kanaele} Zahlen` + (normierung === 'binaer' ? ' (0 oder 1).' : ' zwischen 0 und 1.') + (kanaele === 3 ? ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel rot, grün, blau.' : ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel ein Grauwert.')),
+        E.append(h('p', null, `Jedes Bild wird auf ${N} × ${N} Pixel verkleinert und ein Vektor mit ${N}·${N}·${kanaele} = ${N * N * kanaele} Zahlen` + (normierung === 'binaer' ? ' (0 oder 1).' : normierung === 'invertiert' ? ' zwischen 0 und 1 – umgekehrt: dunkel = 1, weiß = 0.' : ' zwischen 0 und 1.') + (kanaele === 3 ? ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel rot, grün, blau.' : ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel ein Grauwert.')),
           h('p', null, h('b', null, 'So sieht das Modell das Bild:')),
           h('div', { class: 'kiw-modellsicht' }, v.training.bilder.slice(0, 6).map((b, i) => h('div', { class: 'kiw-msicht' },
             h('div', { class: 'kiw-paar' }, bildCanvas(b, 72, v.training.namen[i]), h('span', null, '→'), bildCanvas(K.modellBild(b, N, farbe, normierung), 72, N + ' × ' + N)),
@@ -649,7 +650,7 @@
         const m = v.merkmale, N = m.bild.n, kan = m.bild.kanaele;
         if (v.art === 'netz') {
           E.append(h('p', null, `${v.parameter} Gewichte und Bias gelernt (${m.woerterbuch.gibGroesse()} Eingaben → ${v.cfg.verdeckt} → ${m.klassen.length}). Fehler im letzten Durchlauf: ${zahl(v.mittel, 6)}`), this.kurve(v.kurve));
-          if (v.netz) E.append(h('p', null, h('b', null, 'Worauf achten die verdeckten Neuronen?'), ' Jedes Bild zeigt die Gewichte eines Neurons an den Pixeln: blau = helles Pixel macht das Neuron aktiver, rot = weniger aktiv.' + (kan === 3 ? ' Darunter als Farbe: welche Farbe an der Stelle das Neuron anregt.' : '')),
+          if (v.netz) E.append(h('p', null, h('b', null, 'Worauf achten die verdeckten Neuronen?'), ' Jedes Bild zeigt die Gewichte eines Neurons an den Pixeln: blau = ' + (m.bild.normierung === 'invertiert' ? 'dunkles' : 'helles') + ' Pixel macht das Neuron aktiver, rot = weniger aktiv.' + (kan === 3 ? ' Darunter als Farbe: welche Farbe an der Stelle das Neuron anregt.' : '')),
             h('div', { class: 'kiw-gewichte' }, v.netz.w1.map((w, j) => h('figure', { class: 'kiw-kachel' }, bildCanvas(gewichtsBild(w, N, kan), 64), kan === 3 ? bildCanvas(gewichtsFarbBild(w, N), 64) : null, h('figcaption', null, 'Neuron ' + (j + 1))))));
         } else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. Jede Frage lautet „Ist das Pixel (x, y) in diesem Kanal heller als …?“ (0 = schwarz bzw. kein Anteil, 1 = voll).'), this.baumAnsicht(v.baum, m.woerterbuch, m.klassen, m.bild));
         else E.append(h('p', null, 'k-nächste Nachbarn ' + v.beschreibung.replace('Trainingssätze', 'Trainingsbilder') + '. Es wird nichts „gelernt“ – beim Testen werden die ähnlichsten Trainingsbilder gesucht (Abstand der Merkmalsvektoren).'), this.nachbarAnsicht(v));
@@ -660,6 +661,7 @@
         const accTr = v.trainingGesamt ? v.trainingRichtig / v.trainingGesamt : null;
         E.append(h('p', null, `Testbilder: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsbilder: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})` : '')));
         const hin = this.anpassungsHinweis(accTr, acc); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin.replace(/Sätze|Trainingsdaten/g, m => m === 'Sätze' ? 'Bilder' : 'Trainingsbilder')));
+        if (v.probiere) E.append(this.probierFeld(v));
         const B_ = v.bild, zeile = x => { const b = v.testBilder[x.bildIndex]; const max = Math.max(...x.ausgabe); return [bildCanvas(b, 48, x.name), bildCanvas(K.modellBild(b, B_.n, B_.farbe, B_.normierung), 48, 'So sieht das Modell das Bild'), v.klassen[x.erwartet] || '?', v.klassen[x.vorhergesagt], v.klassen.map((k, i) => h('div', { class: 'kiw-balken', title: `${k}: ${zahl(x.ausgabe[i], 3)}` }, h('span', { style: { width: Math.round(100 * x.ausgabe[i] / Math.max(max, 1e-9)) + '%' } }), h('small', null, `${k} ${zahl(x.ausgabe[i], 2)}`)))]; };
         const falsch = v.test.filter(x => x.erwartet !== x.vorhergesagt);
         if (falsch.length) E.append(h('p', null, h('b', null, `Fehlertabelle (${falsch.length}):`), ' Was haben die falsch erkannten Bilder gemeinsam?'), tab(['Bild', 'Modellansicht', 'erwartet', 'vorhergesagt', 'Ausgaben'], falsch.map(x => ({ attrs: { class: 'falsch' }, zellen: zeile(x) }))));
@@ -667,6 +669,89 @@
         return true;
       }
       return false;
+    }
+    /** „Selbst ausprobieren“: eigenes Bild zeichnen (Maus, Finger, Stift) oder hochladen – das trainierte Modell sagt die Klasse.
+     *  Das Bild wird wie im Baustein „Bilder aus dem Projekt“ aufbereitet (weißer Grund, quadratisch, Arbeitsgröße). */
+    probierFeld(v) {
+      const P = this.probier || (this.probier = this.baueProbierFeld());
+      P.v = v; P.bewerte();
+      return P.el;
+    }
+    baueProbierFeld() {
+      const G = 224, P = {};
+      const cv = h('canvas', { class: 'kiw-zeichnen', width: G, height: G, 'aria-label': 'Zeichenfläche: hier ein Bild zeichnen' });
+      const g = cv.getContext('2d', { willReadFrequently: true });
+      const leeren = () => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, G, G); P.leer = true; };
+      leeren();
+      const dicke = h('select', { class: 'wg-input', title: 'Stiftdicke' }, [['10', 'dünn'], ['18', 'mittel'], ['28', 'dick']].map(([w, l]) => h('option', { value: w, selected: w === '18' }, l)));
+      const farbe = h('input', { type: 'color', value: '#000000', title: 'Stiftfarbe', class: 'kiw-farbe' });
+      const ausgabe = h('div', { class: 'kiw-probier-aus' });
+      let zug = null;
+      const punkt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * G / r.width, (e.clientY - r.top) * G / r.height]; };
+      cv.style.touchAction = 'none';
+      cv.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        try { cv.setPointerCapture(e.pointerId); } catch (err) { }
+        zug = { id: e.pointerId, p: punkt(e) };
+        g.strokeStyle = g.fillStyle = farbe.value; g.lineWidth = +dicke.value; g.lineCap = g.lineJoin = 'round';
+        g.beginPath(); g.arc(zug.p[0], zug.p[1], g.lineWidth / 2, 0, 2 * Math.PI); g.fill(); P.leer = false; e.preventDefault();
+      });
+      cv.addEventListener('pointermove', e => {
+        if (!zug || e.pointerId !== zug.id) return;
+        const q = punkt(e); g.beginPath(); g.moveTo(zug.p[0], zug.p[1]); g.lineTo(q[0], q[1]); g.stroke(); zug.p = q;
+      });
+      const ende = e => { if (!zug || e.pointerId !== zug.id) return; zug = null; P.bewerte(); };
+      cv.addEventListener('pointerup', ende); cv.addEventListener('pointercancel', ende);
+      const hochladen = async () => {
+        const f = await ui.pickFile('image/*'); if (!f || !f[0]) return;
+        try {
+          const roh = await this.dekodiere(await ui.readAsDataURL(f[0]));
+          const tmp = document.createElement('canvas'); tmp.width = roh.w; tmp.height = roh.h;
+          tmp.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(roh.rgba), roh.w, roh.h), 0, 0);
+          leeren(); const s = Math.min(G / roh.w, G / roh.h), w = roh.w * s, hh = roh.h * s;
+          g.imageSmoothingQuality = 'high'; g.drawImage(tmp, (G - w) / 2, (G - hh) / 2, w, hh); P.leer = false; P.bewerte();
+        } catch (e) { ui.toast('Bild lässt sich nicht lesen: ' + (e && e.message || e)); }
+      };
+      /** Bild in Arbeitsgröße, wie es in die Pipeline geht */
+      P.bild = () => K.bildVorbereiten(g.getImageData(0, 0, G, G).data, G, G, P.v.arbeitsgroesse || 32);
+      P.bewerte = () => {
+        ausgabe.innerHTML = '';
+        if (P.leer) { ausgabe.append(h('p', { class: 'wg-small' }, 'Noch leer – links etwas zeichnen oder ein Bild hochladen.')); return; }
+        const v = P.v, b = P.bild(), r = v.probiere(b), max = Math.max(...r.ausgabe, 1e-9);
+        const reihenfolge = v.klassen.map((k, i) => i).sort((a, c) => r.ausgabe[c] - r.ausgabe[a]);
+        ausgabe.append(
+          h('div', { class: 'kiw-probier-sicht' },
+            h('figure', { class: 'kiw-kachel' }, bildCanvas(b, 96, b.w + ' × ' + b.h), h('figcaption', { title: 'Arbeitsgröße wie die Projektbilder' }, `${b.w} × ${b.h}`)),
+            h('figure', { class: 'kiw-kachel' }, bildCanvas(K.modellBild(b, v.bild.n, v.bild.farbe, v.bild.normierung), 96, 'So sieht das Modell das Bild'), h('figcaption', null, `Modell: ${v.bild.n} × ${v.bild.n}`))),
+          h('div', { class: 'kiw-probier-ergebnis' }, 'Das Modell sagt: ', h('b', { class: 'kiw-probier-klasse' }, v.klassen[r.klasse])),
+          h('div', { class: 'kiw-probier-balken' }, reihenfolge.map(i => h('div', { class: 'kiw-balken', title: `${v.klassen[i]}: ${zahl(r.ausgabe[i], 3)}` }, h('span', { style: { width: Math.round(100 * r.ausgabe[i] / max) + '%' } }), h('small', null, `${v.klassen[i]} ${zahl(r.ausgabe[i], 2)}`)))));
+        P.letzte = r;
+      };
+      const speichern = async () => {
+        if (P.leer) return;
+        const v = P.v, vorschlag = v.klassen[P.letzte ? P.letzte.klasse : 0];
+        const label = await ui.prompt('Ins Projekt speichern', 'Welche Klasse zeigt das Bild wirklich? (wird Teil des Dateinamens)', vorschlag, x => (/^[A-Za-z0-9äöüÄÖÜß-]+$/.test(x.trim()) ? null : 'Nur Buchstaben, Ziffern und Bindestrich'));
+        if (!label) return;
+        const b = P.bild(), c = document.createElement('canvas'); c.width = b.w; c.height = b.h;
+        const d = new ImageData(b.w, b.h); for (let i = 0; i < b.w * b.h; i++) { d.data[i * 4] = b.rgb[i * 3]; d.data[i * 4 + 1] = b.rgb[i * 3 + 1]; d.data[i * 4 + 2] = b.rgb[i * 3 + 2]; d.data[i * 4 + 3] = 255; }
+        c.getContext('2d').putImageData(d, 0, 0);
+        const imgs = this.app.project.images = this.app.project.images || {};
+        let nr = 1; const kl = label.trim(); while (imgs[`${kl}_eigen_${String(nr).padStart(3, '0')}.png`]) nr++;
+        const name = `${kl}_eigen_${String(nr).padStart(3, '0')}.png`;
+        imgs[name] = c.toDataURL('image/png'); if (this.app.onImagesChanged) this.app.onImagesChanged();
+        await this.app.saveProject(); this.veraltet = true;
+        ui.toast(`Gespeichert als ${name} – beim nächsten ▶ Ausführen ist es Teil der Daten.`);
+      };
+      P.el = h('div', { class: 'kiw-probier' },
+        h('p', null, h('b', null, 'Selbst ausprobieren:'), ' Ein Bild zeichnen (Maus, Finger oder Stift) oder hochladen – das trainierte Modell sagt, was es erkennt. Tipp: groß und mittig zeichnen.'),
+        h('div', { class: 'kiw-probier-reihe' },
+          h('div', { class: 'kiw-probier-links' }, cv,
+            h('div', { class: 'kiw-probier-knoepfe' }, dicke, farbe,
+              h('button', { class: 'wg-btn', onClick: () => { leeren(); P.bewerte(); } }, '🗑 Löschen'),
+              h('button', { class: 'wg-btn', onClick: hochladen }, '⤒ Bild hochladen…'),
+              h('button', { class: 'wg-btn', title: 'Bild mit der richtigen Klasse als PNG ins Projekt legen (mehr Trainingsdaten)', onClick: speichern }, '＋ Ins Projekt speichern…'))),
+          ausgabe));
+      return P;
     }
     baumAnsicht(b, wb, klassen, bild) {
       const vert = z => klassen.map((k, i) => z[i] ? `${k} ${z[i]}` : null).filter(Boolean).join(', ');

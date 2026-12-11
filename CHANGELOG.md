@@ -17,6 +17,10 @@ automatisch Teil der Release-Notizen auf GitHub.
   Anzeigen: Galerie, vorher/nachher, „So sieht das Modell das Bild“, Gewichtsbilder der Neuronen, Fehlertabelle mit Bildern.
   Alles rechnet ganzzahlig und bitgleich zwischen Browsern; die Bilder verlassen das Gerät nicht.
 - KI-Werkstatt: Umschalter „Text | Bilder | alle“ über der Palette, *Pipeline ▾ → Neue Bildkette*.
+- KI-Werkstatt: Beispiel **„Ziffern: Handschrift erkennen“** (600 selbst gezeichnete Ziffern 0–9) unter Projekt ▾ → Beispiele.
+- KI-Werkstatt: **Selbst ausprobieren** – in „Testen“/„Bewerten“ ein Bild zeichnen (auch mit Finger/Stift) oder hochladen und
+  vom trainierten Modell erkennen lassen; „Ins Projekt speichern…“ macht daraus ein weiteres Trainingsbild.
+- KI-Werkstatt: „Pixel-Merkmale“ mit Werten „1 bis 0 (dunkel = 1)“ für Schrift auf hellem Papier, dazu ein Hinweis, wenn fast alle Werte ≈ 1 sind.
 - KI-Werkstatt: BETA-Hinweis mit ✕ ausblendbar, über „BETA“ in der Titelleiste wieder einblendbar (bleibt nach dem Neuladen gemerkt).
 - KI-Werkstatt: Die Höhe des Ausgabebereichs lässt sich wie beim Terminal mit einer Ziehleiste ändern
   (Doppelklick: Standard, Pfeiltasten auf der Leiste; bleibt gemerkt). Ebenso die Breite der Einstellungen rechts.

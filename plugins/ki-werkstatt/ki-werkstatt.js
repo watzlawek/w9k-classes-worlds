@@ -57,13 +57,14 @@
   const BEISPIELE = [
     { id: 'mensa-pipeline', name: 'Mensa-Rückmeldungen: Pipeline', oeffnen: true },
     { id: 'java-verknuepft', name: 'Pipeline und Java verknüpft' },
+    { id: 'ziffern-bilder', name: 'Ziffern: Handschrift erkennen', oeffnen: true },
   ];
   let oeffnenNach = null;   // Werkstatt nach dem Laden dieses Beispiels gleich öffnen
 
   const plugin = {
     id: ID,
     name: 'KI-Werkstatt (BETA)',
-    version: '0.3.0-beta',
+    version: '0.4.0-beta',
     description: 'BETA – noch in Erprobung. Maschinelles Lernen aus Bausteinen (Daten → Aufbereiten → Modell → Training → Test → Bewertung) für Texte und Bilder, rechnet wie das MensaBot-Projekt, nutzt auf Wunsch eigene Methoden, erzeugt Pipeline.java und tauscht Workflows mit Orange. Nur W9K Classes.',
     get defaultEnabled() { return perUrl; },
     init(app) { this.app = app; },

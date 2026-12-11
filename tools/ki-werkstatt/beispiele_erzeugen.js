@@ -5,6 +5,8 @@
 const fs = require('fs'), path = require('path');
 const ZIEL = path.join(__dirname, '../../plugins/ki-werkstatt/beispiele');
 fs.mkdirSync(ZIEL, { recursive: true });
+// vorhandene Einträge (z. B. ziffern-bilder aus ziffern_beispiel_erzeugen.js) bleiben erhalten
+const alt = fs.existsSync(path.join(ZIEL, 'index.json')) ? JSON.parse(fs.readFileSync(path.join(ZIEL, 'index.json'), 'utf8')) : [];
 const index = [];
 for (const arg of process.argv.slice(2)) {
   const m = /^([\w-]+)=(.+?)(?::(.+))?$/.exec(arg); if (!m) throw new Error('Format: id=Ordner[:Name]');
@@ -24,4 +26,5 @@ for (const arg of process.argv.slice(2)) {
   index.push({ id, name: bsp.name });
   console.log('ok ' + id + ' (' + Object.keys(files).length + ' Klassen, ' + Math.round(JSON.stringify(bsp).length / 1024) + ' KB)');
 }
+for (const e of alt) if (!index.some(x => x.id === e.id)) index.push(e);
 fs.writeFileSync(path.join(ZIEL, 'index.json'), JSON.stringify(index, null, 1) + '\n');

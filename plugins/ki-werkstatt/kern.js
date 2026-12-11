@@ -406,6 +406,9 @@
       default: throw new Error('Unbekannte Veränderung: ' + art);
     }
   }
+  /** Eigenes Bild (RGBA, beliebige Größe) wie im Baustein „Bilder aus dem Projekt“ aufbereiten: weißer Hintergrund,
+   *  quadratisch, auf die Arbeitsgröße n bringen */
+  function bildVorbereiten(rgba, w, h, n) { const q = quadratisch(rgbaZuRgb(rgba, w, h)); return verkleinere(q, n); }
   /** So sieht das Modell das Bild: n × n, ggf. grau (alle drei Kanäle gleich) bzw. schwarz/weiß bei „binär“ */
   function modellBild(b, n, farbe, normierung) {
     const k = verkleinere(b, n);
@@ -418,10 +421,10 @@
     return k;
   }
   /** Merkmalsvektor: Reihenfolge zeilenweise, dann Kanal – Index = (y·n + x)·k + kanal (k = 1 grau, 3 rgb).
-   *  Normierung „0bis1“: Wert / 255; „binaer“: Wert ≥ 128 → 1, sonst 0. */
+   *  Normierung „0bis1“: Wert / 255; „invertiert“: (255 − Wert) / 255 (dunkel = 1); „binaer“: Wert ≥ 128 → 1, sonst 0. */
   function pixelVektor(b, n, farbe, normierung) {
     const k = verkleinere(b, n), kan = farbe === 'grau' ? 1 : 3, v = new Array(n * n * kan);
-    const norm = x => (normierung === 'binaer' ? (x >= 128 ? 1 : 0) : x / 255);
+    const norm = x => (normierung === 'binaer' ? (x >= 128 ? 1 : 0) : normierung === 'invertiert' ? (255 - x) / 255 : x / 255);
     for (let i = 0; i < n * n; i++) {
       const p = i * 3;
       if (kan === 1) v[i] = norm(grau(k.rgb[p], k.rgb[p + 1], k.rgb[p + 2]));
@@ -485,5 +488,5 @@
 
   return { JavaRandom, exp, sigmoid, neuron, KLASSEN, istBuchstabe, tokenisiere, Woerterbuch, klassenNummer, zielVektor, gibKlasse, Netz, trainiere, Bewertung, teileAuf, parseCSV,
     STOPPWOERTER, filtereStoppwoerter, ENDUNGEN, stamm, bigramme, baueBaum, SCHWELLEN, baueBaumSchwellen, baumBlatt, baumKnoten, baumTiefe, abstand, knn, b64encode, b64decode, fnv1a, parsePython, toPython, tupel,
-    neuesBild, rgbaZuRgb, quadratisch, verkleinere, grau, drehe, verrausche, verdecke, hellige, spiegle, verschiebe, veraendere, modellBild, pixelVektor, pixelNamen, bildPruefsumme };
+    neuesBild, rgbaZuRgb, quadratisch, verkleinere, grau, drehe, verrausche, verdecke, hellige, spiegle, verschiebe, veraendere, bildVorbereiten, modellBild, pixelVektor, pixelNamen, bildPruefsumme };
 });

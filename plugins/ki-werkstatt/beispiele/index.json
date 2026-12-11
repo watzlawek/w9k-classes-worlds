@@ -6,5 +6,9 @@
  {
   "id": "java-verknuepft",
   "name": "Pipeline und Java verknüpft"
+ },
+ {
+  "id": "ziffern-bilder",
+  "name": "Ziffern: Handschrift erkennen"
  }
 ]

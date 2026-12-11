@@ -153,3 +153,15 @@ html.dark .kiw-betaknopf.zu { color: #f0b040; }
 .kiw-eigen-grip:hover, .kiw-eigen-grip:focus-visible, body.resizing-col .kiw-eigen-grip { background: rgba(77,144,254,.35); outline: none; }
 body.resizing-col { cursor: col-resize; user-select: none; -webkit-user-select: none; }
 body.resizing-col iframe, body.resizing-col canvas { pointer-events: none; }
+/* Selbst ausprobieren: zeichnen oder hochladen */
+.kiw-probier { margin: 6px 0 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.kiw-probier-reihe { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.kiw-zeichnen { width: 224px; height: 224px; border: 2px solid #9aa3ae; border-radius: 6px; background: #fff; cursor: crosshair; touch-action: none; display: block; }
+.kiw-probier-knoepfe { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; max-width: 320px; align-items: center; }
+.kiw-farbe { width: 34px; height: 30px; padding: 0 2px; border: 1px solid var(--border); border-radius: 6px; background: none; }
+.kiw-probier-aus { min-width: 240px; }
+.kiw-probier-sicht { display: flex; gap: 10px; }
+.kiw-probier-ergebnis { margin: 6px 0; font-size: 15px; }
+.kiw-probier-klasse { font-size: 22px; padding: 0 6px; }
+.kiw-probier-balken { max-width: 320px; }
+.kiw-probier-knoepfe .wg-input { width: auto; }

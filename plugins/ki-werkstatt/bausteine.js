@@ -111,7 +111,7 @@
       param: [
         { key: 'groesse', label: 'Kantenlänge N (4–32)', typ: 'ganz', std: 16, min: 4, max: 32 },
         { key: 'farbe', label: 'Farbe', typ: 'select', std: 'rgb', werte: [['rgb', 'Farbe (3 Werte je Pixel)'], ['grau', 'Graustufen (1 Wert je Pixel)']] },
-        { key: 'normierung', label: 'Werte', typ: 'select', std: '0bis1', werte: [['0bis1', '0 bis 1 (Wert / 255)'], ['binaer', 'schwarz/weiß (0 oder 1, Schwelle 128)']] },
+        { key: 'normierung', label: 'Werte', typ: 'select', std: '0bis1', werte: [['0bis1', '0 bis 1 (Wert / 255)'], ['invertiert', '1 bis 0 (dunkel = 1, z. B. Schrift auf Papier)'], ['binaer', 'schwarz/weiß (0 oder 1, Schwelle 128)']] },
       ],
     },
     tokenisieren: {
@@ -286,6 +286,10 @@
         }
       }
       const r = erg && erg.get && erg.get(n.id);
+      if (n.typ === 'pixel-merkmale' && n.p.normierung === '0bis1' && r && r.wert && r.wert.training.x.length) {
+        let s = 0, z = 0; for (const x of r.wert.training.x) for (const v of x) { s += v; z++; }
+        if (s / z > 0.75) out.push({ id: n.id, text: '„Pixel-Merkmale“: Fast alle Zahlen sind nahe 1 (heller Hintergrund) – das Netz lernt dann schlecht. Werte „1 bis 0 (dunkel = 1)“ versuchen: Dann zählen die Striche, nicht das Papier.' });
+      }
       if (n.typ === 'daten-bilder' && r && r.wert) {
         const f = r.wert.formate || {};
         if ((f.jpg || 0) + (f.webp || 0) + (f.andere || 0) > 0) out.push({ id: n.id, text: '„Bilder aus dem Projekt“: JPEG-Bilder werden nicht in jedem Browser gleich dekodiert – für vergleichbare Ergebnisse PNG verwenden.' });
@@ -550,7 +554,7 @@
       const vorher = s => s.x.map(x => { const a = t.ausgabe(x); return { ausgabe: a, klasse: klasse(x, a) }; });
       const te = vorher(m.test);
       const res = m.art === 'bild'
-        ? { klassen: k, art: t.art, bildKette: true, bild: m.bild, test: m.test.namen.map((nm, i) => ({ text: nm, name: nm, bildIndex: i, erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), testBilder: m.test.bilder, woerterbuch: m.woerterbuch }
+        ? { klassen: k, art: t.art, bildKette: true, bild: m.bild, arbeitsgroesse: m.test.bilder.length ? m.test.bilder[0].w : (m.training.bilder[0] || {}).w, probiere: b => { const x = K.pixelVektor(b, m.bild.n, m.bild.farbe, m.bild.normierung), a = t.ausgabe(x); return { ausgabe: a, klasse: klasse(x, a) }; }, test: m.test.namen.map((nm, i) => ({ text: nm, name: nm, bildIndex: i, erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), testBilder: m.test.bilder, woerterbuch: m.woerterbuch }
         : { klassen: k, art: t.art, test: m.test.texte.map((txt, i) => ({ text: txt, tokens: m.test.tokens ? m.test.tokens[i] : K.tokenisiere(txt), erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), woerterbuch: m.woerterbuch };
       if (p.training) { const tr = vorher(m.training); res.trainingRichtig = tr.filter((x, i) => x.klasse === K.klassenNummer(m.training.labels[i], k)).length; res.trainingGesamt = tr.length; }
       return res;

@@ -38,9 +38,11 @@ werden erst beim Öffnen nachgeladen; `deploy.sh` versieht auch sie über den `?
 
 ## Beispiele
 
-Ist die Werkstatt aktiv, stehen unter **Projekt ▾ → Beispiele → KI-Werkstatt** zwei Projekte (Daten in `beispiele/*.json`, erst beim Öffnen geladen):
+Ist die Werkstatt aktiv, stehen unter **Projekt ▾ → Beispiele → KI-Werkstatt** drei Projekte (Daten in `beispiele/*.json`, erst beim Öffnen geladen):
 „Mensa-Rückmeldungen: Pipeline“ (120 Sätze, vollständige Pipeline, Werkstatt geht gleich auf) und „Pipeline und Java verknüpft“
-(`Pipeline.java` ⇄ Werkstatt, mit `KIPipeline.java` und `Datensatz.java`). Neu erzeugen:
+(`Pipeline.java` ⇄ Werkstatt, mit `KIPipeline.java` und `Datensatz.java`) sowie „Ziffern: Handschrift erkennen“
+(600 selbst gezeichnete Ziffern 0–9, 32 × 32 PNG; Netz 16 × 16 grau, „dunkel = 1“, 24 Neuronen → 94 % Test; erzeugt mit
+`node tools/ki-werkstatt/ziffern_beispiel_erzeugen.js`, Browsertest `ziffern_e2e_test.py`). Neu erzeugen:
 `node tools/ki-werkstatt/beispiele_erzeugen.js id=Projektordner:Name …` (Projektordner z. B. aus dem Build von `Q2/KI-MensaBot-Werkstatt`).
 Ein Projekt ohne `ki-werkstatt.json` startet mit einer **leeren** Pipeline (im MensaBot-Java-Projekt mit der Kette für die Klasse `Datensatz`).
 Der Kern bietet dafür den Hook `examples(app)` (siehe `core/js/ide/plugins.js`).
@@ -76,7 +78,7 @@ Neue Datentypen: `Bilddaten` (Bilder mit Label) und `GeteilteBilder` (Trainings-
 | Bilder aus dem Projekt (`daten-bilder`) | Label aus Dateiname (`stop_07.png` → stop, Trennzeichen einstellbar; ohne Trennzeichen werden Ziffern am Ende abgeschnitten), Ordnername (`stop/07.png`) oder Zuordnungstabelle `Bild;Label;Teil` · nur ein Ordner · Ordner `training`/`test` legen den Teil fest · Arbeitsgröße (16–128) · höchstens n Bilder |
 | Aufteilen (`aufteilen-bild`) | wie „Aufteilen“, Standard zufällig/geschichtet; „nach Ordner training/test“ |
 | Bilder verändern (`bilder-veraendern`) | drehen (± Grad) · Rauschen · verdecken (graues Quadrat) · Helligkeit · spiegeln · verschieben; auf Test-, Trainings- oder beide Bilder; ersetzen oder Kopien hinzufügen (Datenvermehrung, 1–5 je Bild); Startwert |
-| Pixel-Merkmale (`pixel-merkmale`) | Kantenlänge N (4–32) · Farbe (3 Werte je Pixel) oder Graustufen · 0 bis 1 oder schwarz/weiß |
+| Pixel-Merkmale (`pixel-merkmale`) | Kantenlänge N (4–32) · Farbe (3 Werte je Pixel) oder Graustufen · 0 bis 1, 1 bis 0 („dunkel = 1“, für Schrift auf Papier: sonst sind fast alle Zahlen ≈ 1 und das Netz lernt schlecht – Ziffern 53 % statt 94 %) oder schwarz/weiß |
 
 Bilder liest die Werkstatt aus `project.images` (Bilddateien im Projektordner) und `project.assets` (Bilder in Unterordnern).
 Gespeichert wird nur die Pipeline; die Bilder bleiben Dateien des Projekts und verlassen das Gerät nicht.
@@ -84,6 +86,10 @@ Gespeichert wird nur die Pipeline; die Bilder bleiben Dateien des Projekts und v
 **Anzeigen:** Galerie je Klasse · Training/Test je Klasse · vorher → nachher · „So sieht das Modell das Bild“ (Original neben N × N) ·
 Fehlerkurve und **Gewichtsbilder** der verdeckten Neuronen (blau/rot je Pixel, bei Farbe zusätzlich als Farbbild) · Baumfragen
 „Ist Pixel (x,y) rot größer als 0,5?“ mit markiertem Pixel · nächste Nachbarn als Bilder · Fehlertabelle mit Bild, Modellansicht und Ausgaben.
+
+**Selbst ausprobieren** (in „Testen“ und „Bewerten“): Bild zeichnen (Maus, Finger, Stift; Dicke und Farbe wählbar) oder hochladen.
+Es wird wie die Projektbilder aufbereitet (Weiß, Quadrat, Arbeitsgröße), das trainierte Modell zeigt Klasse und Ausgaben je Klasse.
+„Ins Projekt speichern…“ legt es als `<klasse>_eigen_001.png` in Arbeitsgröße ab – beim nächsten Lauf ist es Teil der Daten.
 
 **Rechenregeln** (alle ganzzahlig, damit sie sich in Java genau nachbauen lassen; Einzelheiten in `kern.js`):
 
