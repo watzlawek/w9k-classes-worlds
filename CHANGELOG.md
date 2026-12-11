@@ -19,7 +19,7 @@ automatisch Teil der Release-Notizen auf GitHub.
 - KI-Werkstatt: Umschalter „Text | Bilder | alle“ über der Palette, *Pipeline ▾ → Neue Bildkette*.
 - KI-Werkstatt: BETA-Hinweis mit ✕ ausblendbar, über „BETA“ in der Titelleiste wieder einblendbar (bleibt nach dem Neuladen gemerkt).
 - KI-Werkstatt: Die Höhe des Ausgabebereichs lässt sich wie beim Terminal mit einer Ziehleiste ändern
-  (Doppelklick: Standard, Pfeiltasten auf der Leiste; bleibt gemerkt).
+  (Doppelklick: Standard, Pfeiltasten auf der Leiste; bleibt gemerkt). Ebenso die Breite der Einstellungen rechts.
 
 ## [0.10.2] – 2026-12-01
 

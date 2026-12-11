@@ -35,6 +35,13 @@ with sync_playwright() as pw:
     b=pg.query_selector('.kiw-erg-grip').bounding_box(); pg.mouse.move(b['x']+300,b['y']+3); pg.mouse.down(); pg.mouse.move(b['x']+300,b['y']+600,steps=5); pg.mouse.up()
     h3=pg.evaluate("document.querySelector('.kiw-erg').offsetHeight"); ok(h3==60,f'Minimum 60 px ({h3})')
     pg.dblclick('.kiw-erg-grip'); h4=pg.evaluate("document.querySelector('.kiw-erg').offsetHeight"); ok(abs(h4-h0)<=2,f'Doppelklick: Standard ({h4})')
+    w0=pg.evaluate("document.querySelector('.kiw-eigen').offsetWidth")
+    b=pg.query_selector('.kiw-eigen-grip').bounding_box(); x=b['x']+3; y=b['y']+100
+    pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.move(x-150,y,steps=5); pg.mouse.up()
+    w1=pg.evaluate("document.querySelector('.kiw-eigen').offsetWidth"); ok(abs(w1-(w0+150))<=3,f'Einstellungen breiter ziehen {w0}→{w1}')
+    pg.reload(); pg.wait_for_function('window.wgApp && wgApp.project'); pg.evaluate("async()=>{await WG.kiw.oeffnen(wgApp)}"); pg.wait_for_timeout(500)
+    w2=pg.evaluate("document.querySelector('.kiw-eigen').offsetWidth"); ok(w2==w1,f'Breite nach Neuladen gemerkt ({w2})')
+    pg.dblclick('.kiw-eigen-grip'); w3=pg.evaluate("document.querySelector('.kiw-eigen').offsetWidth"); ok(w3==w0,f'Doppelklick: Standardbreite ({w3})')
     ok(not errs,'keine JS-Fehler '+';'.join(errs))
     br.close()
 sys.exit(1 if F else 0)

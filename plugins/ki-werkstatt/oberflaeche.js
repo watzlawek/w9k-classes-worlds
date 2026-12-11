@@ -82,7 +82,7 @@
       this.flaeche.addEventListener('pointerdown', e => { if (e.target === this.flaeche || e.target === this.kanten) { this.sel = null; this.selEdge = null; this.verbinde = null; this.zeichne(); } });
       this.eigen = h('div', { class: 'kiw-eigen' });
       this.ergebnis = h('div', { class: 'kiw-erg' });
-      this.host.append(bar, h('div', { class: 'kiw-mitte' }, this.palette, h('div', { class: 'kiw-flaeche-scroll' }, this.flaeche), this.eigen), this.ergebnisGriff(), this.ergebnis);
+      this.host.append(bar, h('div', { class: 'kiw-mitte' }, this.palette, h('div', { class: 'kiw-flaeche-scroll' }, this.flaeche), this.eigenGriff(), this.eigen), this.ergebnisGriff(), this.ergebnis);
       let ergH = null; try { ergH = parseInt(localStorage.getItem('wg.kiw.ergh'), 10); } catch (e) { }
       if (ergH > 0) { this.ergebnis.style.height = ergH + 'px'; this.ergebnis.classList.add('fest'); }
       this.betaZeigen(this.betaSichtbar(), true);
@@ -113,6 +113,27 @@
       if (!ohneSpeichern) try { if (an) localStorage.removeItem('wg.kiw.betaZu'); else localStorage.setItem('wg.kiw.betaZu', '1'); } catch (e) { }
       if (this.betaEl) this.betaEl.style.display = an ? '' : 'none';
       if (this.betaKnopf) { this.betaKnopf.classList.toggle('zu', !an); this.betaKnopf.setAttribute('aria-pressed', an ? 'true' : 'false'); this.betaKnopf.title = an ? 'BETA-Hinweis ausblenden' : 'BETA-Hinweis einblenden (Updates: Seite neu laden)'; }
+    }
+
+    /** Ziehleiste links an den Einstellungen (rechte Spalte) – Breite im Browser gemerkt, Doppelklick: Standard */
+    eigenGriff() {
+      const grip = h('div', { class: 'kiw-eigen-grip', role: 'separator', 'aria-orientation': 'vertical', tabindex: '0', title: 'Breite der Einstellungen ändern (Doppelklick: Standard)' });
+      const maxB = () => Math.max(200, this.host.clientWidth - 360);
+      const setze = (px, merken) => {
+        if (px === null) { this.eigen.style.width = ''; try { localStorage.removeItem('wg.kiw.eigenb'); } catch (e) { } }
+        else { px = Math.round(Math.min(maxB(), Math.max(180, px))); this.eigen.style.width = px + 'px'; if (merken) try { localStorage.setItem('wg.kiw.eigenb', String(px)); } catch (e) { } }
+        this.zeichneKanten();
+      };
+      let drag = null;
+      grip.addEventListener('pointerdown', e => { if (e.button !== undefined && e.button !== 0) return; drag = { id: e.pointerId, x: e.clientX, b: this.eigen.offsetWidth }; try { grip.setPointerCapture(e.pointerId); } catch (err) { } document.body.classList.add('resizing-col'); e.preventDefault(); });
+      grip.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; setze(drag.b + (drag.x - e.clientX), false); });
+      const ende = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; document.body.classList.remove('resizing-col'); setze(this.eigen.offsetWidth, true); };
+      grip.addEventListener('pointerup', ende); grip.addEventListener('pointercancel', ende);
+      grip.addEventListener('dblclick', () => setze(null));
+      grip.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setze(this.eigen.offsetWidth + (e.key === 'ArrowLeft' ? 20 : -20), true); } });
+      let b = null; try { b = parseInt(localStorage.getItem('wg.kiw.eigenb'), 10); } catch (e) { }
+      if (b > 0) this.eigen.style.width = b + 'px';
+      return grip;
     }
 
     /** Ziehleiste zwischen Arbeitsfläche und Ausgaben – wie beim Terminal; Höhe im Browser gemerkt, Doppelklick: Standard */

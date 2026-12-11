@@ -148,3 +148,8 @@ html.dark .kiw-betaknopf.zu { color: #f0b040; }
 .kiw-erg-grip:hover, .kiw-erg-grip:focus-visible, body.resizing-term .kiw-erg-grip { background: rgba(77,144,254,.35); outline: none; }
 .kiw-erg.fest { flex: none; min-height: 60px; }
 .kiw-mitte { min-height: 120px; }
+/* Ziehleiste links an den Einstellungen */
+.kiw-eigen-grip { flex: none; width: 7px; margin: 0 -4px 0 -3px; position: relative; z-index: 3; cursor: col-resize; touch-action: none; }
+.kiw-eigen-grip:hover, .kiw-eigen-grip:focus-visible, body.resizing-col .kiw-eigen-grip { background: rgba(77,144,254,.35); outline: none; }
+body.resizing-col { cursor: col-resize; user-select: none; -webkit-user-select: none; }
+body.resizing-col iframe, body.resizing-col canvas { pointer-events: none; }
