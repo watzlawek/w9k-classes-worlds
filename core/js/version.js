@@ -3,4 +3,4 @@
  * commit/date: setzt deploy.sh beim Deployment in der hochgeladenen Kopie ein (git-Commit, Build-Zeitpunkt);
  * hier im Repo bleibt „dev“ stehen = lokal geöffneter Entwicklungsstand. */
 window.WG = window.WG || {};
-WG.VERSION = { version: '0.10.1', commit: 'dev', date: '' };
+WG.VERSION = { version: '0.10.2', commit: 'dev', date: '' };

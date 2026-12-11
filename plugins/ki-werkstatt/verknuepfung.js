@@ -21,6 +21,7 @@
     const aus = id => pl.edges.filter(e => e.von === id);
     const ein = (id, port) => pl.edges.find(e => e.nach === id && e.port === port);
     const knoten = id => pl.nodes.find(n => n.id === id);
+    if (pl.nodes.some(n => B.istBildBaustein(n.typ))) return { probleme: [B.BILD_NICHT_JAVA] };
     const daten = pl.nodes.filter(n => n.typ === 'daten-klasse' || n.typ === 'daten-csv' || (n.typ === 'annotieren' && !ein(n.id, 0)));
     if (daten.length !== 1) return { probleme: [daten.length ? 'Es darf nur einen Datenbaustein geben' : 'Es fehlt ein Datenbaustein (Datensatz aus Klasse)'] };
     const folge = [];

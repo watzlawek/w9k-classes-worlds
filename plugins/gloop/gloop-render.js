@@ -8,6 +8,17 @@ export function erzeuge(G) {
   const S = G.$szene;
   THREE.ColorManagement.enabled = false;
   const PI = Math.PI;
+  // Lichtabschwächung wie im klassischen OpenGL (1/(1 + a·d)): Shader-Baustein von three.js einmalig erweitern.
+  // Findet sich die Stelle nicht (andere three.js-Fassung), bleibt setzeAbschwaechung ohne Wirkung.
+  const linearAbschwaechung = (() => {
+    const C = THREE.ShaderChunk, alt = 'float distanceFalloff = 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );';
+    if (!C || typeof C.lights_pars_begin !== 'string') return false;
+    if (C.lights_pars_begin.includes('/*w9k-linear*/')) return true;
+    if (!C.lights_pars_begin.includes(alt)) return false;
+    C.lights_pars_begin = C.lights_pars_begin.replace(alt,
+      '/*w9k-linear*/ float distanceFalloff = decayExponent < 0.0 ? 1.0 / ( 1.0 - decayExponent * lightDistance ) : 1.0 / max( pow( lightDistance, decayExponent ), 0.01 );');
+    return true;
+  })();
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0, 0, 0);
   const umgebung = new THREE.AmbientLight(0xffffff, 0.2 * PI); scene.add(umgebung);
@@ -112,8 +123,9 @@ export function erzeuge(G) {
         if (mesh.userData.v !== o.$v) {
           const L = o.$licht; mesh.userData.v = o.$v;
           mesh.position.set(o.$p[0], o.$p[1], o.$p[2]); mesh.color.setRGB(L.farbe[0], L.farbe[1], L.farbe[2]);
-          // Abschwächung k + l·d + q·d² → three.js kennt nur Reichweite/Abfall: lineare/quadratische Anteile grob übertragen
-          mesh.decay = L.abschw[2] > 0 ? 2 : L.abschw[1] > 0 ? 1 : 0; mesh.intensity = PI / Math.max(0.01, L.abschw[0]);
+          // Abschwächung a: Helligkeit · 1/(1 + a·d). three.js kennt nur d^-decay – ein negativer Wert für decay schaltet
+          // im angepassten Shader-Baustein (linearAbschwaechung) auf die lineare Formel um; 0 = keine Abschwächung.
+          mesh.decay = L.abschw > 0 && linearAbschwaechung ? -L.abschw : 0; mesh.intensity = PI;
           mesh.visible = o.$sichtbar;
         }
         if (o.$sichtbar) { lichter++; if (o.$licht.umgebung) umg = o.$licht.umgebung; }

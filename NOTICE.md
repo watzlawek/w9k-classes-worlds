@@ -59,7 +59,7 @@ Die Kurzfassung dieser Tabelle zeigen beide Apps unter *Hilfe → Lizenzen* (Dat
 | CodeMirror 5 (`core/vendor/codemirror/`) | Marijn Haverbeke und andere | MIT – `core/vendor/codemirror/LICENSE` |
 | JSZip (`core/vendor/jszip.min.js`) | Stuart Knightley und andere | MIT oder GPLv3 (hier: MIT) – `core/vendor/JSZIP-LICENSE.md` |
 | three.js r170 (`plugins/gloop/vendor/three.module.min.js`, Erweiterung GLOOP) | three.js authors | MIT – `plugins/gloop/vendor/LICENSE-three.txt` |
-| Schnittstelle der Erweiterung GLOOP (Klassen- und Methodennamen) | nach GLOOP 3.7 der QUA-LiS NRW (Volker Quade) | eigene Umsetzung ohne GLOOP-Code; Umsetzung unter GPL 3 oder später mit Classpath Exception |
+| Schnittstelle der Erweiterung GLOOP (Klassen-, Methoden- und Parameternamen, `plugins/gloop/gloop-referenz.js`) | nach der „Klassen- und Methodenübersicht“ zu GLOOP 3.7 der QUA-LiS NRW (Autor der Bibliothek: Volker Quade) | eigene Umsetzung ohne GLOOP-Code und ohne Texte der Originaldokumentation; Umsetzung und Erklärungen unter GPL 3 oder später mit Classpath Exception |
 | PDF.js (`core/vendor/pdfjs/`) | Mozilla Foundation | Apache License 2.0 – `core/vendor/pdfjs/LICENSE.txt` (mit GPLv3 vereinbar, nicht mit GPLv2); mitgelieferte Schriften: `core/vendor/pdfjs/standard_fonts/LICENSE_*` |
 
 Die Lizenzumstellung von „GPL v2 mit Classpath Exception“ auf GPL-3.0-or-later mit Classpath

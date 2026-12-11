@@ -20,61 +20,37 @@
     if (registriert) return; registriert = true;
     const { cls } = WG.types;
     const R = 'WG.gloop.';
-    const D3 = 'double,double,double';
-    /** Konstruktoren (x,y,z | GLVektor, …maße) jeweils ohne und mit Textur (String oder GLTextur) */
-    const ktor = masse => { const out = []; for (const p of [D3, 'GLVektor']) { const b = [p, ...masse].join(','); out.push(`(${b})`, `(${b},String)`, `(${b},GLTextur)`); } return out; };
-    const pos = n => [`void ${n}(${D3})`, `void ${n}(GLVektor)`];
-
-    cls('GLVektor', 'Object', { js: R + 'GLVektor', ctors: [`(${D3})`, '(GLVektor)', '(GLVektor,GLVektor)'], fields: ['double x', 'double y', 'double z'],
-      methods: ['void addiere(GLVektor)', 'void subtrahiere(GLVektor)', 'void multipliziere(double)', 'void normiere()', 'void skaliereAuf(double)', 'void rotiere(double,GLVektor)',
-        'double gibBetrag()', 'GLVektor gibKreuzprodukt(GLVektor)', 'double gibSkalarprodukt(GLVektor)', 'double gibX()', 'double gibY()', 'double gibZ()', 'String toString()', 'boolean equals(Object)'] });
-    cls('GLTextur', 'Object', { js: R + 'GLTextur', ctors: ['(String)'] });
+    // Die Signaturen stehen in gloop-referenz.js: „klassen“ = Übersicht GLOOP 3.7, „zusatz“/„zusatzKlassen“ = Zusätze von W9K Classes.
+    const REF = WG.gloop.REFERENZ || { klassen: {}, zusatz: {}, zusatzKlassen: {} };
+    // Sonderfälle beim Übersetzen: Sys.warte() ist ein Wartepunkt wie Thread.sleep (WG.types.SLEEP_CALLS, Compiler analyzeAsync)
+    const SONDER = { 'Sys.warte()': '$ASYNC_SLEEP', 'Sys.warte(int)': '$ASYNC_SLEEP', 'Sys.erstelleAusgabe(Object)': 'WG.gloop.Sys.erstelleAusgabe(rt.$str($1))' };
     const MAT = WG.gloop.MATERIAL_NAMEN || [];
-    cls('GLMaterial', 'Object', { js: R + 'GLMaterial', isFinal: true, fields: MAT.map(n => `static float[][] ${n} => WG.gloop.GLMaterial.${n}`) });
-
-    cls('GLObjekt', 'Object', { js: R + 'GLObjekt', isAbstract: true, methods: [
-      ...pos('setzePosition'), ...pos('verschiebe'), 'double gibX()', 'double gibY()', 'double gibZ()', 'GLVektor gibPosition()',
-      `void drehe(${D3})`, `void drehe(${D3},${D3})`, `void setzeDrehung(${D3})`, `void rotiere(double,${D3},${D3})`, 'void rotiere(double,GLVektor,GLVektor)',
-      'void skaliere(double)', `void skaliere(${D3})`, `void setzeSkalierung(${D3})`,
-      `void setzeFarbe(${D3})`, `void setzeGlanz(${D3},int)`, `void setzeSelbstleuchten(${D3})`, 'void setzeMaterial(float[][])',
-      'void setzeTextur(String)', 'void setzeTextur(GLTextur)', 'GLTextur gibTextur()', 'void setzeQualitaet(int)',
-      'void setzeSichtbarkeit(boolean)', 'boolean gibSichtbarkeit()', 'void loesche()', 'String toString()'] });
-    cls('GLKugel', 'GLObjekt', { js: R + 'GLKugel', ctors: ktor(['double']) });
-    cls('GLWuerfel', 'GLObjekt', { js: R + 'GLWuerfel', ctors: ktor(['double']) });
-    cls('GLQuader', 'GLObjekt', { js: R + 'GLQuader', ctors: ktor(['double', 'double', 'double']) });
-    cls('GLZylinder', 'GLObjekt', { js: R + 'GLZylinder', ctors: ktor(['double', 'double']) });
-    cls('GLKegel', 'GLObjekt', { js: R + 'GLKegel', ctors: ktor(['double', 'double']) });
-    cls('GLKegelstumpf', 'GLObjekt', { js: R + 'GLKegelstumpf', ctors: ktor(['double', 'double', 'double']) });
-    cls('GLTorus', 'GLObjekt', { js: R + 'GLTorus', ctors: ktor(['double', 'double']) });
-    cls('GLPrismoid', 'GLObjekt', { js: R + 'GLPrismoid', ctors: ktor(['double', 'double', 'int', 'double']), methods: ['void setzeMantelglaettung(boolean)'] });
-    cls('GLTafel', 'GLObjekt', { js: R + 'GLTafel', ctors: ktor(['double', 'double']), methods: ['void setzeText(String)', 'void setzeText(String,double)', 'String gibText()', `void setzeTextfarbe(${D3})`,
-      'void setzeAutodrehung(boolean)', 'void setzeKamerafixierung(boolean)', 'void setzeBeleuchtung(boolean)', 'void setzeFaecherung(boolean)'] });
-    cls('GLTerrain', 'GLObjekt', { js: R + 'GLTerrain', ctors: [`(${D3},String)`, '(GLVektor,String)', `(${D3},String,String)`, `(${D3},String,GLTextur)`],
-      methods: [`void setzeAbmessungen(${D3})`, 'void zeigeUnterseite(boolean)', 'void setzeHoehen(float[][])', 'double gibHoehe(double,double)'] });
-    cls('GLLicht', 'GLObjekt', { js: R + 'GLLicht', ctors: ['()', `(${D3})`, '(GLVektor)'],
-      methods: [`void setzeAbschwaechung(${D3})`, `void setzeHintergrundlicht(${D3})`, `void setzeGlanzlicht(${D3})`] });
-
-    const flaeche = [`void setzeFarbe(${D3})`, 'void setzeTextur(String)', 'void setzeTextur(GLTextur)', 'GLTextur gibTextur()', 'void setzeSichtbarkeit(boolean)', 'void loesche()'];
-    cls('GLBoden', 'Object', { js: R + 'GLBoden', ctors: ['()', '(String)', '(GLTextur)'], methods: flaeche });
-    cls('GLHimmel', 'Object', { js: R + 'GLHimmel', ctors: ['()', '(String)', '(GLTextur)'], methods: flaeche });
-    cls('GLNebel', 'Object', { js: R + 'GLNebel', ctors: ['()'], methods: [`void setzeFarbe(${D3})`, 'void setzeNebelbereich(double,double)', 'void loesche()'] });
-
-    const kam = { ctors: ['()', '(int,int)'], methods: ['void an()', 'void aus()', 'void erstelleEinzelbild()', 'void zeigeAchsen(boolean)', 'void zeigeFenster(boolean)',
-      'void setzeFensterposition(int,int)', 'void setzeStereomodus(boolean)', 'void setzeAugendistanz(double)', 'int gibBreite()', 'int gibHoehe()', 'void loesche()',
-      ...pos('setzePosition'), ...pos('setzeBlickpunkt'), ...pos('setzeScheitelrichtung'), ...pos('verschiebe'),
-      'double gibX()', 'double gibY()', 'double gibZ()', 'GLVektor gibPosition()', 'GLVektor gibBlickpunkt()', 'GLVektor gibBlickrichtung()',
-      'void vor(double)', `void rotiere(double,${D3},${D3})`, 'void rotiere(double,GLVektor,GLVektor)', 'void schwenkeHorizontal(double)', 'void schwenkeVertikal(double)'] };
-    cls('GLKamera', 'Object', { js: R + 'GLKamera', ...kam });
-    cls('GLSchwenkkamera', 'GLKamera', { js: R + 'GLSchwenkkamera', ctors: kam.ctors });
-    cls('GLEntwicklerkamera', 'GLSchwenkkamera', { js: R + 'GLEntwicklerkamera', ctors: kam.ctors });
-
-    const tasten = ['links', 'rechts', 'oben', 'unten', 'esc', 'enter', 'leertaste', 'tab', 'shift', 'strg', 'alt', 'backspace', 'entf', 'bildAuf', 'bildAb', 'pos1', 'ende', 'einfg',
-      ...Array.from({ length: 12 }, (_, i) => 'f' + (i + 1))];
-    cls('GLTastatur', 'Object', { js: R + 'GLTastatur', ctors: ['()'], methods: [...tasten.map(t => `boolean ${t}()`), 'boolean istGedrueckt(char)', 'boolean wurdeGedrueckt()', 'char gibZeichen()', 'void loeschePuffer()'] });
-    cls('GLMaus', 'Object', { js: R + 'GLMaus', ctors: ['()'], methods: ['int gibX()', 'int gibY()', 'boolean gedruecktLinks()', 'boolean gedruecktRechts()', 'boolean linksklick()', 'boolean rechtsklick()', 'boolean doppelklick()', 'boolean wirdBewegt()'] });
-    // Sys.warte() ist ein Wartepunkt wie Thread.sleep: Aufrufer werden zu Generatoren (WG.types.SLEEP_CALLS, Compiler analyzeAsync)
-    cls('Sys', 'Object', { js: R + 'Sys', isFinal: true, methods: ['static void warte() => $ASYNC_SLEEP', 'static void warte(int) => $ASYNC_SLEEP', 'static void beenden()',
-      'static void erstelleAusgabe(String)', 'static void erstelleAusgabe(Object) => WG.gloop.Sys.erstelleAusgabe(rt.$str($1))', 'static void erstelleAusgabe(String,String)', 'static GLObjekt gibObjekt(int,int)'] });
+    const FELDER = { GLVektor: ['double x', 'double y', 'double z'], GLMaterial: MAT.map(n => `static float[][] ${n} => WG.gloop.GLMaterial.${n}`) };
+    const namen = WG.gloop.$namen = {}, zusatz = WG.gloop.$zusatz = new Set();
+    /** "static void f(double pX, GLVektor pV)" → { stat, ret, name, typen, namen } (Konstruktor: ret === null) */
+    const lies = sig => {
+      const m = /^(static\s+)?(?:([\w\[\]]+)\s+)?(\w+)\((.*)\)$/.exec(sig.trim()); if (!m) throw new Error('GLOOP-Referenz: Signatur nicht lesbar: ' + sig);
+      const ps = m[4].trim() ? m[4].split(',').map(x => x.trim().split(/\s+/)) : [];
+      return { stat: !!m[1], ret: m[2] || null, name: m[3], typen: ps.map(x => x[0]), namen: ps.map(x => x[1] || '') };
+    };
+    const alle = Object.assign({}, REF.klassen, REF.zusatzKlassen);
+    // Oberklassen zuerst
+    const reihe = []; const lege = n => { if (reihe.includes(n) || !alle[n]) return; lege(alle[n].ober); reihe.push(n); };
+    for (const n of ['GLVektor', 'GLTextur', 'GLMaterial', ...Object.keys(alle)]) lege(n);
+    for (const n of reihe) {
+      const k = alle[n], ctors = [], methods = []; namen[n] = {};
+      const nimm = (sig, istZusatz) => {
+        const g = lies(sig), kurz = `${g.name}(${g.typen.join(',')})`;
+        namen[n][kurz] = g.namen; if (istZusatz) zusatz.add(n + '.' + kurz);
+        if (g.ret === null) ctors.push(`(${g.typen.join(',')})`);
+        else { const tpl = SONDER[n + '.' + kurz]; methods.push(`${g.stat ? 'static ' : ''}${g.ret} ${kurz}${tpl ? ' => ' + tpl : ''}`); }
+      };
+      const fremd = !!REF.zusatzKlassen[n];
+      for (const sig of k.signaturen) nimm(sig, fremd);
+      for (const sig of (REF.zusatz[n] || [])) nimm(sig, true);
+      if (fremd) zusatz.add(n);
+      cls(n, k.ober, { js: R + n, isAbstract: !!k.abstrakt, isFinal: !!k.final, ctors, methods, fields: FELDER[n] || [] });
+    }
     if (WG.types.SLEEP_CALLS) WG.types.SLEEP_CALLS.add('Sys.warte');
     // wie im Original vererbbar: class Ufo extends GLKugel, class MeineKamera extends GLSchwenkkamera …
     for (const n of KLASSEN) if (n !== 'Sys' && n !== 'GLMaterial' && WG.types.LIB[n]) WG.types.LIB[n].subclassable = true;
@@ -83,7 +59,23 @@
     const LP = WG.compilerCore && WG.compilerCore.LIB_PACKAGES;
     if (LP) for (const n of KLASSEN) LP[n] = [PKG];
     if (WG.UNSUPPORTED_LIB_TYPES) for (const n of KLASSEN) WG.UNSUPPORTED_LIB_TYPES.delete(n);
+    // Parameternamen und Kurztexte (gloop-doku.js) für Hilfe ▾ → GLOOP (Übersicht) und die Code-Vervollständigung
+    if (WG.gloop && WG.gloop.dokuAnmelden) WG.gloop.dokuAnmelden();
   }
+  /** Selbstprüfung (Browser-Konsole, Tests): WG.gloop.pruefe() → { klassen, signaturen, zusaetze, ohneUmsetzung, ohneText }.
+   *  ohneUmsetzung: angemeldete Methoden/Konstanten, zu denen in gloop-rt.js nichts existiert; ohneText: siehe gloop-doku.js. */
+  WG.gloop.pruefe = function () {
+    registriereTypen();
+    const REF = WG.gloop.REFERENZ || { klassen: {} }, ohne = [];
+    for (const n of KLASSEN) {
+      const lib = WG.types.LIB[n], js = WG.gloop[n]; if (!lib) { ohne.push(n + ' (nicht angemeldet)'); continue; }
+      if (typeof js !== 'function') { ohne.push(n + ' (Klasse fehlt in der Laufzeit)'); continue; }
+      for (const m of lib.methods) if (!m.template && typeof (m.isStatic ? js[m.name] : js.prototype[m.name]) !== 'function') ohne.push(n + '.' + m.name);
+      for (const f of Object.values(lib.fields)) if (f.isStatic && js[f.name] === undefined) ohne.push(n + '.' + f.name);
+    }
+    return { klassen: Object.keys(REF.klassen).length, signaturen: Object.values(REF.klassen).reduce((a, k) => a + k.signaturen.length, 0),
+      zusaetze: [...(WG.gloop.$zusatz || [])].sort(), ohneUmsetzung: ohne, ohneText: WG.gloop.dokuLuecken ? WG.gloop.dokuLuecken() : [] };
+  };
   /** ausgeschaltet: klare Meldung statt „Klasse nicht gefunden“ */
   function meldeAusgeschaltet() {
     if (registriert || !WG.UNSUPPORTED_LIB_TYPES) return;
@@ -484,6 +476,17 @@ target4.y=190
       'Eigene Umsetzung mit three.js (lokal, WebGL 2), Steuerkreuz fürs iPad, Beispielprojekt unter Projekt → Beispiele. Nur W9K Classes.',
     get defaultEnabled() { return perUrl; },
     init(app) { this.app = app; if (app.appKind === 'bluej') registriereTypen(); },
+    /** Hilfe ▾ → GLOOP (Übersicht): alle Klassen mit Konstruktoren, Methoden, Parameternamen und Kurztexten; dazu der Verweis auf das Original */
+    helpMenuItems(app) {
+      if (app.appKind !== 'bluej' || !registriert || !app.showApiDoc) return [];
+      const gruppen = WG.gloop.dokuGruppen ? WG.gloop.dokuGruppen() : null;
+      const klassen = gruppen ? gruppen.flatMap(g => g.classes) : KLASSEN;
+      const q = (WG.gloop.REFERENZ || {}).quelle || {};
+      const eintraege = [{ label: 'GLOOP (Übersicht)', action: () => app.showApiDoc('GLKugel', klassen, PKG + '.', 'GLOOP (3D, BETA) – Klassenübersicht', { inherited: true, groups: gruppen, note: WG.gloop.DOKU_HINWEIS }) }];
+      // maßgeblich ist das Original: Seite der QUA-LiS NRW mit der Dokumentation (öffnet in einem neuen Tab, nichts wird von dort geladen)
+      if (q.seite) eintraege.push({ label: 'GLOOP: Originaldokumentation (QUA-LiS NRW) ↗', action: () => window.open(q.seite, '_blank', 'noopener') });
+      return eintraege;
+    },
     /** Ausgeschaltet, aber das Projekt benutzt GLOOP: anbieten, die Erweiterung einzuschalten */
     offerWhenInactive(app, proj) {
       if (app.appKind !== 'bluej' || !nutztGloop(proj)) return;

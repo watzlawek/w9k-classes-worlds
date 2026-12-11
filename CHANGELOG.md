@@ -10,9 +10,43 @@ automatisch Teil der Release-Notizen auf GitHub.
 ## [Unveröffentlicht]
 
 ### Neu
+- KI-Werkstatt (BETA): **Bilderkennung.** Neue Bausteine „Bilder aus dem Projekt“ (Label aus Dateiname, Ordner oder Tabelle),
+  „Aufteilen“ für Bilder, „Bilder verändern“ (drehen, Rauschen, verdecken, Helligkeit, spiegeln, verschieben – auf Test- oder
+  Trainingsbilder, auch als zusätzliche Kopien zur Datenvermehrung) und „Pixel-Merkmale“ (N × N, Farbe oder Graustufen).
+  Netz, Entscheidungsbaum (bei Bildern mit Schwellenwerten) und k-nächste Nachbarn arbeiten mit Bildern wie mit Texten.
+  Anzeigen: Galerie, vorher/nachher, „So sieht das Modell das Bild“, Gewichtsbilder der Neuronen, Fehlertabelle mit Bildern.
+  Alles rechnet ganzzahlig und bitgleich zwischen Browsern; die Bilder verlassen das Gerät nicht.
+- KI-Werkstatt: Umschalter „Text | Bilder | alle“ über der Palette, *Pipeline ▾ → Neue Bildkette*.
+
+## [0.10.2] – 2026-12-01
+
+### Neu
 - README (GitHub-Startseite): Animation „Krater-Rover programmieren“ und Bildergalerie (W9K Classes, GLOOP, KI-Werkstatt, iPad).
   Die Bilder erzeugt `tools/quellcode/readme_bilder.py` automatisch aus der freien Kopie.
 - Erweiterung Gitea: eigene `plugins/gitea/README.md` (Menü, Einrichtung mit OAuth2-Anwendung und CORS, Vorlagen im Unterricht, Datenschutz).
+- Erweiterung GLOOP: **Hilfe ▾ → GLOOP (Übersicht)** mit allen 24 Klassen – Konstruktoren, eigene und geerbte Methoden, die Parameternamen
+  des Originals (`pX`, `pRadius` …) und ein Satz Erklärung je Methode (eigene Texte). Zusätze von W9K Classes und Abweichungen vom Original
+  sind gekennzeichnet. **Hilfe ▾ → GLOOP: Originaldokumentation (QUA-LiS NRW)** öffnet die Seite mit der offiziellen Dokumentation.
+- Erweiterung GLOOP: Die Schnittstelle ist gegen die „Klassen- und Methodenübersicht“ zu GLOOP 3.7 abgeglichen – alle 22 Klassen und
+  216 Signaturen sind umgesetzt. Neu sind dadurch: `Sys.erwarteEingabe()`, `GLTastatur.istGedrueckt()` ohne Parameter,
+  `GLKamera.gibBlickpunktX/Y/Z()` und `gibScheitelrichtung()`, `GLObjekt.setzeSkalierung(double)` und `drehe(…, GLVektor)`,
+  `GLTafel.setzeAutodrehung(boolean, int)`, bei `GLVektor` der Konstruktor mit sechs Zahlen, `drehe` und `rotiere` mit Zahlen.
+- `tools/gloop/abgleich.py` prüft die Schnittstelle gegen die Referenz (`plugins/gloop/gloop-referenz.js`), auch vor jedem Release.
+- Erweiterungen können Einträge ins Hilfe-Menü stellen (Hook `helpMenuItems`) und Bibliotheksklassen dokumentieren (`WG.apiDoc`).
+
+### Behoben
+- GLOOP, `rotiere` bei Körpern und Kameras: Die Achse wurde in der falschen Reihenfolge erwartet. Jetzt wie im Original zuerst der Ort
+  (Punkt, durch den die Achse geht), dann die Richtung. **Programme, die `rotiere` benutzen, bitte prüfen.**
+- GLOOP, `Sys.erstelleAusgabe(pT, pM)`: zuerst der Titel, dann die Meldung (war vertauscht).
+- GLOOP, falsche Parameter: `GLLicht.setzeAbschwaechung` hat einen Wert (vorher drei) und wirkt jetzt wie beschrieben,
+  `GLTafel.setzeFaecherung` erwartet eine ganze Zahl (vorher boolean), `Sys.gibObjekt` nimmt Kommazahlen.
+- Code-Vervollständigung für GLOOP: `kugel.` und `Sys.` zeigten die Methoden von String. Jetzt erscheinen die Methoden der Klasse
+  (samt geerbten, mit Parameternamen), auch für eigene Unterklassen wie `class Mond extends GLKugel`.
+- Die Vervollständigung liest Bibliotheksklassen erst bei Bedarf aus dem Register. Klassen von Erweiterungen und Klassen ohne feste
+  Vorschlagsliste (z. B. `Thread.`) bekommen damit passende Vorschläge statt einer allgemeinen Liste.
+
+### Geändert
+- Klassenübersichten (Hilfe ▾): Attribute wie `width` und `height` von `Dimension` stehen unter „Attribute“ statt unter „Konstanten“.
 
 ## [0.10.1] – 2026-11-29
 

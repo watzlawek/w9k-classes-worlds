@@ -114,3 +114,25 @@ html.dark .kiw-java.konflikt { background: #4d1f1f; color: #ffc9c9; }
 .kiw-betahinweis b { background: #f0a020; color: #222; padding: 0 4px; border-radius: 3px; font-size: 11px; }
 .kiw-betahinweis .wg-btn { margin-top: 6px; font-size: 12px; padding: 2px 8px; }
 html.dark .kiw-betahinweis { background: #3a2f10; border-color: #6b5420; color: #ffe39a; }
+/* Bilderkennung: Palette-Umschalter, Galerien, Modellansicht, Gewichtsbilder */
+.kiw-pumschalter { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+.kiw-pum { flex: 1; font: inherit; font-size: 12px; min-height: 30px; border: none; border-radius: 6px; background: none; color: var(--text); cursor: pointer; }
+.kiw-pum.aktiv { background: var(--accent); color: #fff; font-weight: 700; }
+.kiw-bild { image-rendering: pixelated; image-rendering: crisp-edges; border: 1px solid var(--border); border-radius: 3px; background: #fff; vertical-align: middle; }
+.kiw-galerien { display: flex; flex-direction: column; gap: 6px; margin: 6px 0; }
+.kiw-galerie { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.kiw-gtitel { width: 150px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.kiw-kachel { margin: 0; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; }
+.kiw-kachel figcaption { font-size: 11px; color: var(--muted); max-width: 90px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kiw-paare, .kiw-modellsicht, .kiw-gewichte { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+.kiw-paar { display: inline-flex; align-items: center; gap: 4px; }
+.kiw-paar > span, .kiw-pfeil { color: var(--muted); font-size: 18px; }
+.kiw-msicht { display: flex; flex-direction: column; gap: 3px; max-width: 200px; }
+.kiw-gewichte .kiw-kachel { gap: 3px; }
+.kiw-pfrage { display: inline-flex; align-items: center; gap: 4px; }
+.kiw-balken { position: relative; min-width: 120px; height: 16px; margin: 1px 0; background: #eef1f5; border-radius: 3px; overflow: hidden; }
+.kiw-balken > span { position: absolute; left: 0; top: 0; bottom: 0; background: #b7cdea; }
+.kiw-balken > small { position: relative; padding-left: 4px; font-size: 11px; line-height: 16px; white-space: nowrap; }
+html.dark .kiw-balken { background: #2a313c; }
+html.dark .kiw-balken > span { background: #34507a; }
+html.dark .kiw-bild { border-color: #4b5563; }

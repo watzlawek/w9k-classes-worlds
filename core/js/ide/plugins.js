@@ -6,6 +6,7 @@
  *   startupProject(app, project)      async – darf das Startprojekt ersetzen (Rückgabe: Projekt) oder null liefern (= Standard)
  *   topMenuItems(app)                 Elemente (Buttons) für die Menüleiste
  *   editMenuItems(app) / projectMenuItems(app)   Menüeinträge
+ *   helpMenuItems(app)                Einträge für Hilfe ▾ (z. B. Klassenübersicht der Erweiterung), nach den Einträgen der App
  *   beforeProjectSwitch(app, next)    async – false bricht den Projektwechsel ab
  *   afterProjectLoad(app, project)    nach dem Laden (und Kompilieren) eines Projekts
  *   onProjectSaved(app, project)      nach jedem Speichern (z. B. Änderungsanzeige)

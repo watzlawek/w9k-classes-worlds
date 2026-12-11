@@ -76,6 +76,7 @@
    */
   function exportOws(pl, erg, basis, titel) {
     const hinweise = [];
+    if (pl.nodes.some(n => ['daten-bilder', 'aufteilen-bild', 'bilder-veraendern', 'pixel-merkmale'].includes(n.typ))) throw new Error('Bildketten lassen sich nicht für Orange exportieren: Orange kann Bilder nur über das Add-on „Image Analytics“ mit vortrainierten Einbettungen verarbeiten – das rechnet nicht wie die Werkstatt.');
     const knoten = typ => pl.nodes.filter(n => n.typ === typ);
     const auf = knoten('aufteilen')[0], r = auf && erg && erg.get(auf.id);
     if (!r || !r.wert) throw new Error('Erst ▶ Ausführen: Der Export übernimmt die Trainings- und Testdaten aus dem Baustein „Aufteilen“.');

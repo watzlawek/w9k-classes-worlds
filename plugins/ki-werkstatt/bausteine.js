@@ -20,6 +20,8 @@
     TrainiertesModell: 'trainiertes Modell',
     Vorhersagen: 'erwartete und vorhergesagte Klassen',
     Bewertung: 'Konfusionsmatrix und Kennzahlen',
+    Bilddaten: 'Bilder mit Label (und ggf. Teil)',
+    GeteilteBilder: 'Trainings- und Testbilder',
   };
 
   /** Gruppen = die sieben Schritte des MensaBot-Blatts */
@@ -38,7 +40,7 @@
 
   const BAUSTEINE = {
     'daten-klasse': {
-      gruppe: 'daten', titel: 'Datensatz aus Klasse', ein: [], aus: 'Textdaten',
+      gruppe: 'daten', titel: 'Datensatz aus Klasse', ein: [], aus: 'Textdaten', kette: 'text',
       info: 'Liest Texte und Labels über statische Methoden einer Projektklasse (wie Datensatz im MensaBot). Das Projekt muss kompiliert sein.',
       param: [
         { key: 'klasse', label: 'Klasse', typ: 'text', std: 'Datensatz' },
@@ -49,17 +51,17 @@
       ],
     },
     'daten-csv': {
-      gruppe: 'daten', titel: 'CSV einfügen', ein: [], aus: 'Textdaten',
+      gruppe: 'daten', titel: 'CSV einfügen', ein: [], aus: 'Textdaten', kette: 'text',
       info: 'Spalten Text, Label und optional Teil (training/test). Trennzeichen Komma oder Semikolon, erste Zeile = Spaltennamen.',
       param: [{ key: 'csv', label: 'CSV-Daten', typ: 'textarea', std: 'Text;Label;Teil\nDie Lasagne war lecker.;positiv;training\nDas Essen war kalt.;negativ;training\nHeute gab es Nudeln.;neutral;training\nDie Pizza war super.;positiv;test\nDie Suppe war fade.;negativ;test\nEs gab Reis.;neutral;test' }],
     },
     annotieren: {
-      gruppe: 'daten', titel: 'Annotieren', ein: ['Textdaten'], einOptional: [true], aus: 'Textdaten',
+      gruppe: 'daten', titel: 'Annotieren', ein: ['Textdaten'], einOptional: [true], aus: 'Textdaten', kette: 'text',
       info: 'Eigene Sätze von Hand einer Klasse zuordnen (Annotation) und an die Daten anhängen. Regeln: positiv = überwiegend lobend · negativ = überwiegend kritisch · neutral = sachlich oder Lob und Kritik halten sich die Waage.',
       param: [{ key: 'zeilen', label: 'Eigene Sätze', typ: 'annotation', std: [] }],
     },
     aufteilen: {
-      gruppe: 'teilen', titel: 'Aufteilen', ein: ['Textdaten'], aus: 'GeteilteDaten',
+      gruppe: 'teilen', titel: 'Aufteilen', ein: ['Textdaten'], aus: 'GeteilteDaten', kette: 'text',
       info: 'Trennt Trainings- und Testdaten – entweder nach der Spalte „Teil“ oder zufällig (reproduzierbar über den Startwert).',
       param: [
         { key: 'modus', label: 'Aufteilung', typ: 'select', std: 'spalte', werte: [['spalte', 'nach Spalte „Teil“'], ['zufall', 'zufällig']] },
@@ -68,28 +70,72 @@
         { key: 'startwert', label: 'Startwert', typ: 'ganz', std: 42, nur: { modus: 'zufall' } },
       ],
     },
+    'daten-bilder': {
+      gruppe: 'daten', titel: 'Bilder aus dem Projekt', ein: [], aus: 'Bilddaten', kette: 'bild',
+      info: 'Liest die Bilder des Projekts. Die Klasse (das Label) steht im Dateinamen (stop_07.png → stop) oder im Ordnernamen (stop/07.png). Liegt ein Bild in einem Ordner „training“ oder „test“, legt das den Teil fest.',
+      param: [
+        { key: 'quelle', label: 'Label aus', typ: 'select', std: 'name', werte: [['name', 'Dateiname (stop_07.png → stop)'], ['ordner', 'Ordnername (stop/07.png → stop)'], ['csv', 'Zuordnungstabelle (CSV)']] },
+        { key: 'ordner', label: 'nur Bilder in diesem Ordner (leer = alle)', typ: 'text', std: '' },
+        { key: 'trenner', label: 'Trennzeichen im Dateinamen', typ: 'text', std: '_', nur: { quelle: 'name' } },
+        { key: 'csv', label: 'Zuordnung: Bild;Label;Teil (Teil optional)', typ: 'textarea', std: 'Bild;Label;Teil\n', nur: { quelle: 'csv' } },
+        { key: 'teilAusOrdner', label: 'Ordner „training“/„test“ legen den Teil fest', typ: 'bool', std: true },
+        { key: 'arbeitsgroesse', label: 'Arbeitsgröße (Pixel, 16–128)', typ: 'ganz', std: 64, min: 16, max: 128 },
+        { key: 'max', label: 'höchstens so viele Bilder', typ: 'ganz', std: 2000, min: 1, max: 5000 },
+      ],
+    },
+    'aufteilen-bild': {
+      gruppe: 'teilen', titel: 'Aufteilen', ein: ['Bilddaten'], aus: 'GeteilteBilder', kette: 'bild',
+      info: 'Trennt Trainings- und Testbilder – zufällig (reproduzierbar über den Startwert) oder nach den Ordnern „training“/„test“.',
+      param: [
+        { key: 'modus', label: 'Aufteilung', typ: 'select', std: 'zufall', werte: [['spalte', 'nach Ordner „training“/„test“'], ['zufall', 'zufällig']] },
+        { key: 'anteil', label: 'Anteil Testbilder', typ: 'zahl', std: 0.25, min: 0.05, max: 0.9, schritt: 0.05, nur: { modus: 'zufall' } },
+        { key: 'geschichtet', label: 'geschichtet (Klassenanteile gleich)', typ: 'bool', std: true, nur: { modus: 'zufall' } },
+        { key: 'startwert', label: 'Startwert', typ: 'ganz', std: 42, nur: { modus: 'zufall' } },
+      ],
+    },
+    'bilder-veraendern': {
+      gruppe: 'aufbereiten', titel: 'Bilder verändern', ein: ['GeteilteBilder'], aus: 'GeteilteBilder', kette: 'bild',
+      info: 'Dreht, verrauscht, verdeckt, verschiebt oder spiegelt Bilder oder ändert die Helligkeit – zufällig, aber wiederholbar (Startwert). Auf Testbilder angewandt zeigt das die Grenzen des Modells; als zusätzliche Kopien der Trainingsbilder (Datenvermehrung) macht es das Modell robuster.',
+      param: [
+        { key: 'art', label: 'Veränderung', typ: 'select', std: 'drehen', werte: [['drehen', 'drehen (Stärke = höchstens ± Grad)'], ['rauschen', 'Rauschen (Stärke = Anteil an 255)'], ['verdecken', 'verdecken (Stärke = Flächenanteil)'], ['helligkeit', 'Helligkeit (Stärke = höchstens ± Anteil)'], ['spiegeln', 'spiegeln (links ↔ rechts)'], ['verschieben', 'verschieben (Stärke = Anteil der Kante)']] },
+        { key: 'staerke', label: 'Stärke', typ: 'zahl', std: 15, min: 0, max: 180, schritt: 0.05 },
+        { key: 'auf', label: 'anwenden auf', typ: 'select', std: 'test', werte: [['test', 'Testbilder'], ['training', 'Trainingsbilder'], ['beide', 'beide']] },
+        { key: 'modus', label: 'Modus', typ: 'select', std: 'ersetzen', werte: [['ersetzen', 'Bilder ersetzen'], ['hinzufuegen', 'veränderte Kopien hinzufügen (Datenvermehrung)']] },
+        { key: 'kopien', label: 'Kopien je Bild (1–5)', typ: 'ganz', std: 1, min: 1, max: 5, nur: { modus: 'hinzufuegen' } },
+        { key: 'startwert', label: 'Startwert', typ: 'ganz', std: 42 },
+      ],
+    },
+    'pixel-merkmale': {
+      gruppe: 'aufbereiten', titel: 'Pixel-Merkmale', ein: ['GeteilteBilder'], aus: 'Merkmale', kette: 'bild',
+      info: 'Verkleinert jedes Bild auf N × N Pixel (Kastenfilter: Mittelwert der Pixel) und macht daraus einen Vektor – zeilenweise, je Pixel rot, grün, blau (oder ein Grauwert).',
+      param: [
+        { key: 'groesse', label: 'Kantenlänge N (4–32)', typ: 'ganz', std: 16, min: 4, max: 32 },
+        { key: 'farbe', label: 'Farbe', typ: 'select', std: 'rgb', werte: [['rgb', 'Farbe (3 Werte je Pixel)'], ['grau', 'Graustufen (1 Wert je Pixel)']] },
+        { key: 'normierung', label: 'Werte', typ: 'select', std: '0bis1', werte: [['0bis1', '0 bis 1 (Wert / 255)'], ['binaer', 'schwarz/weiß (0 oder 1, Schwelle 128)']] },
+      ],
+    },
     tokenisieren: {
-      gruppe: 'aufbereiten', titel: 'Tokenisieren', ein: ['GeteilteDaten'], aus: 'Tokens',
+      gruppe: 'aufbereiten', titel: 'Tokenisieren', ein: ['GeteilteDaten'], aus: 'Tokens', kette: 'text',
       info: 'R1: Kleinbuchstaben; ein Wort ist eine Folge aus a–z, ä, ö, ü, ß. Alle anderen Zeichen trennen und fallen weg.',
       param: [QUELLE('Woerterbuch.tokenisiere')],
     },
     stoppwoerter: {
-      gruppe: 'aufbereiten', titel: 'Stoppwörter', ein: ['Tokens'], aus: 'Tokens',
+      gruppe: 'aufbereiten', titel: 'Stoppwörter', ein: ['Tokens'], aus: 'Tokens', kette: 'text',
       info: 'Entfernt häufige Füllwörter. Achtung: „nicht“ oder „kein“ tragen die Wertung – sie gehören nicht auf die Liste.',
       param: [{ key: 'liste', label: 'Stoppwörter (durch Leerzeichen getrennt)', typ: 'textarea', std: K.STOPPWOERTER }],
     },
     stemming: {
-      gruppe: 'aufbereiten', titel: 'Stemming', ein: ['Tokens'], aus: 'Tokens',
+      gruppe: 'aufbereiten', titel: 'Stemming', ein: ['Tokens'], aus: 'Tokens', kette: 'text',
       info: 'Vereinheitlicht Wortformen: schneidet eine Endung ab (' + K.ENDUNGEN.join(', ') + '), wenn mindestens 3 Buchstaben bleiben. „unfreundliches“ → „unfreundlich“.',
       param: [],
     },
     bigramme: {
-      gruppe: 'aufbereiten', titel: 'Bigramme', ein: ['Tokens'], aus: 'Tokens',
+      gruppe: 'aufbereiten', titel: 'Bigramme', ein: ['Tokens'], aus: 'Tokens', kette: 'text',
       info: 'Wortpaare als zusätzliche Merkmale: „nicht lecker“ → nicht_lecker. So bleibt ein Teil der Reihenfolge erhalten.',
       param: [{ key: 'einzeln', label: 'Einzelwörter behalten', typ: 'bool', std: true }],
     },
     bow: {
-      gruppe: 'aufbereiten', titel: 'Bag of Words', ein: ['Tokens'], aus: 'Merkmale',
+      gruppe: 'aufbereiten', titel: 'Bag of Words', ein: ['Tokens'], aus: 'Merkmale', kette: 'text',
       info: 'R2/R3: Das Wörterbuch entsteht nur aus den Trainingsdaten (sonst Datenleck). Jedes Wort wird eine Stelle im Merkmalsvektor.',
       param: [{ key: 'modus', label: 'Werte', typ: 'select', std: 'binaer', werte: [['binaer', 'binär (0/1, wie R3)'], ['anzahl', 'Häufigkeit']] }, QUELLE('Klasse Woerterbuch')],
     },
@@ -165,6 +211,26 @@
     };
   }
 
+  /** Bildkette: Bilder → Aufteilen → Pixel-Merkmale → Trainieren (Netz) → Testen → Bewerten */
+  function standardBildPipeline() {
+    const n = (id, typ, x, y, p) => ({ id, typ, x, y, p: Object.assign(std(typ), p || {}) });
+    return {
+      version: 1,
+      nodes: [
+        n('d', 'daten-bilder', 20, 30), n('a', 'aufteilen-bild', 230, 30), n('px', 'pixel-merkmale', 440, 30),
+        n('m', 'netz', 20, 210, { verdeckt: 16, lernrate: 0.1, durchlaeufe: 200 }), n('tr', 'trainieren', 230, 210), n('te', 'testen', 440, 210), n('q', 'bewerten', 650, 210),
+      ],
+      edges: [
+        { von: 'd', nach: 'a', port: 0 }, { von: 'a', nach: 'px', port: 0 }, { von: 'px', nach: 'tr', port: 0 },
+        { von: 'm', nach: 'tr', port: 1 }, { von: 'tr', nach: 'te', port: 0 }, { von: 'te', nach: 'q', port: 0 },
+      ],
+    };
+  }
+  /** Standard-Stärke je Veränderung (wird beim Wechsel der Art gesetzt) */
+  const STAERKE_STD = { drehen: 15, rauschen: 0.1, verdecken: 0.2, helligkeit: 0.3, spiegeln: 0, verschieben: 0.1 };
+  const istBildBaustein = typ => !!(BAUSTEINE[typ] && BAUSTEINE[typ].kette === 'bild');
+  const BILD_NICHT_JAVA = 'Bildketten lassen sich (noch) nicht als Java exportieren – die MensaBot-Klassen kennen keine Bilder.';
+
   /** Pipeline aus Datei lesen und reparieren (unbekannte Bausteine/Verbindungen fallen weg, fehlende Parameter = Standard) */
   function normalisiere(pl) {
     const out = { version: 1, nodes: [], edges: [] };
@@ -203,13 +269,30 @@
   }
 
   /** Hinweise zur Pipeline – didaktische Warnungen, keine Fehler */
-  function hinweise(pl) {
+  function hinweise(pl, erg) {
     const out = [];
+    const quelleVon = (id, port) => { const e = pl.edges.find(x => x.nach === id && x.port === port); return e ? pl.nodes.find(n => n.id === e.von) : null; };
     for (const n of pl.nodes) {
       const d = BAUSTEINE[n.typ];
       const fehlend = d.ein.map((t, i) => (d.einOptional && d.einOptional[i]) || pl.edges.some(e => e.nach === n.id && e.port === i) ? null : t).filter(Boolean);
       if (fehlend.length) out.push({ id: n.id, text: `„${d.titel}“: Eingang ${fehlend.join(', ')} ist nicht verbunden.` });
       if (n.typ === 'stoppwoerter' && /(^|\s)(nicht|kein|keine|nie)(\s|$)/i.test(n.p.liste)) out.push({ id: n.id, text: '„Stoppwörter“: Die Liste enthält ein Wort wie „nicht“ – dann geht die Verneinung verloren.' });
+      if (n.typ === 'bilder-veraendern' && n.p.modus === 'hinzufuegen' && n.p.auf !== 'training') out.push({ id: n.id, text: '„Bilder verändern“: Testdaten zu vermehren verfälscht die Bewertung – Kopien nur zu den Trainingsbildern hinzufügen.' });
+      if (n.typ === 'trainieren') {
+        const m = quelleVon(n.id, 0), mo = quelleVon(n.id, 1);
+        if (m && m.typ === 'pixel-merkmale' && mo && mo.typ === 'netz' && +mo.p.lernrate > 0.2) {
+          const N = +m.p.groesse, k = m.p.farbe === 'grau' ? 1 : 3;
+          out.push({ id: mo.id, text: `„Neuronales Netz“: Bei vielen Eingaben (hier ${N}·${N}·${k} = ${N * N * k}) sättigen die Neuronen schnell – Lernrate 0,05 bis 0,1 versuchen.` });
+        }
+      }
+      const r = erg && erg.get && erg.get(n.id);
+      if (n.typ === 'daten-bilder' && r && r.wert) {
+        const f = r.wert.formate || {};
+        if ((f.jpg || 0) + (f.webp || 0) + (f.andere || 0) > 0) out.push({ id: n.id, text: '„Bilder aus dem Projekt“: JPEG-Bilder werden nicht in jedem Browser gleich dekodiert – für vergleichbare Ergebnisse PNG verwenden.' });
+        const anz = new Map(); for (const l of r.wert.labels) anz.set(l, (anz.get(l) || 0) + 1);
+        const z = [...anz.values()];
+        if (z.length > 1 && Math.max(...z) > 3 * Math.min(...z)) out.push({ id: n.id, text: '„Bilder aus dem Projekt“: Die Klassen sind ungleich groß – die Genauigkeit allein ist dann wenig aussagekräftig (Präzision/Sensitivität ansehen).' });
+      }
     }
     return out;
   }
@@ -291,17 +374,84 @@
       return { texte: basis.texte.concat(z.map(r => r.text.trim())), labels: basis.labels.concat(z.map(r => r.label)), teil: teilBasis.concat(z.map(r => r.teil)), quelle: basis.quelle || 'annotation', eigene: z.length };
     },
     async aufteilen(p, [d]) {
-      let tr, te;
-      if (p.modus === 'spalte') {
-        if (!d.teil) throw new Error('Die Daten haben keine Spalte „Teil“ – Aufteilung „zufällig“ wählen');
-        tr = []; te = []; d.teil.forEach((t, i) => (t === 'test' ? te : t === 'training' ? tr : []).push(i));
-      } else {
-        const r = K.teileAuf(d.labels, +p.anteil, !!p.geschichtet, +p.startwert); tr = r.training; te = r.test;
-      }
-      if (!tr.length) throw new Error('Keine Trainingsdaten');
-      if (!te.length) throw new Error('Keine Testdaten');
+      const { tr, te } = teilIndizes(p, d, 'Die Daten haben keine Spalte „Teil“ – Aufteilung „zufällig“ wählen');
       const teil = idx => ({ texte: idx.map(i => d.texte[i]), labels: idx.map(i => d.labels[i]) });
       return { training: teil(tr), test: teil(te), klassen: klassenAus(tr.map(i => d.labels[i])) };
+    },
+    async 'daten-bilder'(p, _, ctx, id) {
+      if (!ctx.ladeBilder || !ctx.dekodiere) throw new Error('Bilder lassen sich nur in W9K Classes lesen (kein Projekt verfügbar)');
+      const ordner = String(p.ordner || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+      let liste = (await ctx.ladeBilder({ ordner })).filter(b => !ordner || b.pfad === ordner || b.pfad.startsWith(ordner + '/'));
+      liste.sort((a, b) => (a.pfad < b.pfad ? -1 : a.pfad > b.pfad ? 1 : 0));
+      if (!liste.length) throw new Error(ordner ? `Keine Bilder im Ordner „${ordner}“ gefunden` : 'Keine Bilder im Projekt gefunden (PNG, JPEG, GIF, BMP, WebP – direkt im Projektordner oder in Unterordnern)');
+      const max = Math.max(1, Math.trunc(+p.max) || 2000);
+      const N = Math.trunc(+p.arbeitsgroesse);
+      if (!(N >= 16 && N <= 128)) throw new Error('Arbeitsgröße: ganze Zahl von 16 bis 128');
+      const zuord = p.quelle === 'csv' ? csvZuordnung(p.csv) : null;
+      const namen = [], labels = [], teil = [], bilder = [], ohne = [], formate = {};
+      let mitTeil = false;
+      for (const b of liste) {
+        const teile = b.pfad.split('/'), datei = teile.pop();
+        let label = '', t = '';
+        if (p.teilAusOrdner) { const o = teile.map(x => x.toLowerCase()); if (o.includes('test')) t = 'test'; else if (o.includes('training')) t = 'training'; }
+        const ordnerOhneTeil = p.teilAusOrdner ? teile.filter(x => !/^(training|test)$/i.test(x)) : teile;
+        if (p.quelle === 'ordner') label = ordnerOhneTeil.length ? ordnerOhneTeil[ordnerOhneTeil.length - 1] : '';
+        else if (p.quelle === 'csv') { const z = zuord.get(b.pfad) || zuord.get(datei); if (z) { label = z.label; if (z.teil) t = z.teil; } }
+        else label = labelAusName(datei, p.trenner);
+        if (!label) { ohne.push(b.pfad); continue; }
+        if (namen.length >= max) continue;
+        namen.push(b.pfad); labels.push(label); teil.push(t); if (t) mitTeil = true;
+        const ext = (/\.([a-z]+)$/i.exec(datei) || [, ''])[1].toLowerCase(), f = ext === 'png' ? 'png' : /^jpe?g$/.test(ext) ? 'jpg' : ext === 'webp' ? 'webp' : 'andere';
+        formate[f] = (formate[f] || 0) + 1;
+        bilder.push(b);
+      }
+      if (ohne.length) throw new Error(`${ohne.length} Bild${ohne.length > 1 ? 'er' : ''} ohne erkennbares Label, z. B. ${ohne.slice(0, 3).join(', ')}` + (p.quelle === 'name' ? ` – der Dateiname braucht die Form <klasse>${p.trenner || '_'}<nummer>.png` : p.quelle === 'ordner' ? ' – die Bilder müssen in einem Ordner liegen, der wie die Klasse heißt' : ' – in der Zuordnungstabelle fehlt das Bild'));
+      if (new Set(labels).size < 2) throw new Error(`Nur eine Klasse gefunden (${labels[0]}) – es braucht mindestens 2 Klassen`);
+      const fertig = [];
+      for (let i = 0; i < bilder.length; i++) {
+        let roh;
+        try { roh = await ctx.dekodiere(bilder[i].dataURL); } catch (e) { throw new Error(`Bild ${namen[i]} lässt sich nicht dekodieren` + (e && e.message ? ': ' + e.message : '')); }
+        const q = K.quadratisch(K.rgbaZuRgb(roh.rgba, roh.w, roh.h));
+        fertig.push(K.verkleinere(q, Math.min(q.w, N)));
+        if (ctx.abbruch && ctx.abbruch()) throw new Error('abgebrochen');
+        if (ctx.onFortschritt && (i % 10 === 9)) { ctx.onFortschritt(id, (i + 1) / bilder.length); await pause(); }
+      }
+      // alle Bilder gleich groß (kleine Bilder werden nicht vergrößert – dann gilt die kleinste Kante)
+      const n = Math.min(...fertig.map(b => b.w));
+      const gleich = fertig.map(b => (b.w === n ? b : K.verkleinere(b, n)));
+      return { art: 'bild', namen, texte: namen.slice(), labels, teil: mitTeil ? teil : null, bilder: gleich, groesse: n, quelle: 'bilder', formate };
+    },
+    async 'aufteilen-bild'(p, [d]) {
+      const { tr, te } = teilIndizes(p, d, 'Die Bilder liegen nicht in Ordnern „training“/„test“ – Aufteilung „zufällig“ wählen');
+      const teil = idx => ({ namen: idx.map(i => d.namen[i]), texte: idx.map(i => d.namen[i]), labels: idx.map(i => d.labels[i]), bilder: idx.map(i => d.bilder[i]) });
+      return { art: 'bild', training: teil(tr), test: teil(te), klassen: klassenAus(tr.map(i => d.labels[i])), groesse: d.groesse };
+    },
+    async 'bilder-veraendern'(p, [g]) {
+      const art = p.art, st = +p.staerke, kopien = Math.trunc(+p.kopien) || 1;
+      if (!(st >= 0)) throw new Error('Stärke: Zahl ab 0');
+      if (art !== 'drehen' && art !== 'spiegeln' && st > 1) throw new Error('Stärke: bei dieser Veränderung ein Anteil von 0 bis 1');
+      if (p.modus === 'hinzufuegen' && !(kopien >= 1 && kopien <= 5)) throw new Error('Kopien je Bild: 1 bis 5');
+      const r = new K.JavaRandom(Math.trunc(+p.startwert) || 0), paare = [];
+      const bezeichnung = { drehen: 'gedreht', rauschen: 'verrauscht', verdecken: 'verdeckt', helligkeit: 'Helligkeit', spiegeln: 'gespiegelt', verschieben: 'verschoben' }[art] || art;
+      const bearbeite = s => {
+        const out = { namen: s.namen.slice(), texte: s.texte.slice(), labels: s.labels.slice(), bilder: s.bilder.slice() };
+        if (p.modus === 'hinzufuegen') {
+          s.bilder.forEach((b, i) => { for (let c = 1; c <= kopien; c++) { const v = K.veraendere(b, art, r, st); const nm = `${s.namen[i]} (${bezeichnung} ${c})`; out.namen.push(nm); out.texte.push(nm); out.labels.push(s.labels[i]); out.bilder.push(v); if (paare.length < 8) paare.push({ name: nm, vorher: b, nachher: v }); } });
+        } else {
+          s.bilder.forEach((b, i) => { const v = K.veraendere(b, art, r, st); out.bilder[i] = v; if (paare.length < 8) paare.push({ name: s.namen[i], vorher: b, nachher: v }); });
+        }
+        return out;
+      };
+      const tr = p.auf === 'test' ? g.training : bearbeite(g.training);
+      const te = p.auf === 'training' ? g.test : bearbeite(g.test);
+      return { art: 'bild', training: tr, test: te, klassen: g.klassen, groesse: g.groesse, paare, veraenderung: { art, staerke: st, auf: p.auf, modus: p.modus } };
+    },
+    async 'pixel-merkmale'(p, [g]) {
+      const N = Math.trunc(+p.groesse);
+      if (!(N >= 4 && N <= 32)) throw new Error('Kantenlänge N: ganze Zahl von 4 bis 32');
+      const namen = K.pixelNamen(N, p.farbe), wb = new K.Woerterbuch(); wb.fuegeHinzu(namen);
+      const m = s => Object.assign({}, s, { x: s.bilder.map(b => K.pixelVektor(b, N, p.farbe, p.normierung)) });
+      return { art: 'bild', training: m(g.training), test: m(g.test), klassen: g.klassen, bild: { n: N, kanaele: p.farbe === 'grau' ? 1 : 3, farbe: p.farbe, normierung: p.normierung }, merkmalNamen: namen, woerterbuch: wb, schritte: [] };
     },
     async tokenisieren(p, [g], ctx) {
       const tok = p.quelle === 'projekt' ? (t => { const a = ctx.projekt.statisch('Woerterbuch', 'tokenisiere', [t]); if (!Array.isArray(a)) throw new Error('tokenisiere liefert kein Array'); return a.map(String); }) : K.tokenisiere;
@@ -351,7 +501,8 @@
       const nk = m.klassen.length, y = m.training.labels.map(l => K.klassenNummer(l, m.klassen));
       const basis = { art: cfg.art, merkmale: m, cfg };
       if (cfg.art === 'baum') {
-        const baum = K.baueBaum(m.training.x, y, nk, cfg.maxTiefe, cfg.minBlatt);
+        const schwellen = m.art === 'bild' && m.bild && m.bild.normierung !== 'binaer';
+        const baum = schwellen ? K.baueBaumSchwellen(m.training.x, y, nk, cfg.maxTiefe, cfg.minBlatt) : K.baueBaum(m.training.x, y, nk, cfg.maxTiefe, cfg.minBlatt);
         return Object.assign(basis, { baum, ausgabe: x => { const b = K.baumBlatt(baum, x); return b.verteilung.map(c => c / b.n); }, klasse: x => K.baumBlatt(baum, x).klasse, beschreibung: `${K.baumKnoten(baum)} Knoten, Tiefe ${K.baumTiefe(baum)}` });
       }
       if (cfg.art === 'knn') {
@@ -398,7 +549,9 @@
       const klasse = (x, a) => projekt ? Number(ctx.projekt.statisch('Klassifikator', 'gibKlasse', [ctx.projekt.arr('double', a)])) : t.klasse ? t.klasse(x) : K.gibKlasse(a);
       const vorher = s => s.x.map(x => { const a = t.ausgabe(x); return { ausgabe: a, klasse: klasse(x, a) }; });
       const te = vorher(m.test);
-      const res = { klassen: k, art: t.art, test: m.test.texte.map((txt, i) => ({ text: txt, tokens: m.test.tokens ? m.test.tokens[i] : K.tokenisiere(txt), erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), woerterbuch: m.woerterbuch };
+      const res = m.art === 'bild'
+        ? { klassen: k, art: t.art, bildKette: true, bild: m.bild, test: m.test.namen.map((nm, i) => ({ text: nm, name: nm, bildIndex: i, erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), testBilder: m.test.bilder, woerterbuch: m.woerterbuch }
+        : { klassen: k, art: t.art, test: m.test.texte.map((txt, i) => ({ text: txt, tokens: m.test.tokens ? m.test.tokens[i] : K.tokenisiere(txt), erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), woerterbuch: m.woerterbuch };
       if (p.training) { const tr = vorher(m.training); res.trainingRichtig = tr.filter((x, i) => x.klasse === K.klassenNummer(m.training.labels[i], k)).length; res.trainingGesamt = tr.length; }
       return res;
     },
@@ -419,6 +572,34 @@
       return { klassen: v.klassen, bewertung: B, vorhersagen: v };
     },
   };
+  /** Indizes für Training und Test – gemeinsam für „Aufteilen“ (Text) und „Aufteilen“ (Bilder) */
+  function teilIndizes(p, d, ohneTeil) {
+    let tr, te;
+    if (p.modus === 'spalte') {
+      if (!d.teil) throw new Error(ohneTeil);
+      tr = []; te = []; d.teil.forEach((t, i) => (t === 'test' ? te : t === 'training' ? tr : []).push(i));
+    } else {
+      const r = K.teileAuf(d.labels, +p.anteil, !!p.geschichtet, +p.startwert); tr = r.training; te = r.test;
+    }
+    if (!tr.length) throw new Error('Keine Trainingsdaten');
+    if (!te.length) throw new Error('Keine Testdaten');
+    return { tr, te };
+  }
+  /** Label aus dem Dateinamen: Teil vor dem ersten Trenner (ohne Endung); ohne Trenner: Ziffern (und Trennzeichen) am Ende abschneiden */
+  function labelAusName(datei, trenner) {
+    const ohneEndung = datei.replace(/\.[^.]+$/, ''), t = String(trenner === undefined ? '_' : trenner);
+    if (t && ohneEndung.includes(t)) return ohneEndung.slice(0, ohneEndung.indexOf(t)).trim();
+    return ohneEndung.replace(/[\d\s_\-.]+$/, '').trim();
+  }
+  /** Zuordnungstabelle Bild;Label;Teil → Map Bild → {label, teil} */
+  function csvZuordnung(text) {
+    const rows = K.parseCSV(text); const out = new Map();
+    if (!rows.length) return out;
+    const kopf = rows[0].map(x => x.trim().toLowerCase());
+    const iB = kopf.indexOf('bild') >= 0 ? kopf.indexOf('bild') : 0, iL = kopf.indexOf('label') >= 0 ? kopf.indexOf('label') : 1, iT = kopf.indexOf('teil');
+    for (const r of rows.slice(1)) { const b = (r[iB] || '').trim().replace(/\\/g, '/'); if (b) out.set(b, { label: (r[iL] || '').trim(), teil: iT >= 0 ? (r[iT] || '').trim().toLowerCase() : '' }); }
+    return out;
+  }
   function schritt(g, info, f) {
     const t = s => Object.assign({}, s, { tokens: s.tokens.map(f) });
     return { training: t(g.training), test: t(g.test), klassen: g.klassen, schritte: g.schritte.concat([info]) };
@@ -428,6 +609,7 @@
   /** Folgt den Verbindungen von der Datenquelle bis Testen/Bewerten. → { probleme, kette } */
   function exportPruefen(pl, meta, art) {
     const probleme = [], kette = { vorverarbeitung: [] };
+    if (pl.nodes.some(n => istBildBaustein(n.typ))) return { probleme: [BILD_NICHT_JAVA], kette };
     const nach = id => pl.edges.filter(e => e.von === id);
     const knoten = id => pl.nodes.find(n => n.id === id);
     const quellen = pl.nodes.filter(n => n.typ === 'daten-klasse' || n.typ === 'daten-csv');
@@ -682,5 +864,5 @@
     return { src, zahlen, kompakt };
   }
 
-  return { TYPEN, GRUPPEN, BAUSTEINE, PROJEKT, nutztProjekt, projektPruefen, std, standardPipeline, normalisiere, pruefeVerbindung, hinweise, fuehreAus, exportPruefen, erzeugeJava, erzeugeModellJava, ausJavaLesen, MARKE };
+  return { TYPEN, GRUPPEN, BAUSTEINE, PROJEKT, nutztProjekt, projektPruefen, std, standardPipeline, standardBildPipeline, STAERKE_STD, istBildBaustein, BILD_NICHT_JAVA, labelAusName, normalisiere, pruefeVerbindung, hinweise, fuehreAus, exportPruefen, erzeugeJava, erzeugeModellJava, ausJavaLesen, MARKE };
 });

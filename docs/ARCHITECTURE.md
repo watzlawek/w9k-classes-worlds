@@ -109,7 +109,7 @@ flowchart TB
 
 **Ladereihenfolge** (siehe `bluej.html`/`index.html`): Vendor → `core/data/icons` und Beispieldaten → `java/lexer, parser, types` →
 `awt/awt-types` → `java/rt, threads` → `net/net-types, net` → `awt/awt, swing` → `java/compiler-*` → `java/runner` →
-(Greenfoot: `image, world, greenfoot`) → `ide/project, ui, plugins, javadoc, autolayout, scopes, colors, worksheet, editor, base-app` →
+(Greenfoot: `image, world, greenfoot`) → `ide/project, ui, plugins, javadoc, apidoc, autolayout, scopes, colors, worksheet, editor, base-app` →
 `plugins/gitea/config, gitea` → App-Skripte.
 Jede Datei ist eine IIFE, die genau ihre Teile an `window.WG` hängt (`WG.parseJava`, `WG.compileJava`, `WG.rt`, `WG.BaseApp` …).
 
@@ -351,6 +351,10 @@ flowchart TB
   nur einen Ausschnitt rendert und diese Ebene um `display.viewOffset` verschiebt, wird die Blockebene bei jedem Viewport-Wechsel
   sofort um denselben Betrag zurückgesetzt (`syncOffset`).
 * **Auto-Layout** (`autolayout.js`): eigene Einrückungslogik im BlueJ-Stil (nicht CodeMirrors „smart indent“), testbar ohne Browser.
+* **Klassenübersicht und Vervollständigung** (`apidoc.js`): `WG.apiDoc` ergänzt die Signaturen aus `WG.types.LIB` um Parameternamen und
+  Kurztexte (`register`), liefert Beschreibungen für `BaseApp.showApiDoc` (`describe`, auf Wunsch mit geerbten Methoden) und Vorschläge für
+  den Editor (`completions`, `returnType`). Gelesen wird erst bei Bedarf – Klassen später angemeldeter Erweiterungen sind dabei.
+  Klassen mit fester Vorschlagsliste (`WG.COMPLETIONS`) behalten diese.
 
 ### 5.4 Arbeitsblätter und Projektdateien (`worksheet.js`)
 
@@ -441,6 +445,7 @@ Hooks aufgerufen. Der Kern kennt kein konkretes Plugin; Fehler eines Plugins wer
 | `startupProject(app, proj)` | darf das Startprojekt ersetzen |
 | `topMenuItems(app)` | Knöpfe in der Menüleiste |
 | `projectMenuItems` / `editMenuItems` | Menüeinträge |
+| `helpMenuItems(app)` | Einträge für *Hilfe ▾*, z. B. die Klassenübersicht einer Erweiterung (`showApiDoc`) |
 | `beforeProjectSwitch(app, next)` | async, `false` bricht den Wechsel ab (z. B. ungesicherte Änderungen) |
 | `afterProjectLoad(app, proj)` | nach Laden und Kompilieren |
 | `onProjectSaved(app, proj)` | nach jedem Speichern |
@@ -547,6 +552,10 @@ wird nur für *ausgeschaltete* Erweiterungen aufgerufen und darf anbieten, sich 
 ### 6.5 GLOOP (3D) (`plugins/gloop`, nur W9K Classes) – BETA
 
 Erstes Bibliotheksmodul als Erweiterung, in einer schlanken Form von 6.3 (ohne Feld `library`, ohne Nachladen beim Übersetzen):
+* **Schnittstelle als Daten:** `gloop-referenz.js` enthält alle Signaturen mit Parameternamen – Block `klassen` nach der Klassen- und
+  Methodenübersicht zu GLOOP 3.7 (22 Klassen, 216 Signaturen), Block `zusatz` für eigene Zusätze; keine Beschreibungstexte. `gloop.js`
+  meldet daraus die Typen an, `gloop-doku.js` nimmt die Parameternamen und kennzeichnet Zusätze. `tools/gloop/abgleich.py` prüft Referenz,
+  Laufzeit und Texte gegeneinander (auch in `deploy.sh --release`), `WG.gloop.pruefe()` zur Laufzeit.
 * **Typen:** `gloop.js` registriert die Signaturen erst in `init(app)`, also nur bei eingeschalteter Erweiterung. Paket `GLOOP` in
   `WG.compilerCore.LIB_PACKAGES` (für „Imports wie in Java prüfen“: `import GLOOP.*;`). Ausgeschaltet stehen die Klassen in
   `WG.UNSUPPORTED_LIB_TYPES` mit dem Hinweis auf *Bearbeiten → Erweiterungen…*; `offerWhenInactive` bietet das Einschalten an

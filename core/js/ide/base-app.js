@@ -734,7 +734,8 @@
       const andere = this.appKind === 'greenfoot'
         ? { label: '🗂 W9K Classes öffnen (Klassen und Objekte)', url: (I.apps || {}).classes || 'bluej.html' }
         : { label: '🌍 W9K Worlds öffnen (Welten und Akteure)', url: (I.apps || {}).worlds || 'index.html' };
-      ui.showMenu([...this.helpMenuItems(), '-', { label: andere.label, action: seite(andere.url) }, '-', { label: 'Lizenzen', action: () => this.licensesDialog() },
+      const ausErweiterungen = WG.plugins.call(this, 'helpMenuItems').flat().filter(Boolean);
+      ui.showMenu([...this.helpMenuItems(), ...ausErweiterungen, '-', { label: andere.label, action: seite(andere.url) }, '-', { label: 'Lizenzen', action: () => this.licensesDialog() },
         I.impressum ? { label: 'Impressum', action: seite(I.impressum) } : null, I.datenschutz ? { label: 'Datenschutz', action: seite(I.datenschutz) } : null,
         I.github ? { label: 'Quelltext auf GitHub', action: seite(I.github) } : null,
         { label: 'Über ' + this.appName, action: () => this.aboutDialog() }].filter(Boolean), 0, 0, anchor);
@@ -866,20 +867,33 @@
       if (this.wsBtn) { this.wsBtn.style.display = ls.length ? '' : 'none'; this.wsBtn.textContent = ls.length > 1 ? '📄 Arbeitsblätter ▾' : '📄 Arbeitsblatt'; this.wsBtn.title = ls.map(l => l.target).join('\n'); }
       if (this.renderDiagram) this.renderDiagram();
     }
-    showApiDoc(cls, order, pkg, title) {
-      const LIB = WG.types.LIB; const t = WG.compilerCore.t;
+    /** Klassenübersicht einer Bibliothek (Hilfe ▾). Signaturen aus WG.types.LIB; Parameternamen und Texte aus WG.apiDoc, soweit vorhanden.
+     *  order: Klassen in Anzeigereihenfolge. opts: { inherited: geerbte Methoden zeigen, groups: [{ label, classes }] für die Auswahl,
+     *  note: Hinweistext über der Auswahl } */
+    showApiDoc(cls, order, pkg, title, opts) {
+      opts = opts || {};
       const body = h('div', { class: 'wg-api' });
-      const sel = h('select', { class: 'wg-input', onChange: () => show(sel.value) }, order.map(n => h('option', { value: n, selected: n === cls }, n)));
+      const option = n => h('option', { value: n, selected: n === cls }, n);
+      const sel = h('select', { class: 'wg-input', onChange: () => show(sel.value) },
+        opts.groups ? opts.groups.map(g => h('optgroup', { label: g.label }, g.classes.filter(n => order.includes(n)).map(option))) : order.map(option));
       const content = h('div', null);
+      const line = (sig, text) => [h('div', { class: 'wg-api-sig' }, sig), text ? h('div', { class: 'wg-api-text' }, text) : null];
       const show = n => {
-        const d = LIB[n]; content.innerHTML = '';
+        const d = WG.apiDoc.describe(n, { inherited: !!opts.inherited }); content.innerHTML = ''; if (!d) return;
         content.appendChild(h('h4', null, (d.pkg ? d.pkg + '.' : pkg) + n + (d.superName && d.superName !== 'Object' ? ' extends ' + d.superName : '')));
-        if (d.ctors.length) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Konstruktoren'), d.ctors.map(c => h('div', { class: 'wg-api-sig' }, `${n}(${c.params.map(t.str).join(', ')})`))));
-        const fields = Object.values(d.fields);
-        if (fields.length) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Konstanten'), h('div', { class: 'wg-api-sig' }, fields.map(f => f.name).join(', '))));
-        content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Methoden'), d.methods.map(m => h('div', { class: 'wg-api-sig' }, `${m.isStatic ? 'static ' : ''}${t.str(m.ret)} ${m.name}(${m.params.map(t.str).join(', ')})`))));
+        if (d.text) content.appendChild(h('p', { class: 'wg-api-doc' }, d.text));
+        if (d.ctors.length) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Konstruktoren'), d.ctorText ? h('div', { class: 'wg-api-text first' }, d.ctorText) : null, d.ctors.flatMap(c => line(c.sig, c.text))));
+        const konst = d.fields.filter(f => f.isStatic), attr = d.fields.filter(f => !f.isStatic);
+        if (konst.length) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Konstanten'), h('div', { class: 'wg-api-sig' }, konst.map(f => f.name).join(', '))));
+        if (attr.length) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Attribute'), h('div', { class: 'wg-api-sig' }, attr.map(f => f.type + ' ' + f.name).join(', '))));
+        const zeile = m => line(`${m.isStatic ? 'static ' : ''}${m.ret} ${m.sig}`, m.text);
+        const eigene = d.methods.filter(m => m.owner === n);
+        if (eigene.length || !opts.inherited) content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Methoden'), eigene.flatMap(zeile)));
+        for (const owner of [...new Set(d.methods.filter(m => m.owner !== n).map(m => m.owner))])
+          content.appendChild(h('div', { class: 'wg-api-group' }, h('b', null, 'Geerbt von ' + owner), d.methods.filter(m => m.owner === owner).flatMap(zeile)));
       };
       show(order.includes(cls) ? cls : order[0]);
+      if (opts.note) body.appendChild(h('p', { class: 'wg-api-note' }, opts.note));
       body.appendChild(sel); body.appendChild(content);
       ui.dialog({ title: title || 'API', body, width: '640px', buttons: [{ label: 'Schließen', primary: true }] });
     }

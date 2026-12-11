@@ -315,7 +315,7 @@
         const api = WG.COMPLETIONS || {}, cls = this.app.classMetaForFile(this.current);
         const gfApi = this.app.appKind === 'greenfoot' ? (cls && cls.kind === 'world' ? api.World : api.Actor) : [];
         list = [...(cls ? this.userMembers(cls.name, false, true) : []), ...gfApi, ...api.keywords,
-          ...Object.keys(this.app.project.files).map(f => f.replace(/\.java$/, '')), ...Object.keys(api).filter(k => /^[A-Z]/.test(k))];
+          ...Object.keys(this.app.project.files).map(f => f.replace(/\.java$/, '')), ...Object.keys(api).filter(k => /^[A-Z]/.test(k)), ...WG.apiDoc.classes()];
       }
       const seen = new Set(), p = prefix.toLowerCase();
       const items = list.filter(s => s && s.toLowerCase().startsWith(p) && !seen.has(s) && seen.add(s))
@@ -329,7 +329,7 @@
       const t = this.typeOf(recv, cm, cur);
       if (t) {
         const own = this.userMembers(t.type, t.isStatic, false);
-        const lib = api[t.type] || [];
+        const lib = api[t.type] || WG.apiDoc.completions(t.type, t.isStatic); // ohne feste Liste: aus dem Bibliotheks-Register (auch Klassen von Erweiterungen)
         if (own.length || lib.length) return [...own, ...lib];
       }
       // unbekannt: wie bisher eine allgemeine Liste
@@ -342,7 +342,7 @@
       const api = WG.COMPLETIONS || {}, meta = this.app.meta || {}, out = [];
       for (let n = name, guard = 0; n && guard < 20; guard++) {
         const m = meta[n];
-        if (!m) { if (!isStatic && api[n] && n !== name) out.push(...api[n]); break; } // Bibliotheks-Oberklasse (Actor, World …)
+        if (!m) { if (!isStatic && n !== name && n !== 'Object') out.push(...(api[n] || WG.apiDoc.completions(n, false))); break; } // Bibliotheks-Oberklasse (Actor, World, GLKugel …)
         for (const x of m.methods || []) if (!x.synthetic && x.name !== '<init>' && !!x.isStatic === !!isStatic && (inner || x.access !== 'private'))
           out.push(x.name + '(' + x.params.map((p, i) => p + (x.paramNames && x.paramNames[i] ? ' ' + x.paramNames[i] : '')).join(', ') + ')');
         for (const f of m.fields || []) if (!!f.isStatic === !!isStatic && (inner || f.access !== 'private')) out.push(f.name);
@@ -359,10 +359,11 @@
         getOneObjectAtOffset: 'Actor', getMouseInfo: 'MouseInfo', getActor: 'Actor', getFont: 'Font', getColor: 'Color',
         toString: 'String', substring: 'String', trim: 'String', toUpperCase: 'String', toLowerCase: 'String', replace: 'String', getKey: 'String', ask: 'String' };
       const retOf = (owner, name) => {
-        for (let n = owner, g = 0; n && meta[n] && g < 20; g++, n = meta[n].superName) {
+        let n = owner;
+        for (let g = 0; n && meta[n] && g < 20; g++, n = meta[n].superName) {
           const m = (meta[n].methods || []).find(x => x.name === name); if (m && m.ret) return String(m.ret).replace(/<.*>$/, '');
         }
-        return RET[name] || null;
+        return RET[name] || (n ? WG.apiDoc.returnType(n, name) : null); // n: erste Bibliotheksklasse in der Kette
       };
       const fieldOf = (owner, name) => {
         for (let n = owner, g = 0; n && meta[n] && g < 20; g++, n = meta[n].superName) {
@@ -379,7 +380,7 @@
           if (call) { type = retOf(cls && cls.name, name); return; }
           const decl = this.declaredType(name, cm, cur) || fieldOf(cls && cls.name, name);
           if (decl) { type = decl; return; }
-          if (/^[A-Z]/.test(name) && (api[name] || meta[name])) { type = name; isStatic = true; return; }
+          if (/^[A-Z]/.test(name) && (api[name] || meta[name] || (WG.types && WG.types.LIB[name]))) { type = name; isStatic = true; return; }
           type = null; return;
         }
         if (!type) return;

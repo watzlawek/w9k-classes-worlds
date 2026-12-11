@@ -63,8 +63,8 @@
   const plugin = {
     id: ID,
     name: 'KI-Werkstatt (BETA)',
-    version: '0.2.0-beta',
-    description: 'BETA – noch in Erprobung. Maschinelles Lernen aus Bausteinen (Daten → Aufbereiten → Modell → Training → Test → Bewertung), rechnet wie das MensaBot-Projekt, nutzt auf Wunsch eigene Methoden, erzeugt Pipeline.java und tauscht Workflows mit Orange. Nur W9K Classes.',
+    version: '0.3.0-beta',
+    description: 'BETA – noch in Erprobung. Maschinelles Lernen aus Bausteinen (Daten → Aufbereiten → Modell → Training → Test → Bewertung) für Texte und Bilder, rechnet wie das MensaBot-Projekt, nutzt auf Wunsch eigene Methoden, erzeugt Pipeline.java und tauscht Workflows mit Orange. Nur W9K Classes.',
     get defaultEnabled() { return perUrl; },
     init(app) { this.app = app; },
     topMenuItems(app) { return app.appKind === 'bluej' ? [knopf(app)] : []; },

@@ -240,7 +240,36 @@
     };
     return bau(X.map((_, i) => i), 0);
   }
-  function baumBlatt(b, x) { while (!b.blatt) b = x[b.merkmal] > 0 ? b.ja : b.nein; return b; }
+  /** Bildpfad: Fragen „Ist Merkmal f größer als s?“ mit festen Schwellen (Pixelwerte 0…1 sind fast immer > 0).
+   *  Gleichstand: kleinere Merkmalsnummer, dann kleinere Schwelle (strikt größerer Gewinn gewinnt, wie baueBaum).
+   *  Text-Bäume nutzen weiter baueBaum – ihre Knoten haben kein Feld „schwelle“. */
+  const SCHWELLEN = [0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875];
+  function baueBaumSchwellen(X, y, nk, maxTiefe, minBlatt, schwellen) {
+    const S = schwellen || SCHWELLEN, F = X.length ? X[0].length : 0; minBlatt = Math.max(1, minBlatt || 1);
+    const bau = (idx, tiefe) => {
+      const z = zaehle(idx, y, nk), h = entropie(z);
+      const blatt = { blatt: true, verteilung: z, klasse: mehrheit(z), n: idx.length };
+      if (h === 0 || tiefe >= maxTiefe || idx.length < 2 * minBlatt) return blatt;
+      let best = -1, bs = 0, gewinn = 1e-12;
+      const ja = new Array(S.length * nk).fill(0), anzJa = new Array(S.length).fill(0);
+      for (let f = 0; f < F; f++) {
+        ja.fill(0); anzJa.fill(0);
+        for (const i of idx) { const v = X[i][f]; for (let s = 0; s < S.length; s++) if (v > S[s]) { ja[s * nk + y[i]]++; anzJa[s]++; } }
+        for (let s = 0; s < S.length; s++) {
+          const nJa = anzJa[s], nNein = idx.length - nJa;
+          if (nJa < minBlatt || nNein < minBlatt) continue;
+          const zJa = ja.slice(s * nk, s * nk + nk), zNein = z.map((c, k) => c - zJa[k]);
+          const g = h - (nJa / idx.length) * entropie(zJa) - (nNein / idx.length) * entropie(zNein);
+          if (g > gewinn) { gewinn = g; best = f; bs = S[s]; }
+        }
+      }
+      if (best < 0) return blatt;
+      const bj = [], bn = []; for (const i of idx) (X[i][best] > bs ? bj : bn).push(i);
+      return { blatt: false, merkmal: best, schwelle: bs, gewinn, verteilung: z, n: idx.length, ja: bau(bj, tiefe + 1), nein: bau(bn, tiefe + 1) };
+    };
+    return bau(X.map((_, i) => i), 0);
+  }
+  function baumBlatt(b, x) { while (!b.blatt) b = (b.schwelle === undefined ? x[b.merkmal] > 0 : x[b.merkmal] > b.schwelle) ? b.ja : b.nein; return b; }
   function baumKnoten(b) { return b.blatt ? 1 : 1 + baumKnoten(b.ja) + baumKnoten(b.nein); }
   function baumTiefe(b) { return b.blatt ? 0 : 1 + Math.max(baumTiefe(b.ja), baumTiefe(b.nein)); }
 
@@ -256,6 +285,158 @@
     const max = Math.max(...st); const klasse = y[d.find(([, i]) => st[y[i]] === max)[1]];
     return { ausgabe: st.map(s => s / d.length), klasse, nachbarn: d };
   }
+
+  // ------------------------------------------------------------ Bilder (Bilderkennung)
+  /* Ein Bild ist { w, h, rgb: Uint8Array(w·h·3) }, Pixel zeilenweise, je Pixel rot, grün, blau (ganze Zahlen 0…255).
+   * Alle Rechenwege sind ganzzahlig und ohne Zufall des Browsers – so lassen sie sich in Java genau nachbauen
+   * (gleiche Pixel → gleiche Merkmale → gleiches Netz). Regeln:
+   *  – Transparenz auf Weiß:   c' = (c·a + 255·(255 − a) + 127) / 255   (ganzzahlig abgerundet)
+   *  – quadratisch:            mit Weiß auffüllen, Bild in der Mitte (links/oben abgerundet)
+   *  – verkleinern (w ≥ n):    Kastenfilter. Quellpixel x gehört zu Zielpixel ⌊(2x+1)·n / (2w)⌋ (sein Mittelpunkt liegt dort);
+   *                            Zielwert = (Summe + ⌊Anzahl/2⌋) / Anzahl, ganzzahlig abgerundet
+   *  – vergrößern (w < n):     nächster Nachbar, Quellpixel ⌊(2x+1)·w / (2n)⌋
+   *  – Grauwert:               (299·R + 587·G + 114·B + 500) / 1000, ganzzahlig abgerundet
+   */
+  const WEISS = 255;
+  function neuesBild(w, h, wert) { const rgb = new Uint8Array(w * h * 3); if (wert) rgb.fill(wert); return { w, h, rgb }; }
+  /** RGBA (z. B. aus getImageData) → RGB auf weißem Hintergrund */
+  function rgbaZuRgb(rgba, w, h) {
+    const b = neuesBild(w, h), o = b.rgb;
+    for (let i = 0, j = 0; i < w * h; i++, j += 4) {
+      const a = rgba[j + 3];
+      for (let k = 0; k < 3; k++) o[i * 3 + k] = Math.floor((rgba[j + k] * a + WEISS * (255 - a) + 127) / 255);
+    }
+    return b;
+  }
+  /** Auf ein Quadrat bringen: mit Weiß auffüllen, Bild zentriert (nicht strecken) */
+  function quadratisch(b) {
+    const n = Math.max(b.w, b.h); if (b.w === n && b.h === n) return { w: n, h: n, rgb: b.rgb.slice() };
+    const q = neuesBild(n, n, WEISS), ox = Math.floor((n - b.w) / 2), oy = Math.floor((n - b.h) / 2);
+    for (let y = 0; y < b.h; y++) q.rgb.set(b.rgb.subarray(y * b.w * 3, (y + 1) * b.w * 3), ((y + oy) * n + ox) * 3);
+    return q;
+  }
+  /** Auf n × m Pixel bringen (m = n, wenn nicht angegeben): Kastenfilter beim Verkleinern, nächster Nachbar beim Vergrößern – je Richtung */
+  function verkleinere(b, n, m) {
+    m = m === undefined ? n : m;
+    if (b.w === n && b.h === m) return { w: n, h: m, rgb: b.rgb.slice() };
+    const zuX = new Int32Array(b.w), zuY = new Int32Array(b.h);
+    const sum = new Float64Array(n * m * 3), anz = new Int32Array(n * m), z = neuesBild(n, m);
+    // Richtung, in der verkleinert wird: Kasten; Richtung, in der vergrößert wird: erst nächster Nachbar (siehe unten)
+    const kleinX = b.w >= n, kleinY = b.h >= m;
+    const quelle = (kleinX && kleinY) ? b : (() => { // zuerst die vergrößerten Richtungen per nächstem Nachbarn auf Zielgröße bringen
+      const W = kleinX ? b.w : n, H = kleinY ? b.h : m, t = neuesBild(W, H);
+      for (let y = 0; y < H; y++) { const sy = kleinY ? y : Math.floor(((2 * y + 1) * b.h) / (2 * m)); for (let x = 0; x < W; x++) { const sx = kleinX ? x : Math.floor(((2 * x + 1) * b.w) / (2 * n)); for (let k = 0; k < 3; k++) t.rgb[(y * W + x) * 3 + k] = b.rgb[(sy * b.w + sx) * 3 + k]; } }
+      return t; })();
+    if (quelle.w === n && quelle.h === m) return quelle;
+    for (let x = 0; x < quelle.w; x++) zuX[x] = Math.floor(((2 * x + 1) * n) / (2 * quelle.w));
+    for (let y = 0; y < quelle.h; y++) zuY[y] = Math.floor(((2 * y + 1) * m) / (2 * quelle.h));
+    for (let y = 0; y < quelle.h; y++) for (let x = 0; x < quelle.w; x++) {
+      const t = zuY[y] * n + zuX[x], s = (y * quelle.w + x) * 3; anz[t]++;
+      for (let k = 0; k < 3; k++) sum[t * 3 + k] += quelle.rgb[s + k];
+    }
+    for (let t = 0; t < n * m; t++) { const c = anz[t]; for (let k = 0; k < 3; k++) z.rgb[t * 3 + k] = Math.floor((sum[t * 3 + k] + Math.floor(c / 2)) / c); }
+    return z;
+  }
+  const grau = (r, g, b) => Math.floor((299 * r + 587 * g + 114 * b + 500) / 1000);
+  const begrenze = v => (v < 0 ? 0 : v > 255 ? 255 : v);
+  /** Zufallszahl aus [−1; 1] in Tausendsteln – in Java: (r.nextInt(2001) − 1000) / 1000.0 */
+  const zufallPlusMinus = r => (r.nextInt(2001) - 1000) / 1000;
+
+  /** Drehen um die Bildmitte um „grad“ Grad (positiv = gegen den Uhrzeigersinn), nächster Nachbar, Rand weiß.
+   *  sin/cos werden einmal auf 1/65536 gerundet, danach rechnet alles ganzzahlig (Koordinaten verdoppelt, damit die Mitte ganzzahlig ist). */
+  function drehe(b, grad) {
+    const rad = grad * Math.PI / 180, S = Math.floor(Math.sin(rad) * 65536 + 0.5), C = Math.floor(Math.cos(rad) * 65536 + 0.5);
+    const o = neuesBild(b.w, b.h, WEISS);
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+      const dx = 2 * x - (b.w - 1), dy = 2 * y - (b.h - 1);
+      // Rückwärts drehen: Ziel (x, y) holt sein Pixel aus der Quelle; y zeigt im Bild nach unten
+      const qx = C * dx - S * dy, qy = S * dx + C * dy;
+      const sx = Math.floor((qx + (b.w - 1) * 65536 + 65536) / 131072), sy = Math.floor((qy + (b.h - 1) * 65536 + 65536) / 131072);
+      if (sx < 0 || sy < 0 || sx >= b.w || sy >= b.h) continue;
+      for (let k = 0; k < 3; k++) o.rgb[(y * b.w + x) * 3 + k] = b.rgb[(sy * b.w + sx) * 3 + k];
+    }
+    return o;
+  }
+  /** Rauschen: je Kanal gleichverteilt ±A mit A = round(staerke · 255), auf 0…255 begrenzt */
+  function verrausche(b, r, staerke) {
+    const A = Math.floor(staerke * 255 + 0.5), o = { w: b.w, h: b.h, rgb: b.rgb.slice() };
+    if (A <= 0) return o;
+    for (let i = 0; i < o.rgb.length; i++) o.rgb[i] = begrenze(o.rgb[i] + r.nextInt(2 * A + 1) - A);
+    return o;
+  }
+  /** Verdecken: graues (128) Quadrat mit Kante round(√anteil · w), Position zufällig ganz im Bild (erst x, dann y) */
+  function verdecke(b, r, anteil) {
+    const o = { w: b.w, h: b.h, rgb: b.rgb.slice() };
+    const k = Math.min(b.w, b.h, Math.max(1, Math.floor(Math.sqrt(anteil) * b.w + 0.5)));
+    const x0 = r.nextInt(b.w - k + 1), y0 = r.nextInt(b.h - k + 1);
+    for (let y = y0; y < y0 + k; y++) for (let x = x0; x < x0 + k; x++) for (let c = 0; c < 3; c++) o.rgb[(y * b.w + x) * 3 + c] = 128;
+    return o;
+  }
+  /** Helligkeit: Faktor f (in Tausendsteln) = 1000 + round(zufall · staerke · 1000); Wert = (v · f + 500) / 1000, begrenzt */
+  function hellige(b, r, staerke) {
+    const f = 1000 + Math.floor(zufallPlusMinus(r) * staerke * 1000 + 0.5), o = { w: b.w, h: b.h, rgb: b.rgb.slice() };
+    for (let i = 0; i < o.rgb.length; i++) o.rgb[i] = begrenze(Math.floor((o.rgb[i] * f + 500) / 1000));
+    return o;
+  }
+  /** Waagerecht spiegeln (links ↔ rechts) */
+  function spiegle(b) {
+    const o = neuesBild(b.w, b.h);
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) for (let k = 0; k < 3; k++) o.rgb[(y * b.w + x) * 3 + k] = b.rgb[(y * b.w + (b.w - 1 - x)) * 3 + k];
+    return o;
+  }
+  /** Verschieben um ganze Pixel: max = round(anteil · w), dx und dy gleichverteilt aus −max…max (erst dx, dann dy), Rand weiß */
+  function verschiebe(b, r, anteil) {
+    const M = Math.floor(anteil * b.w + 0.5), dx = M > 0 ? r.nextInt(2 * M + 1) - M : 0, dy = M > 0 ? r.nextInt(2 * M + 1) - M : 0;
+    const o = neuesBild(b.w, b.h, WEISS);
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+      const sx = x - dx, sy = y - dy; if (sx < 0 || sy < 0 || sx >= b.w || sy >= b.h) continue;
+      for (let k = 0; k < 3; k++) o.rgb[(y * b.w + x) * 3 + k] = b.rgb[(sy * b.w + sx) * 3 + k];
+    }
+    return o;
+  }
+  /** Eine Veränderung nach Art anwenden; Winkel beim Drehen: zufall · staerke Grad */
+  function veraendere(b, art, r, staerke) {
+    switch (art) {
+      case 'drehen': return drehe(b, zufallPlusMinus(r) * staerke);
+      case 'rauschen': return verrausche(b, r, staerke);
+      case 'verdecken': return verdecke(b, r, staerke);
+      case 'helligkeit': return hellige(b, r, staerke);
+      case 'spiegeln': return spiegle(b);
+      case 'verschieben': return verschiebe(b, r, staerke);
+      default: throw new Error('Unbekannte Veränderung: ' + art);
+    }
+  }
+  /** So sieht das Modell das Bild: n × n, ggf. grau (alle drei Kanäle gleich) bzw. schwarz/weiß bei „binär“ */
+  function modellBild(b, n, farbe, normierung) {
+    const k = verkleinere(b, n);
+    if (farbe !== 'grau' && normierung !== 'binaer') return k;
+    for (let i = 0; i < n * n; i++) {
+      const p = i * 3;
+      if (farbe === 'grau') { const g = grau(k.rgb[p], k.rgb[p + 1], k.rgb[p + 2]); const v = normierung === 'binaer' ? (g >= 128 ? 255 : 0) : g; k.rgb[p] = k.rgb[p + 1] = k.rgb[p + 2] = v; }
+      else for (let c = 0; c < 3; c++) k.rgb[p + c] = k.rgb[p + c] >= 128 ? 255 : 0;
+    }
+    return k;
+  }
+  /** Merkmalsvektor: Reihenfolge zeilenweise, dann Kanal – Index = (y·n + x)·k + kanal (k = 1 grau, 3 rgb).
+   *  Normierung „0bis1“: Wert / 255; „binaer“: Wert ≥ 128 → 1, sonst 0. */
+  function pixelVektor(b, n, farbe, normierung) {
+    const k = verkleinere(b, n), kan = farbe === 'grau' ? 1 : 3, v = new Array(n * n * kan);
+    const norm = x => (normierung === 'binaer' ? (x >= 128 ? 1 : 0) : x / 255);
+    for (let i = 0; i < n * n; i++) {
+      const p = i * 3;
+      if (kan === 1) v[i] = norm(grau(k.rgb[p], k.rgb[p + 1], k.rgb[p + 2]));
+      else for (let c = 0; c < 3; c++) v[i * 3 + c] = norm(k.rgb[p + c]);
+    }
+    return v;
+  }
+  /** Namen der Merkmale (für Baum und Anzeigen) */
+  function pixelNamen(n, farbe) {
+    const out = [], kan = farbe === 'grau' ? ['hell'] : ['rot', 'grün', 'blau'];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (const c of kan) out.push(`(${x},${y}) ${c}`);
+    return out;
+  }
+  /** Prüfsumme über Bildpixel (Tests, Gegenprobe zwischen Browsern) */
+  function bildPruefsumme(bilder) { let h = 0x811c9dc5; for (const b of bilder) { const d = [b.w, b.h].concat(Array.from(b.rgb)); for (const x of d) { h ^= x & 0xff; h = Math.imul(h, 0x01000193) >>> 0; h ^= x >>> 8; h = Math.imul(h, 0x01000193) >>> 0; } } return ('0000000' + h.toString(16)).slice(-8); }
 
   // ------------------------------------------------------------ Hilfen: Base64 (UTF-8), Prüfsumme, Python-Literale
   function b64encode(s) { if (typeof Buffer !== 'undefined') return Buffer.from(s, 'utf8').toString('base64'); const b = new TextEncoder().encode(s); let t = ''; for (const c of b) t += String.fromCharCode(c); return btoa(t); }
@@ -303,5 +484,6 @@
   const tupel = (...a) => Object.assign(a, { $tupel: true });
 
   return { JavaRandom, exp, sigmoid, neuron, KLASSEN, istBuchstabe, tokenisiere, Woerterbuch, klassenNummer, zielVektor, gibKlasse, Netz, trainiere, Bewertung, teileAuf, parseCSV,
-    STOPPWOERTER, filtereStoppwoerter, ENDUNGEN, stamm, bigramme, baueBaum, baumBlatt, baumKnoten, baumTiefe, abstand, knn, b64encode, b64decode, fnv1a, parsePython, toPython, tupel };
+    STOPPWOERTER, filtereStoppwoerter, ENDUNGEN, stamm, bigramme, baueBaum, SCHWELLEN, baueBaumSchwellen, baumBlatt, baumKnoten, baumTiefe, abstand, knn, b64encode, b64decode, fnv1a, parsePython, toPython, tupel,
+    neuesBild, rgbaZuRgb, quadratisch, verkleinere, grau, drehe, verrausche, verdecke, hellige, spiegle, verschiebe, veraendere, modellBild, pixelVektor, pixelNamen, bildPruefsumme };
 });

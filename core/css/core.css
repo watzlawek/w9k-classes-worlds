@@ -131,6 +131,10 @@ body.resizing-term iframe, body.resizing-term canvas { pointer-events: none; }
 .wg-inspect-val.link { cursor: pointer; text-decoration: underline; }
 .wg-api-group { margin: 10px 0; }
 .wg-api-sig { font-family: var(--mono); font-size: 12.5px; padding: 2px 0; }
+.wg-api-text { font-size: 12.5px; color: var(--muted); margin: 0 0 6px 16px; line-height: 1.35; }
+.wg-api-text.first { margin: 2px 0 6px 0; }
+.wg-api-doc { margin: 4px 0 8px; font-size: 13.5px; line-height: 1.4; }
+.wg-api-note { margin: 0 0 10px; padding: 8px 10px; border-radius: 6px; background: rgba(74, 144, 217, .1); font-size: 12.5px; line-height: 1.4; }
 .wg-toast { position: fixed; bottom: 180px; left: 50%; transform: translate(-50%, 20px); background: #2d3a2e; color: #fff; padding: 8px 16px; border-radius: 6px; opacity: 0; transition: all .25s; z-index: 3000; pointer-events: none; }
 .wg-toast.show { opacity: 1; transform: translate(-50%, 0); }
 

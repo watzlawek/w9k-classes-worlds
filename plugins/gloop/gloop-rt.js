@@ -54,9 +54,10 @@
 
   // ------------------------------------------------------------------ Hilfsklassen
   class GLVektor extends rt.JObject {
-    constructor(a, b, c) {
+    constructor(a, b, c, d, e, f) {
       super();
       if (a instanceof GLVektor && b instanceof GLVektor) { this.x = b.x - a.x; this.y = b.y - a.y; this.z = b.z - a.z; }
+      else if (d !== undefined) { this.x = num(d, 0) - num(a, 0); this.y = num(e, 0) - num(b, 0); this.z = num(f, 0) - num(c, 0); } // vom ersten zum zweiten Punkt
       else if (a instanceof GLVektor) { this.x = a.x; this.y = a.y; this.z = a.z; }
       else { this.x = num(a, 0); this.y = num(b, 0); this.z = num(c, 0); }
     }
@@ -67,7 +68,10 @@
     multipliziere(s) { this.x *= s; this.y *= s; this.z *= s; }
     normiere() { this.$set(V.norm(this.$a())); }
     skaliereAuf(l) { this.$set(V.mul(V.norm(this.$a()), l)); }
-    rotiere(w, achse) { this.$set(Q.rot(Q.axis(achse.$a(), w), this.$a())); }
+    /** um die Achse durch den Ursprung mit der Richtung (GLVektor oder drei Zahlen) */
+    rotiere(w, a, b, c) { const achse = a instanceof GLVektor ? a.$a() : [num(a, 0), num(b, 0), num(c, 0)]; this.$set(Q.rot(Q.axis(achse, num(w, 0)), this.$a())); }
+    /** nacheinander um die x-, y- und z-Achse (wie GLObjekt.drehe) */
+    drehe(wx, wy, wz) { this.$set(Q.rot(Q.xyz(num(wx, 0), num(wy, 0), num(wz, 0)), this.$a())); }
     gibBetrag() { return V.len(this.$a()); }
     gibKreuzprodukt(v) { const c = V.cross(this.$a(), v.$a()); return new GLVektor(c[0], c[1], c[2]); }
     gibSkalarprodukt(v) { return V.dot(this.$a(), v.$a()); }
@@ -113,6 +117,11 @@
 
   // ------------------------------------------------------------------ GLObjekt (abstrakt) und Körper
   /** Liest (x,y,z,…) oder (GLVektor,…): liefert [Position, restliche Argumente] */
+  /** Drehachse aus den Argumenten von rotiere – Reihenfolge wie in der Übersicht GLOOP 3.7: erst der ORT (Punkt, durch den die Achse geht),
+   *  dann die RICHTUNG. (pX,pY,pZ, pRX,pRY,pRZ) oder (GLVektor pOrt, GLVektor pRichtung). Liefert [ort, richtung]. */
+  G.$achse = a => (a[0] instanceof GLVektor
+    ? [a[0].$a(), a[1] instanceof GLVektor ? a[1].$a() : [0, 1, 0]]
+    : [[num(a[0], 0), num(a[1], 0), num(a[2], 0)], [num(a[3], 0), num(a[4], 1), num(a[5], 0)]]);
   const posArgs = args => (args[0] instanceof GLVektor ? [args[0].$a(), args.slice(1)] : [[num(args[0], 0), num(args[1], 0), num(args[2], 0)], args.slice(3)]);
   let nextId = 1;
   class GLObjekt extends rt.JObject {
@@ -134,14 +143,12 @@
     //     rotiere = um eine beliebige Achse durch einen Punkt
     drehe(wx, wy, wz, px, py, pz) {
       const r = Q.xyz(num(wx, 0), num(wy, 0), num(wz, 0));
-      if (px !== undefined) { const p = [num(px, 0), num(py, 0), num(pz, 0)]; this.$p = V.add(p, Q.rot(r, V.sub(this.$p, p))); }
+      if (px !== undefined) { const p = px instanceof GLVektor ? px.$a() : [num(px, 0), num(py, 0), num(pz, 0)]; this.$p = V.add(p, Q.rot(r, V.sub(this.$p, p))); }
       this.$q = Q.mul(r, this.$q); this.$chg();
     }
     setzeDrehung(wx, wy, wz) { this.$q = Q.xyz(num(wx, 0), num(wy, 0), num(wz, 0)); this.$chg(); }
-    rotiere(w, ax, ay, az, px, py, pz) {
-      let achse, punkt;
-      if (ax instanceof GLVektor) { achse = ax.$a(); punkt = ay instanceof GLVektor ? ay.$a() : [0, 0, 0]; }
-      else { achse = [num(ax, 0), num(ay, 0), num(az, 0)]; punkt = [num(px, 0), num(py, 0), num(pz, 0)]; }
+    rotiere(w, ...a) {
+      const [punkt, achse] = G.$achse(a);
       const r = Q.axis(achse, num(w, 0));
       this.$p = V.add(punkt, Q.rot(r, V.sub(this.$p, punkt))); this.$q = Q.mul(r, this.$q); this.$chg();
     }
@@ -202,10 +209,10 @@
     gibText() { return this.$text; }
     setzeTextfarbe(r, g, b) { this.$textFarbe = [num(r, 0), num(g, 0), num(b, 0)]; this.$tv++; this.$chg(); }
     setzeFarbe(r, g, b) { super.setzeFarbe(r, g, b); this.$tv++; }
-    setzeAutodrehung(b) { this.$auto = !!b; this.$chg(); }
+    setzeAutodrehung(b, achse) { this.$auto = !!b; this.$chg(); } // pAchsenfixierung: in der Übersicht ohne Werteangabe – hier ohne Wirkung
     setzeKamerafixierung(b) { this.$fix = !!b; this.$chg(); }
     setzeBeleuchtung(b) { this.$licht = !!b; this.$chg(); }
-    setzeFaecherung(b) { this.$chg(); }
+    setzeFaecherung(anzahl) { } // Fächerung: (noch) ohne Wirkung
   }
   cls(GLTafel, 'GLTafel');
 
@@ -245,10 +252,11 @@
     constructor(...args) {
       super();
       const [p] = args.length ? posArgs(args) : [[-10000, 10000, 10000]];
-      this.$p = p; this.$geo = { art: 'licht' }; this.$licht = { farbe: [1, 1, 1], abschw: [1, 0, 0], umgebung: null, glanz: [1, 1, 1] };
+      this.$p = p; this.$geo = { art: 'licht' }; this.$licht = { farbe: [1, 1, 1], abschw: 0, umgebung: null, glanz: [1, 1, 1] };
     }
     setzeFarbe(r, g, b) { this.$licht.farbe = [num(r, 1), num(g, 1), num(b, 1)]; this.$chg(); }
-    setzeAbschwaechung(k, l, q) { this.$licht.abschw = [num(k, 1), num(l, 0), num(q, 0)]; this.$chg(); }
+    /** 0 = keine Abschwächung; größer = das Licht wird mit der Entfernung d schneller schwächer: Helligkeit · 1/(1 + a·d) */
+    setzeAbschwaechung(a) { this.$licht.abschw = Math.max(0, num(a, 0)); this.$chg(); }
     setzeHintergrundlicht(r, g, b) { this.$licht.umgebung = [num(r, 0), num(g, 0), num(b, 0)]; this.$chg(); }
     setzeGlanzlicht(r, g, b) { this.$licht.glanz = [num(r, 1), num(g, 1), num(b, 1)]; this.$chg(); }
   }
@@ -334,14 +342,14 @@
     gibX() { return this.$pos[0]; } gibY() { return this.$pos[1]; } gibZ() { return this.$pos[2]; }
     gibPosition() { return new GLVektor(...this.$pos); }
     gibBlickpunkt() { return new GLVektor(...this.$ziel); }
+    gibBlickpunktX() { return this.$ziel[0]; } gibBlickpunktY() { return this.$ziel[1]; } gibBlickpunktZ() { return this.$ziel[2]; }
+    gibScheitelrichtung() { const u = V.norm(this.$oben); return new GLVektor(u[0], u[1], u[2]); }
     gibBlickrichtung() { const d = V.norm(V.sub(this.$ziel, this.$pos)); return new GLVektor(d[0], d[1], d[2]); }
     verschiebe(a, b, c) { const d = a instanceof GLVektor ? a.$a() : [num(a, 0), num(b, 0), num(c, 0)]; this.$pos = V.add(this.$pos, d); this.$ziel = V.add(this.$ziel, d); this.$chg(); }
     /** In Blickrichtung fahren; der Blickpunkt fährt mit, damit die Kamera nicht „durch“ ihn hindurch umklappt */
     vor(w) { const d = V.mul(V.norm(V.sub(this.$ziel, this.$pos)), num(w, 0)); this.$pos = V.add(this.$pos, d); this.$ziel = V.add(this.$ziel, d); this.$chg(); }
-    rotiere(w, ax, ay, az, px, py, pz) {
-      let achse, punkt;
-      if (ax instanceof GLVektor) { achse = ax.$a(); punkt = ay instanceof GLVektor ? ay.$a() : [0, 0, 0]; }
-      else { achse = [num(ax, 0), num(ay, 1), num(az, 0)]; punkt = [num(px, 0), num(py, 0), num(pz, 0)]; }
+    rotiere(w, ...a) {
+      const [punkt, achse] = G.$achse(a);
       const r = Q.axis(achse, num(w, 0));
       this.$pos = V.add(punkt, Q.rot(r, V.sub(this.$pos, punkt))); this.$ziel = V.add(punkt, Q.rot(r, V.sub(this.$ziel, punkt))); this.$oben = Q.rot(r, this.$oben); this.$chg();
     }
@@ -441,7 +449,7 @@
     backspace() { return taste('Backspace'); } entf() { return taste('Delete'); }
     bildAuf() { return taste('PageUp'); } bildAb() { return taste('PageDown'); } pos1() { return taste('Home'); } ende() { return taste('End'); } einfg() { return taste('Insert'); }
     f(n) { return taste('F' + n); }
-    istGedrueckt(c) { const s = typeof c === 'number' ? String.fromCharCode(c) : String(c); return taste(s.toLowerCase()) || (s === ' ' && taste(' ')); }
+    istGedrueckt(c) { if (c === undefined) return T.tasten.size > 0; const s = typeof c === 'number' ? String.fromCharCode(c) : String(c); return taste(s.toLowerCase()) || (s === ' ' && taste(' ')); }
     wurdeGedrueckt() { return T.puffer.length > 0; }
     gibZeichen() { return T.puffer.length ? T.puffer.shift() : 0; }
     loeschePuffer() { T.puffer.length = 0; }
@@ -463,7 +471,10 @@
   const Sys = cls(class Sys extends rt.JObject { }, 'Sys');
   Object.assign(Sys, {
     beenden() { rt.$exit(0); },
-    erstelleAusgabe(t, titel) { rt.System.out.println((titel !== undefined && titel !== null ? rt.$str(titel) + ': ' : '') + rt.$str(t)); },
+    /** (pM) oder (pT, pM): erst der Titel, dann die Meldung (Übersicht GLOOP 3.7) – Ausgabe im Terminal */
+    erstelleAusgabe(a, b) { rt.System.out.println(b === undefined ? rt.$str(a) : rt.$str(a) + ': ' + rt.$str(b)); },
+    /** wartet auf eine Eingabe (Dialog des Browsers, wie Scanner.nextLine()); Abbrechen liefert "" */
+    erwarteEingabe(titel) { return rt.$syncInput(titel === undefined || titel === null ? 'Eingabe:' : rt.$str(titel)); },
     /** Objekt unter dem Bildpunkt (x,y) des (ersten) Kamerafensters, sonst null */
     gibObjekt(x, y) { return G.$renderer && G.$renderer.pick ? G.$renderer.pick(num(x, 0), num(y, 0)) : null; },
   });

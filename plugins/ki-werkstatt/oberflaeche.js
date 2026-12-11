@@ -12,12 +12,31 @@
   const zahl = (x, n) => (+x).toFixed(n === undefined ? 4 : n).replace('.', ',');
   const SVGNS = 'http://www.w3.org/2000/svg';
   const svg = (tag, attrs) => { const el = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v); return el; };
+  /** Bild { w, h, rgb } als Canvas; px = Anzeigegröße (pixelig vergrößert) */
+  const bildCanvas = (b, px, titel) => {
+    const c = h('canvas', { class: 'kiw-bild', width: b.w, height: b.h, title: titel || '' });
+    const ctx = c.getContext('2d'), d = ctx.createImageData(b.w, b.h);
+    for (let i = 0; i < b.w * b.h; i++) { d.data[i * 4] = b.rgb[i * 3]; d.data[i * 4 + 1] = b.rgb[i * 3 + 1]; d.data[i * 4 + 2] = b.rgb[i * 3 + 2]; d.data[i * 4 + 3] = 255; }
+    ctx.putImageData(d, 0, 0); c.style.width = (px || 48) + 'px'; c.style.height = Math.round((px || 48) * b.h / b.w) + 'px';
+    return c;
+  };
+  /** Bild mit Unterschrift (Galerie) */
+  const kachel = (b, unter, px, titel) => h('figure', { class: 'kiw-kachel' }, bildCanvas(b, px, titel), unter ? h('figcaption', null, unter) : null);
+  /** Gewichte als Bild: blau = positiv, rot = negativ, weiß = 0 (Werte je Pixel aufsummiert) */
+  const gewichtsBild = (w, n, kan) => {
+    const s = new Array(n * n).fill(0); for (let i = 0; i < n * n; i++) for (let k = 0; k < kan; k++) s[i] += w[i * kan + k];
+    const max = Math.max(1e-9, ...s.map(Math.abs)), b = K.neuesBild(n, n);
+    s.forEach((x, i) => { const t = Math.abs(x) / max, ziel = x >= 0 ? [30, 90, 200] : [200, 40, 40]; for (let k = 0; k < 3; k++) b.rgb[i * 3 + k] = Math.round(255 + (ziel[k] - 255) * t); });
+    return b;
+  };
+  /** RGB-Gewichte als Farbbild: 128 + Gewicht (normiert) je Kanal – zeigt, welche Farben das Neuron „mag“ */
+  const gewichtsFarbBild = (w, n) => { const max = Math.max(1e-9, ...w.map(Math.abs)), b = K.neuesBild(n, n); for (let i = 0; i < n * n * 3; i++) b.rgb[i] = Math.round(128 + 127 * w[i] / max); return b; };
   const PROJEKT_TITEL = { tokenisieren: 'Woerterbuch.tokenisiere', bow: 'Woerterbuch', netz: 'Netz + zielVektor', testen: 'Klassifikator.gibKlasse', bewerten: 'Bewertung' };
 
   class Werkstatt {
     constructor(app) {
       this.app = app; this.sel = null; this.selEdge = null; this.verbinde = null; this.erg = new Map(); this.laeuft = false; this.veraltet = true; this.selbsttest = null;
-      this.javaKonflikt = null; this.javaGeschrieben = false; this.javaZuletzt = null; this.pollTimer = null;
+      this.javaKonflikt = null; this.javaGeschrieben = false; this.javaZuletzt = null; this.pollTimer = null; this.paletteArt = null;
       this.laden();
       this.bauen();
       this.onKey = e => this.taste(e);
@@ -166,11 +185,21 @@
     status(t, cls) { this.statusEl.textContent = t || ''; this.statusEl.className = 'kiw-status ' + (cls || ''); }
 
     erlaubt(typ) { const e = this.pl.erlaubteBausteine; return !Array.isArray(e) || e.includes(typ); }
+    /** Palette „Text | Bilder | alle“: ohne Wahl richtet sie sich nach den Bausteinen der Pipeline */
+    paletteModus() {
+      if (this.paletteArt) return this.paletteArt;
+      const bild = this.pl.nodes.some(n => B.BAUSTEINE[n.typ].kette === 'bild'), text = this.pl.nodes.some(n => B.BAUSTEINE[n.typ].kette === 'text');
+      return bild && !text ? 'bild' : text && !bild ? 'text' : 'alle';
+    }
     zeichnePalette() {
       this.palette.innerHTML = '';
+      const modus = this.paletteModus();
+      const hatBild = Object.keys(B.BAUSTEINE).some(t => B.BAUSTEINE[t].kette === 'bild' && this.erlaubt(t)), hatText = Object.keys(B.BAUSTEINE).some(t => B.BAUSTEINE[t].kette === 'text' && this.erlaubt(t));
+      if (hatBild && hatText) this.palette.appendChild(h('div', { class: 'kiw-pumschalter', role: 'group', 'aria-label': 'Bausteine für' },
+        [['text', 'Text'], ['bild', 'Bilder'], ['alle', 'alle']].map(([m, l]) => h('button', { class: 'kiw-pum' + (modus === m ? ' aktiv' : ''), 'aria-pressed': String(modus === m), title: m === 'alle' ? 'Alle Bausteine zeigen' : 'Nur Bausteine für ' + l + ' (und gemeinsame) zeigen', onClick: () => { this.paletteArt = m; this.zeichnePalette(); } }, l))));
       for (const g of B.GRUPPEN) {
         if (g.versteckt) continue;
-        const typen = Object.keys(B.BAUSTEINE).filter(t => B.BAUSTEINE[t].gruppe === g.id && this.erlaubt(t));
+        const typen = Object.keys(B.BAUSTEINE).filter(t => B.BAUSTEINE[t].gruppe === g.id && this.erlaubt(t) && (modus === 'alle' || !B.BAUSTEINE[t].kette || B.BAUSTEINE[t].kette === modus));
         if (!typen.length) continue;
         this.palette.appendChild(h('div', { class: 'kiw-pgruppe', style: { borderLeftColor: g.farbe } }, h('div', { class: 'kiw-pgtitel' }, g.titel),
           typen.map(t => h('button', { class: 'kiw-pbtn', title: B.BAUSTEINE[t].info, onClick: () => this.hinzufuegen(t) }, '+ ' + B.BAUSTEINE[t].titel))));
@@ -281,6 +310,10 @@
         case 'bewerten': return w ? 'Genauigkeit ' + pct(w.bewertung.genauigkeit()) : 'Konfusionsmatrix';
         case 'trainieren': return w ? (w.art === 'netz' ? 'Fehler ' + zahl(w.mittel) : w.beschreibung) : 'Modell anpassen';
         case 'platzhalter': return 'aus Orange, ohne Wirkung';
+        case 'daten-bilder': return w ? `${w.namen.length} Bilder, ${new Set(w.labels).size} Klassen` : { name: 'Label aus Dateiname', ordner: 'Label aus Ordnername', csv: 'Label aus Tabelle' }[p.quelle] || '';
+        case 'aufteilen-bild': return p.modus === 'spalte' ? 'nach Ordner training/test' : `zufällig, ${Math.round(p.anteil * 100)} % Test${p.geschichtet ? ', geschichtet' : ''}`;
+        case 'bilder-veraendern': return `${{ drehen: 'drehen ±' + String(p.staerke).replace('.', ',') + '°', rauschen: 'Rauschen ' + String(p.staerke).replace('.', ','), verdecken: 'verdecken ' + Math.round(p.staerke * 100) + ' %', helligkeit: 'Helligkeit ±' + Math.round(p.staerke * 100) + ' %', spiegeln: 'spiegeln', verschieben: 'verschieben ' + Math.round(p.staerke * 100) + ' %' }[p.art] || p.art} · ${{ test: 'Test', training: 'Training', beide: 'beide' }[p.auf]}${p.modus === 'hinzufuegen' ? ' · +' + p.kopien + ' Kopie' + (p.kopien > 1 ? 'n' : '') : ''}`;
+        case 'pixel-merkmale': return `${p.groesse} × ${p.groesse} · ${p.farbe === 'grau' ? 'grau' : 'Farbe'}${p.normierung === 'binaer' ? ' · s/w' : ''}` + (w ? ` · ${w.woerterbuch.gibGroesse()} Zahlen` : '');
         default: return '';
       }
     }
@@ -328,7 +361,7 @@
       }
       const n = this.pl.nodes.find(x => x.id === this.sel);
       if (!n) {
-        const hin = B.hinweise(this.pl);
+        const hin = B.hinweise(this.pl, this.erg);
         E.append(h('h3', null, 'So geht’s'),
           h('ol', { class: 'kiw-hilfe' }, h('li', null, 'Bausteine links antippen, um sie hinzuzufügen.'), h('li', null, 'Ausgang (rechts) antippen, dann einen hervorgehobenen Eingang (links) – schon sind beide verbunden.'), h('li', null, 'Baustein antippen: Einstellungen erscheinen hier – auch „Rechnet mit: eigener Methode“.'), h('li', null, '▶ Ausführen rechnet die Pipeline; Ergebnisse unten.'), h('li', null, '⤓ Als Java schreibt die Pipeline als Klasse ins Projekt; „Pipeline ▾“: Orange, Modell einfrieren, Rückweg.')),
           ...(hin.length ? [h('div', { class: 'kiw-hinweise' }, h('b', null, 'Hinweise'), hin.map(x => h('div', null, x.text)))] : []));
@@ -338,7 +371,7 @@
       E.append(h('h3', null, n.typ === 'platzhalter' ? (n.p.name || def.titel) : def.titel), h('p', { class: 'wg-small' }, def.info));
       for (const p of def.param) {
         if (p.nur && Object.entries(p.nur).some(([k, v]) => n.p[k] !== v)) continue;
-        const set = v => { n.p[p.key] = v; this.geaendert(); };
+        const set = v => { n.p[p.key] = v; if (n.typ === 'bilder-veraendern' && p.key === 'art' && B.STAERKE_STD[v] !== undefined) n.p.staerke = B.STAERKE_STD[v]; this.geaendert(); };
         let inp;
         if (p.typ === 'annotation') { E.append(this.annotationsEditor(n)); continue; }
         if (p.typ === 'select') inp = h('select', { class: 'wg-input', onChange: e => set(e.target.value) }, p.werte.map(([v, l]) => h('option', { value: v, selected: n.p[p.key] === v }, l)));
@@ -412,6 +445,30 @@
         rufe: (obj, k, name, args) => { const m = methode(k, name, args.length, false); return this.ablauf(() => obj[m.jsName](...konv(m.params, args)), `${k}.${name}`); },
       };
     }
+    /** Alle Bilder des Projekts: direkt im Projektordner (project.images) und in Unterordnern (project.assets) */
+    projektBilder() {
+      const p = this.app.project || {}, re = WG.Project.IMG_RE, out = [];
+      for (const [n, u] of Object.entries(p.images || {})) if (re.test(n)) out.push({ pfad: (p.kind === 'greenfoot' ? 'images/' : '') + n, dataURL: u });
+      for (const [n, u] of Object.entries(p.assets || {})) if (re.test(n)) out.push({ pfad: n, dataURL: u });
+      return out;
+    }
+    /** Bild in Originalgröße dekodieren (ohne Skalierung und möglichst ohne Farbprofil-Umrechnung) → { w, h, rgba } */
+    async dekodiere(url) {
+      const blob = WG.Project.dataUrlToBlob ? WG.Project.dataUrlToBlob(url) : await (await fetch(url)).blob();
+      let quelle = null, w, hh;
+      try { quelle = await createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); w = quelle.width; hh = quelle.height; }
+      catch (e) {
+        quelle = new Image(); const u = URL.createObjectURL(blob);
+        try { await new Promise((res, rej) => { quelle.onload = res; quelle.onerror = () => rej(new Error('Bildformat nicht lesbar')); quelle.src = u; }); } finally { URL.revokeObjectURL(u); }
+        w = quelle.naturalWidth; hh = quelle.naturalHeight;
+      }
+      if (!w || !hh) throw new Error('leeres Bild');
+      if (!this.dekCanvas) this.dekCanvas = document.createElement('canvas');
+      const c = this.dekCanvas; c.width = w; c.height = hh;
+      const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.clearRect(0, 0, w, hh); ctx.drawImage(quelle, 0, 0);
+      if (quelle.close) quelle.close();
+      return { w, h: hh, rgba: ctx.getImageData(0, 0, w, hh).data };
+    }
     trainiereImWorker(auftrag, onF) {
       return new Promise((res, rej) => {
         let w; try { w = new Worker(WG.kiw.basis + 'worker.js' + WG.kiw.version); } catch (e) { rej(new Error('Web Worker nicht verfügbar')); return; }
@@ -440,7 +497,9 @@
           abbruch: () => this.abbruch,
           onStart: id => { this.aktiv = id; this.zeichne(); },
           onFertig: (id, r) => { this.erg.set(id, r); },
-          onFortschritt: (id, f) => this.status(`Training … ${Math.round(f * 100)} %`),
+          onFortschritt: (id, f) => { const nd = this.pl.nodes.find(x => x.id === id); this.status(`${nd && nd.typ === 'trainieren' ? 'Training' : nd ? B.BAUSTEINE[nd.typ].titel : ''} … ${Math.round(f * 100)} %`); },
+          ladeBilder: async () => this.projektBilder(),
+          dekodiere: url => this.dekodiere(url),
         });
         this.erg = res.erg; this.aktiv = null; this.veraltet = false;
         const fehler = [...res.erg.entries()].filter(([, r]) => r.fehler && !r.folge);
@@ -462,6 +521,7 @@
       if (r.fehler) { E.append(h('div', { class: 'kiw-fehlerbox' }, '✗ ' + r.fehler)); return; }
       const v = r.wert, art = B.BAUSTEINE[n.typ].aus;
       const tab = (kopf, zeilen) => h('table', { class: 'kiw-tab' }, h('tr', null, kopf.map(k => h('th', null, k))), zeilen.map(z => h('tr', z.attrs || null, (z.zellen || z).map(c => h('td', null, c)))));
+      if (this.bildErgebnis(E, n, v, art, tab)) return;
       if (art === 'Textdaten') {
         E.append(h('p', null, `${v.texte.length} Sätze` + (v.eigene ? ` (davon ${v.eigene} eigene)` : '') + (v.teil ? ` · Spalte „Teil“: ${v.teil.filter(t => t === 'training').length} training, ${v.teil.filter(t => t === 'test').length} test` : ' · ohne Spalte „Teil“')),
           tab(['Nr.', 'Text', 'Label', 'Teil'], v.texte.slice(0, 300).map((t, i) => [String(i + 1), t, v.labels[i], v.teil ? v.teil[i] || '–' : '–'])));
@@ -476,7 +536,7 @@
           h('p', null, 'Beispiel: „' + v.training.texte[0] + '“ → ' + x0.map((x, i) => x ? `${i} (${wb.woerter[i]}${x !== 1 ? ' ×' + x : ''})` : null).filter(Boolean).join(', ')),
           h('div', { class: 'kiw-woerter' }, wb.woerter.map((w, i) => h('span', { class: 'kiw-chip' }, h('small', null, i + ' '), w))));
       } else if (art === 'Modell') {
-        E.append(h('p', null, v.art === 'netz' ? `Netz mit ${v.verdeckt} verdeckten Neuronen, Lernrate ${String(v.lernrate).replace('.', ',')}, ${v.durchlaeufe} Durchläufe, Startwert ${v.startwert}. Die Zahl der Eingaben ergibt sich erst aus dem Wörterbuch.` : v.art === 'baum' ? `Entscheidungsbaum, höchstens ${v.maxTiefe} Fragen tief, mindestens ${v.minBlatt} Sätze je Blatt.` : `k-nächste Nachbarn mit k = ${v.k}, Abstand ${v.abstand === 'kosinus' ? 'Kosinus' : 'euklidisch'}.`));
+        E.append(h('p', null, v.art === 'netz' ? `Netz mit ${v.verdeckt} verdeckten Neuronen, Lernrate ${String(v.lernrate).replace('.', ',')}, ${v.durchlaeufe} Durchläufe, Startwert ${v.startwert}. Die Zahl der Eingaben ergibt sich erst aus dem Wörterbuch bzw. der Bildgröße.` : v.art === 'baum' ? `Entscheidungsbaum, höchstens ${v.maxTiefe} Fragen tief, mindestens ${v.minBlatt} Sätze je Blatt.` : `k-nächste Nachbarn mit k = ${v.k}, Abstand ${v.abstand === 'kosinus' ? 'Kosinus' : 'euklidisch'}.`));
       } else if (art === 'TrainiertesModell') {
         if (v.art === 'netz') E.append(h('p', null, `${v.parameter} Gewichte und Bias gelernt (${v.merkmale.woerterbuch.gibGroesse()} → ${v.cfg.verdeckt} → ${v.merkmale.klassen.length}). Fehler im letzten Durchlauf: ${zahl(v.mittel, 6)}`), this.kurve(v.kurve));
         else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. Jede Frage lautet „Kommt das Wort vor?“.'), this.baumAnsicht(v.baum, v.merkmale.woerterbuch, v.merkmale.klassen));
@@ -499,17 +559,81 @@
         const vh = v.vorhersagen; if (vh && vh.trainingGesamt) { const hin = this.anpassungsHinweis(vh.trainingRichtig / vh.trainingGesamt, b.genauigkeit()); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin)); }
       }
     }
-    baumAnsicht(b, wb, klassen) {
+    /** Anzeigen der Bildkette (Spezifikation Bilder, Kap. 5) → true, wenn behandelt */
+    bildErgebnis(E, n, v, art, tab) {
+      const cnt = (s, k) => s.labels.filter(l => l === k).length;
+      const galerie = (s, proKlasse, klassen) => h('div', { class: 'kiw-galerien' }, (klassen || [...new Set(s.labels)]).map(k => {
+        const idx = s.labels.map((l, i) => (l === k ? i : -1)).filter(i => i >= 0);
+        return h('div', { class: 'kiw-galerie' }, h('div', { class: 'kiw-gtitel' }, `${k} (${idx.length})`), idx.slice(0, proKlasse).map(i => kachel(s.bilder[i], null, 48, s.namen[i])));
+      }));
+      if (art === 'Bilddaten') {
+        const klassen = [...new Set(v.labels)], f = v.formate || {};
+        E.append(h('p', null, `${v.namen.length} Bilder in ${klassen.length} Klassen, Arbeitsgröße ${v.groesse} × ${v.groesse} Pixel` + (v.teil ? ` · Ordner: ${v.teil.filter(t => t === 'training').length} training, ${v.teil.filter(t => t === 'test').length} test` : '') + ' · ' + Object.entries(f).map(([k, x]) => `${x} ${k.toUpperCase()}`).join(', ')),
+          (f.jpg || f.webp) ? h('div', { class: 'kiw-tipp' }, 'JPEG-Bilder werden nicht in jedem Browser gleich dekodiert – für vergleichbare Ergebnisse PNG verwenden.') : null,
+          tab(['Klasse', 'Bilder'], klassen.map(k => [k, String(cnt(v, k))])), galerie(v, 12, klassen));
+        return true;
+      }
+      if (art === 'GeteilteBilder') {
+        E.append(h('p', null, `${v.training.bilder.length} Trainings- und ${v.test.bilder.length} Testbilder`), tab(['Klasse', 'Training', 'Test'], v.klassen.map(k => [k, String(cnt(v.training, k)), String(cnt(v.test, k))])));
+        if (v.paare && v.paare.length) E.append(h('p', null, h('b', null, 'Vorher → nachher'), ` (die ersten ${v.paare.length}${v.veraenderung.modus === 'hinzufuegen' ? ' neuen Kopien' : ' veränderten Bilder'})`),
+          h('div', { class: 'kiw-paare' }, v.paare.map(pa => h('div', { class: 'kiw-paar', title: pa.name }, bildCanvas(pa.vorher, 64), h('span', null, '→'), bildCanvas(pa.nachher, 64)))));
+        else E.append(h('p', null, h('b', null, 'Training')), galerie(v.training, 6, v.klassen), h('p', null, h('b', null, 'Test')), galerie(v.test, 6, v.klassen));
+        return true;
+      }
+      if (art === 'Merkmale' && v.art === 'bild') {
+        const { n: N, kanaele, farbe, normierung } = v.bild;
+        E.append(h('p', null, `Jedes Bild wird auf ${N} × ${N} Pixel verkleinert und ein Vektor mit ${N}·${N}·${kanaele} = ${N * N * kanaele} Zahlen` + (normierung === 'binaer' ? ' (0 oder 1).' : ' zwischen 0 und 1.') + (kanaele === 3 ? ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel rot, grün, blau.' : ' Reihenfolge: Pixel für Pixel zeilenweise, je Pixel ein Grauwert.')),
+          h('p', null, h('b', null, 'So sieht das Modell das Bild:')),
+          h('div', { class: 'kiw-modellsicht' }, v.training.bilder.slice(0, 6).map((b, i) => h('div', { class: 'kiw-msicht' },
+            h('div', { class: 'kiw-paar' }, bildCanvas(b, 72, v.training.namen[i]), h('span', null, '→'), bildCanvas(K.modellBild(b, N, farbe, normierung), 72, N + ' × ' + N)),
+            h('div', { class: 'wg-small' }, v.training.labels[i] + ': ' + v.training.x[i].slice(0, kanaele * 3).map(x => zahl(x, 2)).join('; ') + '; …')))));
+        return true;
+      }
+      if (art === 'TrainiertesModell' && v.merkmale.art === 'bild') {
+        const m = v.merkmale, N = m.bild.n, kan = m.bild.kanaele;
+        if (v.art === 'netz') {
+          E.append(h('p', null, `${v.parameter} Gewichte und Bias gelernt (${m.woerterbuch.gibGroesse()} Eingaben → ${v.cfg.verdeckt} → ${m.klassen.length}). Fehler im letzten Durchlauf: ${zahl(v.mittel, 6)}`), this.kurve(v.kurve));
+          if (v.netz) E.append(h('p', null, h('b', null, 'Worauf achten die verdeckten Neuronen?'), ' Jedes Bild zeigt die Gewichte eines Neurons an den Pixeln: blau = helles Pixel macht das Neuron aktiver, rot = weniger aktiv.' + (kan === 3 ? ' Darunter als Farbe: welche Farbe an der Stelle das Neuron anregt.' : '')),
+            h('div', { class: 'kiw-gewichte' }, v.netz.w1.map((w, j) => h('figure', { class: 'kiw-kachel' }, bildCanvas(gewichtsBild(w, N, kan), 64), kan === 3 ? bildCanvas(gewichtsFarbBild(w, N), 64) : null, h('figcaption', null, 'Neuron ' + (j + 1))))));
+        } else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. Jede Frage lautet „Ist das Pixel (x, y) in diesem Kanal heller als …?“ (0 = schwarz bzw. kein Anteil, 1 = voll).'), this.baumAnsicht(v.baum, m.woerterbuch, m.klassen, m.bild));
+        else E.append(h('p', null, 'k-nächste Nachbarn ' + v.beschreibung.replace('Trainingssätze', 'Trainingsbilder') + '. Es wird nichts „gelernt“ – beim Testen werden die ähnlichsten Trainingsbilder gesucht (Abstand der Merkmalsvektoren).'), this.nachbarAnsicht(v));
+        return true;
+      }
+      if (art === 'Vorhersagen' && v.bildKette) {
+        const richtig = v.test.filter(x => x.erwartet === x.vorhergesagt).length, acc = richtig / v.test.length;
+        const accTr = v.trainingGesamt ? v.trainingRichtig / v.trainingGesamt : null;
+        E.append(h('p', null, `Testbilder: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsbilder: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})` : '')));
+        const hin = this.anpassungsHinweis(accTr, acc); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin.replace(/Sätze|Trainingsdaten/g, m => m === 'Sätze' ? 'Bilder' : 'Trainingsbilder')));
+        const B_ = v.bild, zeile = x => { const b = v.testBilder[x.bildIndex]; const max = Math.max(...x.ausgabe); return [bildCanvas(b, 48, x.name), bildCanvas(K.modellBild(b, B_.n, B_.farbe, B_.normierung), 48, 'So sieht das Modell das Bild'), v.klassen[x.erwartet] || '?', v.klassen[x.vorhergesagt], v.klassen.map((k, i) => h('div', { class: 'kiw-balken', title: `${k}: ${zahl(x.ausgabe[i], 3)}` }, h('span', { style: { width: Math.round(100 * x.ausgabe[i] / Math.max(max, 1e-9)) + '%' } }), h('small', null, `${k} ${zahl(x.ausgabe[i], 2)}`)))]; };
+        const falsch = v.test.filter(x => x.erwartet !== x.vorhergesagt);
+        if (falsch.length) E.append(h('p', null, h('b', null, `Fehlertabelle (${falsch.length}):`), ' Was haben die falsch erkannten Bilder gemeinsam?'), tab(['Bild', 'Modellansicht', 'erwartet', 'vorhergesagt', 'Ausgaben'], falsch.map(x => ({ attrs: { class: 'falsch' }, zellen: zeile(x) }))));
+        E.append(h('p', null, h('b', null, 'Alle Testbilder')), tab(['', 'Bild', 'Modellansicht', 'erwartet', 'vorhergesagt', 'Ausgaben'], v.test.slice(0, 300).map(x => ({ attrs: x.erwartet === x.vorhergesagt ? null : { class: 'falsch' }, zellen: [x.erwartet === x.vorhergesagt ? 'richtig' : 'falsch', ...zeile(x)] }))));
+        return true;
+      }
+      return false;
+    }
+    baumAnsicht(b, wb, klassen, bild) {
       const vert = z => klassen.map((k, i) => z[i] ? `${k} ${z[i]}` : null).filter(Boolean).join(', ');
       const knoten = (x, tiefe) => x.blatt
         ? h('li', { class: 'kiw-blatt' }, h('b', null, '→ ' + klassen[x.klasse]), ` (${vert(x.verteilung)})`)
-        : h('li', null, `Kommt „${wb.woerter[x.merkmal]}“ vor? `, h('span', { class: 'wg-small' }, `(${x.n} Sätze, Gewinn ${zahl(x.gewinn, 3)})`),
+        : h('li', null, bild ? this.pixelFrage(x, wb, bild) : `Kommt „${wb.woerter[x.merkmal]}“ vor? `, h('span', { class: 'wg-small' }, `(${x.n} ${bild ? 'Bilder' : 'Sätze'}, Gewinn ${zahl(x.gewinn, 3)})`),
           tiefe > 7 ? h('ul', null, h('li', null, '…')) : h('ul', null, h('li', null, h('i', null, 'ja: '), h('ul', null, knoten(x.ja, tiefe + 1))), h('li', null, h('i', null, 'nein: '), h('ul', null, knoten(x.nein, tiefe + 1)))));
       return h('ul', { class: 'kiw-baum' }, knoten(b, 0));
+    }
+    /** Baumfrage im Bildpfad: Text + Mini-Bild mit markiertem Pixel */
+    pixelFrage(x, wb, bild) {
+      const N = bild.n, p = Math.floor(x.merkmal / bild.kanaele), mini = K.neuesBild(N, N, 235);
+      for (let i = 0; i < N * N; i++) if (((i % N) + Math.floor(i / N)) % 2) mini.rgb.fill(222, i * 3, i * 3 + 3);
+      const farbe = bild.kanaele === 1 ? [0, 0, 0] : [[220, 30, 30], [20, 160, 40], [30, 80, 220]][x.merkmal % 3];
+      mini.rgb.set(farbe, p * 3);
+      const name = wb.woerter[x.merkmal];
+      return h('span', { class: 'kiw-pfrage' }, bildCanvas(mini, Math.max(24, N * 2), name), x.schwelle === undefined ? ` Ist Pixel ${name} hell (1)? ` : ` Ist Pixel ${name} größer als ${zahl(x.schwelle, 3)}? `);
     }
     nachbarAnsicht(v) {
       const m = v.merkmale; if (!m.test.x.length) return null;
       const nb = v.nachbarn(m.test.x[0]);
+      if (m.art === 'bild') return h('div', null, h('p', null, `Beispiel: die ${nb.length} nächsten Nachbarn des ersten Testbilds (${m.test.labels[0]})`),
+        h('div', { class: 'kiw-galerie' }, kachel(m.test.bilder[0], 'Testbild', 64, m.test.namen[0]), h('span', { class: 'kiw-pfeil' }, '≈'), nb.map(([d, i]) => kachel(m.training.bilder[i], `${m.training.labels[i]} · ${zahl(d, 2)}`, 64, m.training.namen[i]))));
       return h('div', null, h('p', null, `Beispiel: die ${nb.length} nächsten Nachbarn von „${m.test.texte[0]}“`),
         h('table', { class: 'kiw-tab' }, h('tr', null, h('th', null, 'Abstand'), h('th', null, 'Trainingssatz'), h('th', null, 'Label')), nb.map(([d, i]) => h('tr', null, h('td', null, zahl(d, 3)), h('td', null, m.training.texte[i]), h('td', null, m.training.labels[i])))));
     }
@@ -536,6 +660,7 @@
       ui.showMenu([
         { label: 'Alle Bausteine entfernen', action: async () => { if (await ui.confirm('Leeren', 'Alle Bausteine und Verbindungen entfernen?', 'Entfernen')) this.ersetze({ nodes: [], edges: [] }); } },
         { label: 'Neu aus Datei laden (ki-werkstatt.json)', action: () => { this.laden(); this.zeichnePalette(); this.zeichne(); } },
+        { label: 'Neue Bildkette (Bilder erkennen)', action: async () => { if (this.pl.nodes.length && !(await ui.confirm('Neue Bildkette', 'Die aktuelle Pipeline wird durch eine Bildkette ersetzt: Bilder aus dem Projekt → Aufteilen → Pixel-Merkmale → Trainieren (Netz) → Testen → Bewerten.', 'Ersetzen'))) return; this.paletteArt = null; this.ersetze(B.standardBildPipeline()); } },
         '-',
         { label: 'Trainiertes Netz einfrieren (TrainiertesModell.java)…', disabled: !export_, action: () => this.alsModell() },
         { label: this.javaDatei() ? '☕ Verknüpft mit ' + this.javaDatei() : '☕ Mit Java verknüpfen (Pipeline.java + KIPipeline.java)…', disabled: !export_ || !!this.javaDatei(), action: () => this.javaVerknuepfen() },
