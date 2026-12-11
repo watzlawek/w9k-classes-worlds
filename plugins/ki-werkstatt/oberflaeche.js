@@ -70,6 +70,7 @@
       this.btnJava = h('button', { class: 'wg-btn', title: 'Pipeline als Java-Klasse ins Projekt schreiben', onClick: () => this.alsJava() }, '⤓ Als Java (Pipeline.java)');
       const bar = h('div', { class: 'kiw-bar' },
         h('span', { class: 'kiw-titel' }, '🧠 KI-Werkstatt'),
+        (this.betaKnopf = h('button', { class: 'kiw-beta kiw-betaknopf', 'aria-pressed': 'true', onClick: () => this.betaZeigen(!this.betaSichtbar()) }, 'BETA')),
         this.btnRun, this.btnStop, this.btnJava,
         h('button', { class: 'wg-btn', title: 'Weitere Aktionen: Orange, Modell einfrieren, Rückweg aus Java', onClick: e => this.mehrMenu(e.currentTarget) }, 'Pipeline ▾'),
         this.statusEl, (this.javaEl = h('span', { class: 'kiw-java', style: { display: 'none' } })), h('span', { class: 'wg-spacer' }),
@@ -81,7 +82,10 @@
       this.flaeche.addEventListener('pointerdown', e => { if (e.target === this.flaeche || e.target === this.kanten) { this.sel = null; this.selEdge = null; this.verbinde = null; this.zeichne(); } });
       this.eigen = h('div', { class: 'kiw-eigen' });
       this.ergebnis = h('div', { class: 'kiw-erg' });
-      this.host.append(bar, h('div', { class: 'kiw-mitte' }, this.palette, h('div', { class: 'kiw-flaeche-scroll' }, this.flaeche), this.eigen), this.ergebnis);
+      this.host.append(bar, h('div', { class: 'kiw-mitte' }, this.palette, h('div', { class: 'kiw-flaeche-scroll' }, this.flaeche), this.eigen), this.ergebnisGriff(), this.ergebnis);
+      let ergH = null; try { ergH = parseInt(localStorage.getItem('wg.kiw.ergh'), 10); } catch (e) { }
+      if (ergH > 0) { this.ergebnis.style.height = ergH + 'px'; this.ergebnis.classList.add('fest'); }
+      this.betaZeigen(this.betaSichtbar(), true);
       this.zeichnePalette();
     }
     zeigen(parent) { parent.appendChild(this.host); document.addEventListener('keydown', this.onKey); this.javaHolen(); this.pollStart(); this.zeichne(); if (this.neu) this.status(this.pl.nodes.length ? 'Pipeline für die Klasse Datensatz vorbereitet – ▶ Ausführen startet sie.' : 'Leere Pipeline – Bausteine links antippen. Fertige Beispiele: Projekt ▾ → Beispiele.'); }
@@ -95,10 +99,41 @@
     betaHinweis() {
       if (this.betaEl) return this.betaEl;
       const neuLaden = async () => { try { this.speichern(); await this.app.saveProject(); } catch (e) { } location.reload(); };
-      return (this.betaEl = h('div', { class: 'kiw-betahinweis', role: 'note' },
+      this.betaEl = h('div', { class: 'kiw-betahinweis', role: 'note' },
+        h('button', { class: 'kiw-betazu', title: 'BETA-Hinweis ausblenden (über „BETA“ oben wieder einblenden)', 'aria-label': 'BETA-Hinweis ausblenden', onClick: () => this.betaZeigen(false) }, '✕'),
         h('b', null, 'BETA'), ' – die KI-Werkstatt wird laufend weiterentwickelt und kann noch Fehler haben. Es gibt stetig Updates: Laden Sie die Seite regelmäßig neu ',
         h('span', { class: 'wg-small' }, '(Bearbeiten → Erweiterungen… → „Jetzt neu laden“)'), '. Ihre Pipeline bleibt dabei gespeichert. ',
-        h('button', { class: 'wg-btn', title: 'Projekt speichern und die Seite mit der neuesten Fassung neu laden', onClick: neuLaden }, '⟳ Jetzt neu laden')));
+        h('button', { class: 'wg-btn', title: 'Projekt speichern und die Seite mit der neuesten Fassung neu laden', onClick: neuLaden }, '⟳ Jetzt neu laden'));
+      this.betaZeigen(this.betaSichtbar(), true);
+      return this.betaEl;
+    }
+    /** BETA-Hinweis sichtbar? Gemerkt im Browser (überlebt Neuladen) */
+    betaSichtbar() { try { return localStorage.getItem('wg.kiw.betaZu') !== '1'; } catch (e) { return true; } }
+    betaZeigen(an, ohneSpeichern) {
+      if (!ohneSpeichern) try { if (an) localStorage.removeItem('wg.kiw.betaZu'); else localStorage.setItem('wg.kiw.betaZu', '1'); } catch (e) { }
+      if (this.betaEl) this.betaEl.style.display = an ? '' : 'none';
+      if (this.betaKnopf) { this.betaKnopf.classList.toggle('zu', !an); this.betaKnopf.setAttribute('aria-pressed', an ? 'true' : 'false'); this.betaKnopf.title = an ? 'BETA-Hinweis ausblenden' : 'BETA-Hinweis einblenden (Updates: Seite neu laden)'; }
+    }
+
+    /** Ziehleiste zwischen Arbeitsfläche und Ausgaben – wie beim Terminal; Höhe im Browser gemerkt, Doppelklick: Standard */
+    ergebnisGriff() {
+      const grip = h('div', { class: 'kiw-erg-grip', role: 'separator', 'aria-orientation': 'horizontal', title: 'Höhe der Ausgaben ändern (Doppelklick: Standard)' });
+      const maxH = () => Math.max(80, this.host.clientHeight - 140);
+      const setze = (px, merken) => {
+        if (px === null) { this.ergebnis.style.height = ''; this.ergebnis.classList.remove('fest'); try { localStorage.removeItem('wg.kiw.ergh'); } catch (e) { } }
+        else { px = Math.round(Math.min(maxH(), Math.max(60, px))); this.ergebnis.style.height = px + 'px'; this.ergebnis.classList.add('fest'); if (merken) try { localStorage.setItem('wg.kiw.ergh', String(px)); } catch (e) { } }
+        this.zeichneKanten();
+      };
+      let drag = null;
+      grip.addEventListener('pointerdown', e => { if (e.button !== undefined && e.button !== 0) return; drag = { id: e.pointerId, y: e.clientY, h: this.ergebnis.offsetHeight }; try { grip.setPointerCapture(e.pointerId); } catch (err) { } document.body.classList.add('resizing-term'); e.preventDefault(); });
+      grip.addEventListener('pointermove', e => { if (!drag || e.pointerId !== drag.id) return; setze(drag.h + (drag.y - e.clientY), false); });
+      const ende = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; document.body.classList.remove('resizing-term'); setze(this.ergebnis.offsetHeight, true); };
+      grip.addEventListener('pointerup', ende); grip.addEventListener('pointercancel', ende);
+      grip.addEventListener('dblclick', () => setze(null));
+      grip.addEventListener('keydown', e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setze(this.ergebnis.offsetHeight + (e.key === 'ArrowUp' ? 20 : -20), true); } });
+      grip.tabIndex = 0;
+      this.ergGriffSetze = setze;
+      return grip;
     }
 
     // ------------------------------------------------------------ Verknüpfung mit Pipeline.java (verknuepfung.js)
