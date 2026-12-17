@@ -362,7 +362,7 @@
         case 'netz': return `${p.verdeckt} Neuronen · LR ${String(p.lernrate).replace('.', ',')} · ${p.durchlaeufe}×`;
         case 'baum': return `Tiefe ≤ ${p.maxTiefe}`;
         case 'knn': return `k = ${p.k}, ${p.abstand === 'kosinus' ? 'Kosinus' : 'euklidisch'}`;
-        case 'testen': return w ? `${w.test.filter(x => x.erwartet === x.vorhergesagt).length} von ${w.test.length} richtig` : 'Testsätze klassifizieren';
+        case 'testen': return w ? `${w.test.filter(x => x.erwartet === x.vorhergesagt).length} von ${w.test.length} richtig` : 'Testdaten klassifizieren';
         case 'bewerten': return w ? 'Genauigkeit ' + pct(w.bewertung.genauigkeit()) : 'Konfusionsmatrix';
         case 'trainieren': return w ? (w.art === 'netz' ? 'Fehler ' + zahl(w.mittel) : w.beschreibung) : 'Modell anpassen';
         case 'platzhalter': return 'aus Orange, ohne Wirkung';
@@ -592,7 +592,7 @@
           h('p', null, 'Beispiel: „' + v.training.texte[0] + '“ → ' + x0.map((x, i) => x ? `${i} (${wb.woerter[i]}${x !== 1 ? ' ×' + x : ''})` : null).filter(Boolean).join(', ')),
           h('div', { class: 'kiw-woerter' }, wb.woerter.map((w, i) => h('span', { class: 'kiw-chip' }, h('small', null, i + ' '), w))));
       } else if (art === 'Modell') {
-        E.append(h('p', null, v.art === 'netz' ? `Netz mit ${v.verdeckt} verdeckten Neuronen, Lernrate ${String(v.lernrate).replace('.', ',')}, ${v.durchlaeufe} Durchläufe, Startwert ${v.startwert}. Die Zahl der Eingaben ergibt sich erst aus dem Wörterbuch bzw. der Bildgröße.` : v.art === 'baum' ? `Entscheidungsbaum, höchstens ${v.maxTiefe} Fragen tief, mindestens ${v.minBlatt} Sätze je Blatt.` : `k-nächste Nachbarn mit k = ${v.k}, Abstand ${v.abstand === 'kosinus' ? 'Kosinus' : 'euklidisch'}.`));
+        E.append(h('p', null, v.art === 'netz' ? `Netz mit ${v.verdeckt} verdeckten Neuronen, Lernrate ${String(v.lernrate).replace('.', ',')}, ${v.durchlaeufe} Durchläufe, Startwert ${v.startwert}. Die Zahl der Eingaben ergibt sich erst aus dem Wörterbuch bzw. der Bildgröße.` : v.art === 'baum' ? `Entscheidungsbaum, höchstens ${v.maxTiefe} Fragen tief, mindestens ${v.minBlatt} Beispiele je Blatt.` : `k-nächste Nachbarn mit k = ${v.k}, Abstand ${v.abstand === 'kosinus' ? 'Kosinus' : 'euklidisch'}.`));
       } else if (art === 'TrainiertesModell') {
         if (v.art === 'netz') E.append(h('p', null, `${v.parameter} Gewichte und Bias gelernt (${v.merkmale.woerterbuch.gibGroesse()} → ${v.cfg.verdeckt} → ${v.merkmale.klassen.length}). Fehler im letzten Durchlauf: ${zahl(v.mittel, 6)}`), this.kurve(v.kurve));
         else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. Jede Frage lautet „Kommt das Wort vor?“.'), this.baumAnsicht(v.baum, v.merkmale.woerterbuch, v.merkmale.klassen));
@@ -600,7 +600,7 @@
       } else if (art === 'Vorhersagen') {
         const richtig = v.test.filter(x => x.erwartet === x.vorhergesagt).length, acc = richtig / v.test.length;
         const accTr = v.trainingGesamt ? v.trainingRichtig / v.trainingGesamt : null;
-        E.append(h('p', null, `Testdaten: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsdaten: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})` : '')));
+        E.append(h('p', null, `Testdaten: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsdaten: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})${v.trainingOhneSelbst ? ', jeder Satz ohne sich selbst als Nachbarn' : ''}` : '')));
         const hin = this.anpassungsHinweis(accTr, acc); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin));
         const falsch = v.test.filter(x => x.erwartet !== x.vorhergesagt);
         if (falsch.length) E.append(h('p', null, h('b', null, `Fehlertabelle (${falsch.length}):`), ' Wörter, die nicht im Wörterbuch stehen, sieht das Modell nicht.'),
@@ -611,7 +611,7 @@
         const mat = h('table', { class: 'kiw-tab kiw-matrix' }, h('tr', null, h('th', null, 'erwartet ↓ / vorhergesagt →'), k.map(x => h('th', null, x))),
           k.map((x, e) => h('tr', null, h('th', null, x), k.map((_, p) => h('td', { class: e === p ? 'diag' : (b.m[e][p] ? 'neben' : '') }, String(b.m[e][p]))))));
         const kenn = tab(['Klasse', 'Präzision', 'Spezifität', 'Sensitivität'], k.map((x, i) => [x, pct(b.praezision(i)), pct(b.spezifitaet(i)), pct(b.sensitivitaet(i))]));
-        E.append(h('div', { class: 'kiw-zwei' }, h('div', null, h('p', null, 'Konfusionsmatrix (Zeile = erwartet, Spalte = vorhergesagt; Diagonale = richtig)'), mat), h('div', null, h('p', null, h('b', null, 'Genauigkeit ' + pct(b.genauigkeit())), ` (${b.gesamt()} Testsätze)`), kenn, v.projekt ? h('p', { class: 'wg-small' }, 'Matrix, Genauigkeit, Präzision, Spezifität: Klasse Bewertung des Projekts · Sensitivität: Werkstatt') : null)));
+        E.append(h('div', { class: 'kiw-zwei' }, h('div', null, h('p', null, 'Konfusionsmatrix (Zeile = erwartet, Spalte = vorhergesagt; Diagonale = richtig)'), mat), h('div', null, h('p', null, h('b', null, 'Genauigkeit ' + pct(b.genauigkeit())), ` (${b.gesamt()} ${v.vorhersagen && v.vorhersagen.bildKette ? 'Testbilder' : 'Testsätze'})`), kenn, v.projekt ? h('p', { class: 'wg-small' }, 'Matrix, Genauigkeit, Präzision, Spezifität: Klasse Bewertung des Projekts · Sensitivität: Werkstatt') : null)));
         if (v.vorhersagen && v.vorhersagen.probiere) E.append(this.probierFeld(v.vorhersagen));
         const vh = v.vorhersagen; if (vh && vh.trainingGesamt) { const hin = this.anpassungsHinweis(vh.trainingRichtig / vh.trainingGesamt, b.genauigkeit()); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin)); }
       }
@@ -626,7 +626,7 @@
       if (art === 'Bilddaten') {
         const klassen = [...new Set(v.labels)], f = v.formate || {};
         E.append(h('p', null, `${v.namen.length} Bilder in ${klassen.length} Klassen, Arbeitsgröße ${v.groesse} × ${v.groesse} Pixel` + (v.teil ? ` · Ordner: ${v.teil.filter(t => t === 'training').length} training, ${v.teil.filter(t => t === 'test').length} test` : '') + ' · ' + Object.entries(f).map(([k, x]) => `${x} ${k.toUpperCase()}`).join(', ')),
-          (f.jpg || f.webp) ? h('div', { class: 'kiw-tipp' }, 'JPEG-Bilder werden nicht in jedem Browser gleich dekodiert – für vergleichbare Ergebnisse PNG verwenden.') : null,
+          ...((f.jpg || f.webp) ? [h('div', { class: 'kiw-tipp' }, 'JPEG-Bilder werden nicht in jedem Browser gleich dekodiert – für vergleichbare Ergebnisse PNG verwenden.')] : []),
           tab(['Klasse', 'Bilder'], klassen.map(k => [k, String(cnt(v, k))])), galerie(v, 12, klassen));
         return true;
       }
@@ -652,14 +652,14 @@
           E.append(h('p', null, `${v.parameter} Gewichte und Bias gelernt (${m.woerterbuch.gibGroesse()} Eingaben → ${v.cfg.verdeckt} → ${m.klassen.length}). Fehler im letzten Durchlauf: ${zahl(v.mittel, 6)}`), this.kurve(v.kurve));
           if (v.netz) E.append(h('p', null, h('b', null, 'Worauf achten die verdeckten Neuronen?'), ' Jedes Bild zeigt die Gewichte eines Neurons an den Pixeln: blau = ' + (m.bild.normierung === 'invertiert' ? 'dunkles' : 'helles') + ' Pixel macht das Neuron aktiver, rot = weniger aktiv.' + (kan === 3 ? ' Darunter als Farbe: welche Farbe an der Stelle das Neuron anregt.' : '')),
             h('div', { class: 'kiw-gewichte' }, v.netz.w1.map((w, j) => h('figure', { class: 'kiw-kachel' }, bildCanvas(gewichtsBild(w, N, kan), 64), kan === 3 ? bildCanvas(gewichtsFarbBild(w, N), 64) : null, h('figcaption', null, 'Neuron ' + (j + 1))))));
-        } else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. Jede Frage lautet „Ist das Pixel (x, y) in diesem Kanal heller als …?“ (0 = schwarz bzw. kein Anteil, 1 = voll).'), this.baumAnsicht(v.baum, m.woerterbuch, m.klassen, m.bild));
-        else E.append(h('p', null, 'k-nächste Nachbarn ' + v.beschreibung.replace('Trainingssätze', 'Trainingsbilder') + '. Es wird nichts „gelernt“ – beim Testen werden die ähnlichsten Trainingsbilder gesucht (Abstand der Merkmalsvektoren).'), this.nachbarAnsicht(v));
+        } else if (v.art === 'baum') E.append(h('p', null, 'Entscheidungsbaum: ' + v.beschreibung + '. ' + this.baumErklaerung(m.bild)), this.baumAnsicht(v.baum, m.woerterbuch, m.klassen, m.bild));
+        else E.append(h('p', null, 'k-nächste Nachbarn ' + v.beschreibung + '. Es wird nichts „gelernt“ – beim Testen werden die ähnlichsten Trainingsbilder gesucht (Abstand der Merkmalsvektoren).'), this.nachbarAnsicht(v));
         return true;
       }
       if (art === 'Vorhersagen' && v.bildKette) {
         const richtig = v.test.filter(x => x.erwartet === x.vorhergesagt).length, acc = richtig / v.test.length;
         const accTr = v.trainingGesamt ? v.trainingRichtig / v.trainingGesamt : null;
-        E.append(h('p', null, `Testbilder: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsbilder: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})` : '')));
+        E.append(h('p', null, `Testbilder: ${richtig} von ${v.test.length} richtig (${pct(acc)})` + (accTr !== null ? ` · Trainingsbilder: ${v.trainingRichtig} von ${v.trainingGesamt} (${pct(accTr)})${v.trainingOhneSelbst ? ', jedes Bild ohne sich selbst als Nachbarn' : ''}` : '')));
         const hin = this.anpassungsHinweis(accTr, acc); if (hin) E.append(h('div', { class: 'kiw-tipp' }, hin.replace(/Sätze|Trainingsdaten/g, m => m === 'Sätze' ? 'Bilder' : 'Trainingsbilder')));
         if (v.probiere) E.append(this.probierFeld(v));
         const B_ = v.bild, zeile = x => { const b = v.testBilder[x.bildIndex]; const max = Math.max(...x.ausgabe); return [bildCanvas(b, 48, x.name), bildCanvas(K.modellBild(b, B_.n, B_.farbe, B_.normierung), 48, 'So sieht das Modell das Bild'), v.klassen[x.erwartet] || '?', v.klassen[x.vorhergesagt], v.klassen.map((k, i) => h('div', { class: 'kiw-balken', title: `${k}: ${zahl(x.ausgabe[i], 3)}` }, h('span', { style: { width: Math.round(100 * x.ausgabe[i] / Math.max(max, 1e-9)) + '%' } }), h('small', null, `${k} ${zahl(x.ausgabe[i], 2)}`)))]; };
@@ -761,14 +761,22 @@
           tiefe > 7 ? h('ul', null, h('li', null, '…')) : h('ul', null, h('li', null, h('i', null, 'ja: '), h('ul', null, knoten(x.ja, tiefe + 1))), h('li', null, h('i', null, 'nein: '), h('ul', null, knoten(x.nein, tiefe + 1)))));
       return h('ul', { class: 'kiw-baum' }, knoten(b, 0));
     }
+    /** Was eine Pixelfrage bedeutet – hängt von den Werten der Pixel-Merkmale ab (invertiert: großer Wert = dunkel) */
+    baumErklaerung(bild) {
+      const kanal = bild.kanaele === 1 ? '' : ' in diesem Farbkanal';
+      if (bild.normierung === 'invertiert') return `Jede Frage lautet „Ist der Wert von Pixel (x, y)${kanal} größer als …?“ – die Werte sind umgedreht (${bild.kanaele === 1 ? '1 = schwarz, 0 = weiß' : '1 = kein Anteil, 0 = voller Anteil'}), ein großer Wert heißt also: ${bild.kanaele === 1 ? 'dunkler' : 'weniger von dieser Farbe'}.`;
+      if (bild.normierung === 'binaer') return `Jede Frage lautet „Ist Pixel (x, y)${kanal} hell (1)?“ – die Werte sind schwarz/weiß (Schwelle 128): 1 = hell, 0 = dunkel.`;
+      return `Jede Frage lautet „Ist der Wert von Pixel (x, y)${kanal} größer als …?“ (${bild.kanaele === 1 ? '0 = schwarz, 1 = weiß' : '0 = kein Anteil, 1 = voller Anteil'}) – ein großer Wert heißt also: ${bild.kanaele === 1 ? 'heller' : 'mehr von dieser Farbe'}.`;
+    }
     /** Baumfrage im Bildpfad: Text + Mini-Bild mit markiertem Pixel */
     pixelFrage(x, wb, bild) {
       const N = bild.n, p = Math.floor(x.merkmal / bild.kanaele), mini = K.neuesBild(N, N, 235);
       for (let i = 0; i < N * N; i++) if (((i % N) + Math.floor(i / N)) % 2) mini.rgb.fill(222, i * 3, i * 3 + 3);
       const farbe = bild.kanaele === 1 ? [0, 0, 0] : [[220, 30, 30], [20, 160, 40], [30, 80, 220]][x.merkmal % 3];
       mini.rgb.set(farbe, p * 3);
-      const name = wb.woerter[x.merkmal];
-      return h('span', { class: 'kiw-pfrage' }, bildCanvas(mini, Math.max(24, N * 2), name), x.schwelle === undefined ? ` Ist Pixel ${name} hell (1)? ` : ` Ist Pixel ${name} größer als ${zahl(x.schwelle, 3)}? `);
+      const name = wb.woerter[x.merkmal], pixel = bild.kanaele === 1 ? name.replace(/ hell$/, '') : name;
+      const bedeutung = bild.normierung === 'invertiert' ? (bild.kanaele === 1 ? 'dunkler' : 'weniger Farbanteil') : bild.kanaele === 1 ? 'heller' : 'mehr Farbanteil';
+      return h('span', { class: 'kiw-pfrage' }, bildCanvas(mini, Math.max(24, N * 2), name), x.schwelle === undefined ? ` Ist Pixel ${pixel} hell (1)? ` : ` Ist Pixel ${pixel} größer als ${zahl(x.schwelle, 3)} (${bedeutung})? `);
     }
     nachbarAnsicht(v) {
       const m = v.merkmale; if (!m.test.x.length) return null;

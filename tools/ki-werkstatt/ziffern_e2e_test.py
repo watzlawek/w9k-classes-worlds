@@ -6,6 +6,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('--repo', default='.'); ap.add_a
 a = ap.parse_args()
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *x): pass
+socketserver.ThreadingTCPServer.request_queue_size = 128  # Chrome lädt ~60 Skripte gleichzeitig; beim Standard 5 gehen Verbindungen verloren → Skript fehlt → Folgefehler („awt.Color“, „WG.ui“)
 srv = socketserver.ThreadingTCPServer(('127.0.0.1', 0), functools.partial(Q, directory=os.path.abspath(os.path.expanduser(a.repo)))); srv.daemon_threads = True
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:%d/bluej.html?plugin=ki-werkstatt' % srv.server_address[1]

@@ -278,9 +278,10 @@
     if (art === 'kosinus') { let s = 0, na = 0, nb = 0; for (let i = 0; i < a.length; i++) { s += a[i] * b[i]; na += a[i] * a[i]; nb += b[i] * b[i]; } return na && nb ? 1 - s / Math.sqrt(na * nb) : 1; }
     let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s);
   }
-  /** Stimmen der k nächsten Trainingssätze (bei gleichem Abstand: kleinere Nummer zuerst); Gleichstand der Stimmen → Klasse des nächsten Nachbarn */
-  function knn(X, y, nk, x, k, art) {
-    const d = X.map((xi, i) => [abstand(xi, x, art), i]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, Math.min(k, X.length));
+  /** Stimmen der k nächsten Trainingssätze (bei gleichem Abstand: kleinere Nummer zuerst); Gleichstand der Stimmen → Klasse des nächsten Nachbarn.
+   *  ohne: Nummer eines Trainingsbeispiels, das nicht mitzählt (Trainingsgenauigkeit „leave-one-out“ – sonst ist jedes Beispiel sein eigener nächster Nachbar) */
+  function knn(X, y, nk, x, k, art, ohne) {
+    const d = X.map((xi, i) => [abstand(xi, x, art), i]).filter(([, i]) => i !== ohne).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, Math.min(k, X.length));
     const st = new Array(nk).fill(0); for (const [, i] of d) st[y[i]]++;
     const max = Math.max(...st); const klasse = y[d.find(([, i]) => st[y[i]] === max)[1]];
     return { ausgabe: st.map(s => s / d.length), klasse, nachbarn: d };

@@ -258,7 +258,12 @@ public class KIPipeline
         String s = "Testen: " + richtig + " von " + teX.length + " richtig (" + prozent((double) richtig / teX.length) + ")";
         if (pTrainingZumVergleich) {
             int trRichtig = 0;
-            for (int i = 0; i < trX.length; i++) if (klasse(trX[i]) == nummer(trLabels[i], klassen)) trRichtig++;
+            // k-nächste Nachbarn: jedes Trainingsbeispiel ohne sich selbst (sonst ist es immer sein eigener nächster Nachbar)
+            boolean ohneSelbst = modell.equals("knn") && trX.length > 1;
+            for (int i = 0; i < trX.length; i++) {
+                int kl = ohneSelbst ? knnKlasse(trX[i], i) : klasse(trX[i]);
+                if (kl == nummer(trLabels[i], klassen)) trRichtig++;
+            }
             s = s + " · Training " + trRichtig + " von " + trX.length;
         }
         System.out.println(s);
@@ -271,7 +276,7 @@ public class KIPipeline
 
     private int klasse(double[] x)
     {
-        if (modell.equals("knn")) return knnKlasse(x);
+        if (modell.equals("knn")) return knnKlasse(x, -1);
         return gibKlasse(netz.vorwaerts(x));
     }
 
@@ -282,12 +287,13 @@ public class KIPipeline
         return m;
     }
 
-    private int knnKlasse(double[] x)
+    /** pOhne: Nummer eines Trainingssatzes, der nicht mitzählt (-1 = keiner) */
+    private int knnKlasse(double[] x, int pOhne)
     {
-        int n = trX.length;
-        double[] d = new double[n];
-        int[] reihe = new int[n];
-        for (int i = 0; i < n; i++) { d[i] = abstand(trX[i], x); reihe[i] = i; }
+        int n = 0;
+        double[] d = new double[trX.length];
+        int[] reihe = new int[trX.length];
+        for (int i = 0; i < trX.length; i++) if (i != pOhne) { d[i] = abstand(trX[i], x); reihe[n] = i; n++; }
         // nach Abstand sortieren, bei gleichem Abstand kleinere Nummer zuerst (Einfügesortieren)
         for (int i = 1; i < n; i++) {
             int v = reihe[i], j = i - 1;

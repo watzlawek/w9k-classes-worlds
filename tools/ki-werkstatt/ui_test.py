@@ -7,6 +7,7 @@ a = ap.parse_args(); REPO = os.path.abspath(os.path.expanduser(a.repo)); CHROME 
 from playwright.sync_api import sync_playwright
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*x): pass
+socketserver.ThreadingTCPServer.request_queue_size = 128  # Chrome lädt ~60 Skripte gleichzeitig; beim Standard 5 gehen Verbindungen verloren → Skript fehlt → Folgefehler („awt.Color“, „WG.ui“)
 srv=socketserver.ThreadingTCPServer(('127.0.0.1',0),functools.partial(Q,directory=REPO)); threading.Thread(target=srv.serve_forever,daemon=True).start()
 BASE='http://127.0.0.1:%d/bluej.html?plugin=ki-werkstatt'%srv.server_address[1]
 F=0

@@ -152,12 +152,12 @@
     },
     baum: {
       gruppe: 'modell', titel: 'Entscheidungsbaum', ein: [], aus: 'Modell',
-      info: 'Fragt nacheinander „Kommt Wort X vor?“. Gewählt wird jeweils das Wort mit dem größten Informationsgewinn (Entropie).',
-      param: [{ key: 'maxTiefe', label: 'maximale Tiefe', typ: 'ganz', std: 6, min: 1, max: 30 }, { key: 'minBlatt', label: 'mindestens Sätze je Blatt', typ: 'ganz', std: 1, min: 1, max: 50 }],
+      info: 'Stellt nacheinander Ja/Nein-Fragen – bei Texten „Kommt Wort X vor?“, bei Bildern „Ist der Wert von Pixel (x, y) größer als s?“. Gewählt wird jeweils die Frage mit dem größten Informationsgewinn (Entropie).',
+      param: [{ key: 'maxTiefe', label: 'maximale Tiefe', typ: 'ganz', std: 6, min: 1, max: 30 }, { key: 'minBlatt', label: 'mindestens Beispiele je Blatt', typ: 'ganz', std: 1, min: 1, max: 50 }],
     },
     knn: {
       gruppe: 'modell', titel: 'k-nächste Nachbarn', ein: [], aus: 'Modell',
-      info: 'Ein Testsatz bekommt die Klasse, die unter seinen k ähnlichsten Trainingssätzen am häufigsten vorkommt.',
+      info: 'Ein Testbeispiel (Satz oder Bild) bekommt die Klasse, die unter seinen k ähnlichsten Trainingsbeispielen am häufigsten vorkommt. Für die Trainingsgenauigkeit zählt jedes Trainingsbeispiel nicht als sein eigener Nachbar.',
       param: [{ key: 'k', label: 'k (Anzahl Nachbarn)', typ: 'ganz', std: 3, min: 1, max: 50 }, { key: 'abstand', label: 'Abstand', typ: 'select', std: 'euklid', werte: [['euklid', 'euklidisch'], ['kosinus', 'Kosinus (Winkel)']] }],
     },
     trainieren: {
@@ -167,7 +167,7 @@
     },
     testen: {
       gruppe: 'test', titel: 'Testen', ein: ['TrainiertesModell'], aus: 'Vorhersagen',
-      info: 'Klassifiziert die Testsätze (Netz: Argmax, bei Gleichstand die kleinere Klassennummer).',
+      info: 'Klassifiziert die Testdaten – Texte oder Bilder (Netz: Argmax, bei Gleichstand die kleinere Klassennummer).',
       param: [{ key: 'training', label: 'Trainingsgenauigkeit zum Vergleich', typ: 'bool', std: true }, QUELLE('Klassifikator.gibKlasse (nur Netz)')],
     },
     bewerten: {
@@ -494,7 +494,7 @@
     async baum(p) {
       const t = +p.maxTiefe, m = +p.minBlatt;
       if (!(Number.isInteger(t) && t >= 1 && t <= 30)) throw new Error('maximale Tiefe: ganze Zahl von 1 bis 30');
-      if (!(Number.isInteger(m) && m >= 1)) throw new Error('mindestens Sätze je Blatt: ganze Zahl ab 1');
+      if (!(Number.isInteger(m) && m >= 1)) throw new Error('mindestens Beispiele je Blatt: ganze Zahl ab 1');
       return { art: 'baum', maxTiefe: t, minBlatt: m };
     },
     async knn(p) {
@@ -510,7 +510,8 @@
         return Object.assign(basis, { baum, ausgabe: x => { const b = K.baumBlatt(baum, x); return b.verteilung.map(c => c / b.n); }, klasse: x => K.baumBlatt(baum, x).klasse, beschreibung: `${K.baumKnoten(baum)} Knoten, Tiefe ${K.baumTiefe(baum)}` });
       }
       if (cfg.art === 'knn') {
-        return Object.assign(basis, { ausgabe: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).ausgabe, klasse: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).klasse, nachbarn: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).nachbarn, beschreibung: `speichert ${m.training.x.length} Trainingssätze, k = ${cfg.k}` });
+        return Object.assign(basis, { ausgabe: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).ausgabe, klasse: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).klasse,
+          klasseOhne: (x, i) => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand, i).klasse, nachbarn: x => K.knn(m.training.x, y, nk, x, cfg.k, cfg.abstand).nachbarn, beschreibung: `speichert ${m.training.x.length} ${m.art === 'bild' ? 'Trainingsbilder' : 'Trainingssätze'}, k = ${cfg.k}` });
       }
       const nEin = m.woerterbuch.gibGroesse();
       const parameter = cfg.verdeckt * nEin + cfg.verdeckt + nk * cfg.verdeckt + nk;
@@ -556,7 +557,13 @@
       const res = m.art === 'bild'
         ? { klassen: k, art: t.art, bildKette: true, bild: m.bild, arbeitsgroesse: m.test.bilder.length ? m.test.bilder[0].w : (m.training.bilder[0] || {}).w, probiere: b => { const x = K.pixelVektor(b, m.bild.n, m.bild.farbe, m.bild.normierung), a = t.ausgabe(x); return { ausgabe: a, klasse: klasse(x, a) }; }, test: m.test.namen.map((nm, i) => ({ text: nm, name: nm, bildIndex: i, erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), testBilder: m.test.bilder, woerterbuch: m.woerterbuch }
         : { klassen: k, art: t.art, test: m.test.texte.map((txt, i) => ({ text: txt, tokens: m.test.tokens ? m.test.tokens[i] : K.tokenisiere(txt), erwartet: K.klassenNummer(m.test.labels[i], k), vorhergesagt: te[i].klasse, ausgabe: te[i].ausgabe })), woerterbuch: m.woerterbuch };
-      if (p.training) { const tr = vorher(m.training); res.trainingRichtig = tr.filter((x, i) => x.klasse === K.klassenNummer(m.training.labels[i], k)).length; res.trainingGesamt = tr.length; }
+      if (p.training) {
+        // k-nächste Nachbarn: jedes Trainingsbeispiel ohne sich selbst klassifizieren (leave-one-out), sonst wäre es immer sein eigener nächster Nachbar
+        const ohneSelbst = !projekt && t.klasseOhne && m.training.x.length > 1;
+        const tr = ohneSelbst ? m.training.x.map((x, i) => ({ klasse: t.klasseOhne(x, i) })) : vorher(m.training);
+        res.trainingRichtig = tr.filter((x, i) => x.klasse === K.klassenNummer(m.training.labels[i], k)).length; res.trainingGesamt = tr.length;
+        if (ohneSelbst) res.trainingOhneSelbst = true;
+      }
       return res;
     },
     async bewerten(p, [v], ctx) {

@@ -25,6 +25,17 @@ automatisch Teil der Release-Notizen auf GitHub.
 - KI-Werkstatt: Die Höhe des Ausgabebereichs lässt sich wie beim Terminal mit einer Ziehleiste ändern
   (Doppelklick: Standard, Pfeiltasten auf der Leiste; bleibt gemerkt). Ebenso die Breite der Einstellungen rechts.
 
+### Behoben
+- KI-Werkstatt: Entscheidungsbaum bei Bildern – die Frage nennt jetzt, was „größer als s“ bedeutet: bei „1 bis 0 (dunkel = 1)“
+  *dunkler*, sonst *heller* (bisher stand bei invertierten Werten irreführend „heller als“).
+- KI-Werkstatt: Entscheidungsbaum und k-nächste Nachbarn sprechen in Einstellungen und Infotext nicht mehr nur von Sätzen
+  („mindestens Beispiele je Blatt“, Testbeispiel/Trainingsbeispiele). Ebenso „Testen“ (Testdaten statt Testsätze) und das
+  Bewerten-Ergebnis, das in der Bildkette „(150 Testbilder)“ statt „Testsätze“ zeigt.
+- KI-Werkstatt: k-nächste Nachbarn – die Trainingsgenauigkeit zählt ein Trainingsbeispiel nicht mehr als seinen eigenen Nachbarn
+  (leave-one-out; bisher bei k = 1 immer 100 %). Gilt auch in KIPipeline.java. Testergebnisse unverändert.
+- KI-Werkstatt-Tests: Der Testserver verlor bei vielen gleichzeitigen Skriptanfragen Verbindungen; daraus kamen zufällige Fehler
+  wie „Cannot destructure property 'Color' of 'awt'“ und Zeitüberschreitungen. Die App selbst war nicht betroffen.
+
 ## [0.10.2] – 2026-12-01
 
 ### Neu
