@@ -9,6 +9,8 @@ automatisch Teil der Release-Notizen auf GitHub.
 
 ## [Unveröffentlicht]
 
+## [0.11.0] – 2026-12-17
+
 ### Neu
 - KI-Werkstatt (BETA): **Bilderkennung.** Neue Bausteine „Bilder aus dem Projekt“ (Label aus Dateiname, Ordner oder Tabelle),
   „Aufteilen“ für Bilder, „Bilder verändern“ (drehen, Rauschen, verdecken, Helligkeit, spiegeln, verschieben – auf Test- oder
